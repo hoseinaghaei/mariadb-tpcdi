@@ -7,10 +7,10 @@ then listing it in PHASES below.
 """
 from . import (phase02_generate, phase03_schema, phase04_reference,
                phase05_broker, phase06_finwire,
-               phase07_customer)
+               phase07_customer, phase09_market_history)
 
 PHASES = [phase02_generate, phase03_schema, phase04_reference,
-          phase05_broker, phase06_finwire, phase07_customer]
+          phase05_broker, phase06_finwire, phase07_customer, phase09_market_history]
 
 __all__ = ["PHASES"]
 

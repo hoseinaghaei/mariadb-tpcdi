@@ -290,7 +290,47 @@ specification requires it (Clause 7.2.5.1), not for any size reason.
 
 ---
 
-## 6. What is still to be transcribed
+## 6. Phase 9: DailyMarket to FactMarketHistory
+
+Clauses 2.2.2.6 (Table 2.2.10), 3.2.11 and 4.5.11. Historical
+`Batch1/DailyMarket.txt` has six pipe-separated fields, no header and no CDC
+prefix. The loader accepts LF and CRLF and removes the final carriage return.
+
+| Position | Source | Target / use |
+|---|---|---|
+| 1 | DM_DATE | DimDate.DateValue -> SK_DateID; historical lookup date |
+| 2 | DM_S_SYMB | DimSecurity.Symbol; stable rolling-window partition |
+| 3 | DM_CLOSE | ClosePrice; denominator of Yield and numerator of PERatio |
+| 4 | DM_HIGH | DayHigh; rolling maximum |
+| 5 | DM_LOW | DayLow; rolling minimum |
+| 6 | DM_VOL | Volume |
+
+Resolve the security with `EffectiveDate <= DM_DATE < EndDate`, taking its
+SK_CompanyID and Dividend. Yield is `100 * Dividend / DM_CLOSE`.
+BatchID is 1. The high/low window is **(DM_DATE - INTERVAL 1 YEAR, DM_DATE]**,
+including the current day and excluding the anniversary, with the earliest
+date winning equal prices. It must cross changes to SK_SecurityID.
+
+Earnings are summed over the four completed calendar quarters before the
+market date's quarter, using Financial joined through DimCompany.CompanyID
+across all historical company versions. Missing quarters contribute no rows,
+not older replacement quarters. This is our reading of "previous 4 quarters"
+in 4.5.11.2; it does not use FINWIRE posting timestamps as release dates.
+No matching earnings gives NULL PERatio and one alert per source row, with
+MessageData `DM_S_SYMB = <symbol>`. A zero EPS sum also gives NULL and an alert
+(division by zero has no representable P/E); negative EPS remains valid.
+
+MariaDB streams one LOAD DATA into a staging table keyed by (symbol, date).
+SQL window calculations run on bounded groups of complete symbols. Date
+chunks would discard lookback history. Numeric RANGE frames of 364 or 365
+preceding days are selected using the actual calendar-year length, because
+MariaDB does not support date INTERVAL window frames. Price/date pairs are
+packed as exact integers so MAX/MIN also selects the earliest tied date.
+No source rows or dimension lookups travel through Python during loading.
+The completed result is published in one transaction, preserving an existing
+historical result if staging or transformation fails.
+
+## 7. What is still to be transcribed
 
 This document covers the files Phases 4 to 6 need. Before starting Phase 7 or
 8, extend it with:
@@ -300,7 +340,6 @@ This document covers the files Phases 4 to 6 need. Before starting Phase 7 or
 - `Prospect.csv`, `CashTransaction.txt`, `HoldingHistory.txt`,
   `WatchHistory.txt`, `Trade.txt`, `TradeHistory.txt` — Clauses 2.2.2.12, .3,
   .9, .19, .17, .16
-- `DailyMarket.txt` — Clause 2.2.2.6
 - the Batch2/3 CDC variants, which add `CDC_FLAG` and `CDC_DSN` as two leading
   columns
 

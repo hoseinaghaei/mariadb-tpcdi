@@ -11,7 +11,7 @@ import tempfile
 from .common import (APPENDIX_DIR, DB, DB_PASSWORD, MARIADB_IMAGE, ROOT,
                      Checks, Fail,
                      audit_summary, container, container_running, docker,
-                     mariadb, may_replace, remove_container, run_appendix, scalar,
+                     mariadb, may_replace, remove_container, run_appendix, run_sql_text, scalar,
                      staging_volume, volume_exists, wait_for_server,
                      warehouse_volume)
 
@@ -78,11 +78,28 @@ def run(scale, force=False, keep=False, port=None, **_opts):
 
     print("Applying sql/di/01_schema.sql ...")
     mariadb(ctr, sql_file=DDL)
+    _record_initial_validation(ctr)
     n = scalar(ctr, "select count(*) from information_schema.tables "
                     f"where table_schema='{DB}'")
     print(f"\nCreated {n} tables in database '{DB}'.")
     if port:
         print(f"    mariadb://root:{DB_PASSWORD}@127.0.0.1:{port}/{DB}")
+
+
+def _record_initial_validation(ctr):
+    """Clause 7.2.3.5: measure the genuinely empty warehouse before loading.
+
+    Fact-table audit counts subtract batch 0 from batch 1. A missing baseline
+    is NULL, not zero. It cannot be reconstructed after data has been loaded.
+    """
+    occupied = mariadb(ctr, tabs=True, sql="SELECT " + " + ".join(
+        f"EXISTS(SELECT 1 FROM `{table}` LIMIT 1)" for table in SPEC_TABLES)).strip()
+    if occupied != "0":
+        raise Fail("Initial validation requires an empty warehouse. Recreate the schema.")
+    with open(os.path.join(APPENDIX_DIR, "tpcdi_validation.sql"), encoding="utf-8") as fh:
+        sql = fh.read()
+    run_sql_text(ctr, "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + sql)
+    print("  recorded the empty-warehouse validation and PCR for batch 0")
 
 
 # ---------------------------------------------------------------- checks ---
@@ -144,6 +161,15 @@ def verify(scale, c: Checks):
     c.want(full == inner,
            "full-join emulation and inner-join simplification agree")
     audit_summary(full)
+
+    print("\nS7     initialization checkpoint (Clause 7.2.3.5)")
+    baseline = scalar(ctr, "SELECT COUNT(*) FROM DImessages WHERE BatchID=0 "
+                      "AND MessageType='Validation' AND CAST(MessageData AS SIGNED)=0", "?")
+    total = scalar(ctr, "SELECT COUNT(*) FROM DImessages WHERE BatchID=0", "?")
+    pcr = scalar(ctr, "SELECT COUNT(*) FROM DImessages WHERE BatchID=0 AND MessageType='PCR'", "?")
+    c.want(baseline == "24" and pcr == "1" and total == "25",
+           "batch 0 has 24 zero-valued validations and exactly one PCR",
+           f" -- validations={baseline}, PCR={pcr}, total={total}")
 
 
 def _check_adapted(c: Checks):

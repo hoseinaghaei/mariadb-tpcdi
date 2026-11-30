@@ -74,7 +74,7 @@ def run(scale, force=False, keep=False, **_opts):
         for t in WAREHOUSE_TABLES:
             mariadb(ctr, sql=f"delete from `{t}`", check=False)
         mariadb(ctr, sql="delete from DImessages where MessageSource in "
-                         "('DimCustomer','Prospect')", check=False)
+                         "('DimCustomer','Prospect') AND BatchID=1", check=False)
         print("  emptied")
 
     _parse_and_stage(ctr, scale)
@@ -134,6 +134,8 @@ def _parse_and_stage(ctr, scale):
              f"LOAD DATA LOCAL INFILE '/dev/stdin' INTO TABLE tpcdi_stage.{table} ({cols})"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True)
+        # Preserve the TSV wire format on Windows as well as Unix.
+        loaders[table].stdin.reconfigure(encoding="utf-8", newline="\n")
 
     try:
         counts, n_cust, n_acct = cmg.parse_to(

@@ -48,7 +48,7 @@ def run(scale, force=False, keep=False, **_opts):
                            [f"{existing} rows"], force, keep):
             return
         mariadb(ctr, sql="delete from DimBroker")
-        mariadb(ctr, sql="delete from DImessages where MessageSource='DimBroker'",
+        mariadb(ctr, sql="delete from DImessages where MessageSource='DimBroker' AND BatchID=1",
                 check=False)
         print("  emptied")
 

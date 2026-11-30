@@ -27,8 +27,8 @@ Due **24 December 2026**.
 
 ## Running it
 
-Docker is the only prerequisite. MariaDB, DIGen, Java 8 and everything else
-lives in containers.
+Python 3.12+ and a running Docker engine are required. MariaDB, DIGen and
+Java 8 live in containers; no Python packages need to be installed.
 
 ```
 python benchmark_di.py --scale 5          generate, create, load
@@ -59,10 +59,21 @@ tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
 | 5 | DimBroker from HR.csv | done |
 | 6 | FINWIRE: DimCompany, DimSecurity, Financial | done |
 | 7 | Prospect, DimCustomer, DimAccount | done |
-| 8+ | The fact tables, FactMarketHistory | next |
+| 8 | DimTrade and the other fact tables | separate pull request |
+| 9 | FactMarketHistory | done |
+| 10+ | Historical audit orchestration, incremental updates, measurements | next |
 
-140 verification checks pass at SF=3 and SF=5. TPC's audit query reports
-131 of 167 tests OK; the rest need the data later phases load.
+168 verification checks pass at both SF=3 and SF=5, plus 10 regression tests.
+Phase 9 checks every one of the 1,282,768 / 2,422,064 market rows and passes
+all five applicable historical market audit tests. See
+`report/phases/phase-09-market-history.md` for timings and reproduction steps.
+
+The complete TPC audit reports 154 of 190 result rows OK at SF=3 and 155 of
+190 at SF=5 with validation run in a rolled-back transaction. Remaining
+failures require Phase 8 and the later historical/incremental orchestration;
+this is not yet a fully qualified benchmark run. The audit now includes the
+real batch-0 initialization checkpoint, so its result count differs from the
+earlier 167-row runs.
 
 ## The one thing to know before reading anything else
 

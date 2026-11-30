@@ -79,7 +79,7 @@ def run(scale, force=False, keep=False, **_opts):
         for t in TARGETS:
             mariadb(ctr, sql=f"delete from `{t}`", check=False)
         mariadb(ctr, sql="delete from DImessages where MessageSource in "
-                         "('DimCompany','DimSecurity','Financial')", check=False)
+                         "('DimCompany','DimSecurity','Financial') AND BatchID=1", check=False)
         for ix, t in (("ix_dimcompany_cik", "DimCompany"),
                       ("ix_dimcompany_name", "DimCompany")):
             mariadb(ctr, sql=f"drop index {ix} on {t}", check=False)
@@ -116,7 +116,8 @@ def _parse_and_stage(ctr, scale):
     reader = subprocess.Popen(
         ["docker", "run", "--rm", "-v", f"{staging_volume(scale)}:/s:ro", ALPINE,
          "sh", "-c", f"cat {d}/FINWIRE????Q?"],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace")
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        encoding="utf-8", errors="replace")
 
     loaders = {}
     for kind, table in STAGE_TABLES.items():
@@ -127,6 +128,10 @@ def _parse_and_stage(ctr, scale):
              f"LOAD DATA LOCAL INFILE '/dev/stdin' INTO TABLE tpcdi_stage.{table} ({cols})"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True)
+        # LOAD DATA uses LF, even when this Python process runs on Windows.
+        # Default text-mode writes translate LF to CRLF and poison the last
+        # field (CoNameOrCIK), so numeric company lookups stop matching.
+        loaders[kind].stdin.reconfigure(encoding="utf-8", newline="\n")
 
     try:
         counts = finwire.parse_to(reader.stdout,

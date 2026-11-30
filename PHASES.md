@@ -183,7 +183,9 @@ the report; and PDGF needs stdin held open or its flood guard aborts the run.
 `tpcdi/phase03_schema.py`, `sql/di/01_schema.sql`.
 
 **Done when** the 20 tables of Clause 3.2 exist and TPC's appendix queries run
-against them. 15 checks.
+against them. 16 checks, including the genuine empty-warehouse checkpoint:
+24 zero-valued Validation messages and one batch-0 PCR (Clause 7.2.3.5).
+It is captured before any source is loaded, and preserved during phase reloads.
 
 The real check is not reading our own DDL back: it is that *TPC's* SQL executes
 against our tables, which proves the column names agree.
@@ -314,7 +316,7 @@ place. `FactCashBalances` is a running total, so compare the **sums** in
 **Done when** every surrogate key in Table 4.3 resolves, counts and sums match
 `Audit`, and the audit's 14 + 4 + 8 + 6 tests report OK.
 
-### Phase 9 — FactMarketHistory
+### Phase 9 — FactMarketHistory — DONE
 
 **Goal.** The expensive one. Per security per day: 52-week high and low plus
 the **earliest date** each occurred, P/E from the trailing four quarters of
@@ -322,25 +324,33 @@ FINWIRE EPS, and yield from the dividend.
 
 **Sources.** Clause 4.5.11.
 
-**Create.** `tpcdi/phase09_market_history.py`, `sql/di/07_market_history.sql`,
+**Create.** `tpcdi/phase09_market_history.py`,
+`sql/di/phase09_market_stage.sql`, `sql/di/phase09_market_transform.sql`,
 `report/phases/phase-09-market-history.md`.
 
 **Rules that bite.** The spec warns twice that a security's surrogate key may
 change inside the lookback window, so the window cannot be grouped on
-`SK_SecurityID`. Use a window function; a self-join over ~2.4M rows per scale
-factor will not finish. Where a company has no earnings, `PERatio` is NULL
+`SK_SecurityID`. Use a window function; avoid a large self-join over the
+2.4M daily-market rows at SF=5. Where a company has no earnings, `PERatio` is NULL
 **and** a `DImessages` alert is required with `MessageSource =
 'FactMarketHistory'`, `MessageType = 'Alert'`, `MessageText = 'No earnings for
 company'`.
 
 **Done when**
-- the result is identical computed by `Symbol` and by `SK_SecurityID` — if they
-  differ, the window is grouped on the wrong key
+- a separate oracle confirms the window follows `Symbol` across surrogate-key
+  changes, including the earliest tied date and leap-year boundaries
 - counts match `Audit`'s `FactMarketHistory` entries
 - the alert count matches
-- the audit's 6 tests report OK
+- the five historical audit tests report OK; the sixth (`FactMarketHistory
+  batches`) explicitly requires batches 1, 2 and 3 and belongs to Phase 11
 - this phase is timed separately; if it dominates the Historical Load, that is
   the report's performance story
+
+**Results.** 27 Phase 9 checks pass at SF=3 and SF=5, including an independent
+check of every market row and the five historical audit tests. The full
+implemented pipeline passes 168 checks at each scale. Ten regression tests
+cover calendar boundaries, historical keys, negative testing and safe reloads.
+See `report/phases/phase-09-market-history.md` for measurements and limitations.
 
 ### Phase 10 — Pass the audit at SF=5
 
