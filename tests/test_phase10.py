@@ -119,6 +119,19 @@ class AuditGateTests(unittest.TestCase):
         with self.assertRaises(Fail):
             p10.audit_scope([['malformed']])
 
+    def test_missing_validation_derived_row_fails(self):
+        rows = self.rows()
+        rows.append(['Batch row count: FactHoldings', '1', 'OK', 'fixture'])
+        validation = ['FactHoldings\tRow count\t2',
+                      'FactHoldings\tRow count joined\t2']
+        c = Checks()
+        p10.check_audit(rows, rows, c, validation)
+        self.assertEqual(c.failed, 1)
+        rows.append(['Batch joined row count: FactHoldings', '1', 'OK', 'fixture'])
+        c = Checks()
+        p10.check_audit(rows, rows, c, validation)
+        self.assertEqual(c.failed, 0)
+
 
 @unittest.skipUnless(os.environ.get('TPCDI_INTEGRATION') == '1', 'requires Docker')
 class CheckpointIntegrationTests(unittest.TestCase):

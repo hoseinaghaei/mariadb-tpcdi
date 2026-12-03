@@ -8,3 +8,10 @@ SF=3 completed with historical checks passing and 225 seconds between PCR timest
 
 The initial SF=5 attempt exposed a MariaDB image startup race: its temporary socket server accepted connections before the final server started. Readiness now uses TCP, which is available only on the final server.
 
+The audit gate also requires the dynamically generated batch row-count and
+joined-row-count results for every saved validation source. A negative test
+removes one such result and confirms the gate fails. After this change,
+read-only verification passed 15 checks at both SF=3 and SF=5; the isolated
+Phase 10 test suite passed all 12 tests. The full audit remains visible and
+requires Phase 11 before the entire benchmark can pass.
+

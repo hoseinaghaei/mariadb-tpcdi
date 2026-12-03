@@ -365,7 +365,7 @@ See `report/phases/phase-09-market-history.md` for measurements and limitations.
 is measurement.
 
 **Create.** `tpcdi/phase10_historical.py` — the orchestration that runs phases
-5–9 as one timed Historical Load, writes the PCR row through
+4–9 as one timed Historical Load, writes the PCR row through
 `sql/di/adapted/tpcdi_validation.sql`, and runs the audit.
 `report/phases/phase-10-audit.md`.
 
@@ -377,9 +377,8 @@ is measurement.
   measurement that settles the FULL JOIN equivalence argument in
   `report/phases/phase-03-schema.md` §6.1
 
-**Starting point.** `report/phases/phase-10-readiness.md` records the prepared
-local setup, checkpoint lifecycle and implementation order. Phase 10 is not
-implemented by the Phase 8/9 integration. A fully qualified run still requires
+**Results.** `report/phases/phase-10-audit.md` records the implementation,
+local checks and measured historical runs. A fully qualified run still requires
 every audit test to pass after Phase 11; historical-only results are not that.
 
 **Do not optimise anything before this passes.** A fast wrong answer is worth

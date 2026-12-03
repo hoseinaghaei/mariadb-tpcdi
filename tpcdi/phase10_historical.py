@@ -104,7 +104,7 @@ def audit_scope(rows):
     return historical, deferred
 
 
-def check_audit(rows, inner, c):
+def check_audit(rows, inner, c, validation_rows=None):
     c.want(bool(rows) and Counter(map(tuple, rows)) == Counter(map(tuple, inner)),
            "faithful and inner-join audit variants agree")
     historical, deferred = audit_scope(rows)
@@ -116,6 +116,24 @@ def check_audit(rows, inner, c):
     missing = required - {r[0] for r in historical}
     c.want(bool(historical) and not missing,
            "all applicable static audit tests are present", f" -- missing={sorted(missing)}")
+    if validation_rows is not None:
+        # These appendix results are generated dynamically from the validation
+        # messages and cannot be found by looking for literal SELECT labels.
+        expected = set()
+        for line in validation_rows:
+            fields = line.split('\t')
+            if len(fields) != 3:
+                raise Fail(f"Unexpected validation record: {line!r}")
+            source, kind, _ = fields
+            if kind == 'Row count':
+                expected.add(('Batch row count: ' + source, '1'))
+            elif kind == 'Row count joined':
+                expected.add(('Batch joined row count: ' + source, '1'))
+        actual = {(r[0], r[1]) for r in historical}
+        missing_dynamic = expected - actual
+        c.want(bool(expected) and not missing_dynamic,
+               "all validation-derived audit rows are present",
+               f" -- missing={sorted(missing_dynamic)}")
     failed = [r for r in historical if r[2] != 'OK']
     c.want(not failed, f"all {len(historical)} historical audit rows pass")
     for row in failed:
@@ -170,7 +188,7 @@ def inspect(ctr, c):
     inner, inner_error = run_appendix(ctr, 'tpcdi_audit.innerjoin')
     if error or inner_error:
         raise Fail(f"Audit execution failed: {error or inner_error}")
-    historical, deferred = check_audit(rows, inner, c)
+    historical, deferred = check_audit(rows, inner, c, saved)
     # These three global appendix totals include future batches. Assert the
     # Batch1 values independently, retaining the originals in the full output.
     for attribute, actual in (
