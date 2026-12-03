@@ -298,7 +298,7 @@ NULL-safe and sargable, and which took one step from 129 s to 0.14 s. And a
 check that passes is not the same as a check that is right — one of ours was
 asserting the exact opposite of the rule.
 
-### Phase 8 — The fact tables — NEXT
+### Phase 8 — The fact tables — INTEGRATED
 
 **Goal.** `DimTrade`, `FactCashBalances`, `FactHoldings`, `FactWatches`, in the
 dependency order of Table 4.3. (`Prospect` is no longer part of this phase —
@@ -315,6 +315,13 @@ place. `FactCashBalances` is a running total, so compare the **sums** in
 
 **Done when** every surrogate key in Table 4.3 resolves, counts and sums match
 `Audit`, and the audit's 14 + 4 + 8 + 6 tests report OK.
+
+**Integration.** Aysha's Phase 8 is combined with Phase 9. The integration
+adds required trade alerts, indexed lookups, historical audit assertions and
+an independent cash-delta oracle (the supplied Audit has no cash totals).
+See `report/phases/phase-08-facts.md`. The four three-batch tests and global
+totals requiring future batches remain visible in the unmodified audit;
+Phase 11 owns their completion.
 
 ### Phase 9 — FactMarketHistory — DONE
 
@@ -347,8 +354,8 @@ company'`.
   the report's performance story
 
 **Results.** 27 Phase 9 checks pass at SF=3 and SF=5, including an independent
-check of every market row and the five historical audit tests. The full
-implemented pipeline passes 168 checks at each scale. Ten regression tests
+check of every market row and the five historical audit tests. Before Phase 8
+integration, the implemented pipeline passed 168 checks at each scale. Ten regression tests
 cover calendar boundaries, historical keys, negative testing and safe reloads.
 See `report/phases/phase-09-market-history.md` for measurements and limitations.
 
@@ -363,11 +370,17 @@ is measurement.
 `report/phases/phase-10-audit.md`.
 
 **Done when**
-- **every one of the audit's tests reports OK** at SF=5
+- every applicable historical audit test reports OK at SF=5; retain and
+  report the full unmodified audit, including tests requiring Batch2/3
 - `DImessages` holds exactly the PCR rows the phase should have written
 - the faithful and inner-join audit variants still agree — this is the
   measurement that settles the FULL JOIN equivalence argument in
   `report/phases/phase-03-schema.md` §6.1
+
+**Starting point.** `report/phases/phase-10-readiness.md` records the prepared
+local setup, checkpoint lifecycle and implementation order. Phase 10 is not
+implemented by the Phase 8/9 integration. A fully qualified run still requires
+every audit test to pass after Phase 11; historical-only results are not that.
 
 **Do not optimise anything before this passes.** A fast wrong answer is worth
 nothing, and Part I's experience was that tuning before the harness is

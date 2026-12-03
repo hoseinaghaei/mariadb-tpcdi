@@ -59,21 +59,30 @@ tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
 | 5 | DimBroker from HR.csv | done |
 | 6 | FINWIRE: DimCompany, DimSecurity, Financial | done |
 | 7 | Prospect, DimCustomer, DimAccount | done |
-| 8 | DimTrade and the other fact tables | separate pull request |
+| 8 | DimTrade and the other fact tables | integrated with Phase 9 |
 | 9 | FactMarketHistory | done |
 | 10+ | Historical audit orchestration, incremental updates, measurements | next |
 
-168 verification checks pass at both SF=3 and SF=5, plus 10 regression tests.
-Phase 9 checks every one of the 1,282,768 / 2,422,064 market rows and passes
-all five applicable historical market audit tests. See
-`report/phases/phase-09-market-history.md` for timings and reproduction steps.
+Phases 8 and 9 are registered together. Phase 8 includes the required trade
+alerts, historical audit checks and an independent daily cash-balance check.
+See `report/phases/phase-08-facts.md` for integration results and
+`report/phases/phase-09-market-history.md` for Phase 9's independent market
+oracle and measurements.
 
-The complete TPC audit reports 154 of 190 result rows OK at SF=3 and 155 of
-190 at SF=5 with validation run in a rolled-back transaction. Remaining
-failures require Phase 8 and the later historical/incremental orchestration;
-this is not yet a fully qualified benchmark run. The audit now includes the
-real batch-0 initialization checkpoint, so its result count differs from the
-earlier 167-row runs.
+Integrated verification passed 208 checks with zero failures at both SF=3
+and SF=5. The additional cash-delta check and its rollback corruption test
+passed separately at both scales; the final verifier contains 209 checks.
+All 10 Phase 9 regression tests passed. The full audit is 160/190 OK at SF=3
+and 161/190 at SF=5, with future-batch requirements still outstanding.
+
+The local SF=3 and SF=5 databases and generated source volumes are prepared.
+No additional host database or Java installation is needed. Read
+[`report/phases/phase-10-readiness.md`](report/phases/phase-10-readiness.md)
+before implementing Phase 10: it covers measured-run initialization, PCR
+records, audit variants and verification after a persisted checkpoint.
+Phase 10 itself is not yet implemented. Historical-only data cannot pass
+the audit tests requiring all three batches; this is not yet a fully
+qualified benchmark run.
 
 ## The one thing to know before reading anything else
 
