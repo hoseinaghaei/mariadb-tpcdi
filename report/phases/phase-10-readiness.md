@@ -1,5 +1,9 @@
 # Starting Phase 10 after integrating Phases 8 and 9
 
+**Historical note:** This was the pre-implementation handoff. Phase 10 now
+includes Phase 4 in the timed load, and persists PCR 1. See
+`phase-10-audit.md` and the implementation for current instructions.
+
 ## Local setup
 
 The integration branch combines Aysha's `feature/phase-8-facts` (`6d1174f`)

@@ -61,8 +61,8 @@ def audit_overview(scale):
     if not failing:
         print("  every test passes -- the benchmark run is valid (Clause 7.2.6.7).")
         return
-    print("  Still failing, by the table they belong to.  These need the data")
-    print("  that later phases load; none is a regression in a finished phase.")
+    print("  Still failing, by table. Review these against the phase checks:")
+    print("  some require later batches; historical failures must be fixed.")
     for table, tests in sorted(failing.items(), key=lambda kv: -len(kv[1])):
         mine = " (asserted here, batch 1 only)" if tests & claimed else ""
         print(f"    {table:<20} {len(tests):>2}{mine}")

@@ -62,7 +62,7 @@ def main():
                     help="never replace anything that already exists")
     ap.add_argument("--port", type=int, metavar="N",
                     help="publish MariaDB on 127.0.0.1:N for a GUI client "
-                         "(phase 3; recreates the container)")
+                         "(phase 3 or 10; recreates the container)")
     ap.add_argument("--verify", action="store_true",
                     help="verify without changing anything")
     a = ap.parse_args()
@@ -75,14 +75,19 @@ def main():
         return verify_di.run(a.scale, a.phase)
 
     preflight(a.scale)
-    for mod in tpcdi.PHASES:
-        if a.phase is not None and mod.NUMBER != a.phase:
-            continue
+    for mod in execution_phases(a.phase):
         banner(mod.NUMBER, mod.DESCRIPTION)
         mod.run(a.scale, a.force, a.keep, port=a.port)
 
     print(f"\nVerify with:\n    python verify_di.py --scale {a.scale}")
     return 0
+
+
+def execution_phases(selected=None):
+    """Phase 10 owns initialization and loaders; never execute them twice."""
+    if selected is not None:
+        return [tpcdi.phase(selected)]
+    return [mod for mod in tpcdi.PHASES if mod.NUMBER not in range(3, 10)]
 
 
 if __name__ == "__main__":

@@ -239,7 +239,9 @@ def run_sql_text(ctr, text, database=DB):
 
 def wait_for_server(ctr, seconds=90):
     for i in range(seconds):
-        if docker("exec", ctr, "mariadb", "-uroot", f"-p{DB_PASSWORD}",
+        # The image's temporary initialization server only listens on its
+        # socket; TCP becomes available after the final server starts.
+        if docker("exec", ctr, "mariadb", "--protocol=tcp", "-h", "127.0.0.1", "-uroot", f"-p{DB_PASSWORD}",
                   "-e", "select 1", check=False).returncode == 0:
             return i + 1
         time.sleep(1)
@@ -269,21 +271,33 @@ def run_appendix(ctr, name):
         stderr=subprocess.PIPE, text=True)
     out, err = proc.communicate(text)
     error = next((l for l in (err or "").splitlines() if l.startswith("ERROR")), None)
+    if proc.returncode and error is None:
+        error = (err or f"appendix process exited {proc.returncode}").strip()
     rows = [l.split("\t") for l in out.splitlines() if l.strip()]
     return rows, error
 
 
 def run_audit_after_validation(ctr):
-    """Run the validation query, then the audit, then roll both back.
+    """Audit the saved checkpoint, or validate temporarily if none exists.
 
     Several audit tests compare a table against a 'Row count' Validation
     message rather than against the table itself, so they cannot pass until
     tpcdi_validation.sql has run -- which is Phase 10's job.  Rather than
     defer those checks, the validation query is run inside a transaction so
     the audit sees its messages, and the whole thing is rolled back.  The
-    warehouse is unchanged; the tests become answerable now.
+    warehouse is unchanged; the tests become answerable now. Once Phase 10
+    has saved the checkpoint, read its validation instead of duplicating it.
     """
-    import os
+    # Phase 10 persists the completed checkpoint. Re-inserting its validation
+    # would duplicate scalar-subquery inputs in the audit. Partial or duplicate
+    # saved checkpoints must remain visible as errors, not be repaired here.
+    saved = mariadb(ctr, tabs=True, sql="""
+        SELECT COUNT(*) FROM DImessages
+        WHERE BatchID=(SELECT MAX(BatchID) FROM DImessages)
+          AND MessageType IN ('Validation','PCR')
+    """).strip()
+    if int(saved):
+        return run_appendix(ctr, "tpcdi_audit")
     parts = ["START TRANSACTION;"]
     for name in ("tpcdi_validation", "tpcdi_audit"):
         with open(os.path.join(APPENDIX_DIR, f"{name}.sql"), encoding="utf-8") as fh:
@@ -296,6 +310,8 @@ def run_audit_after_validation(ctr):
         stderr=subprocess.PIPE, text=True)
     out, err = proc.communicate("\n".join(parts))
     error = next((l for l in (err or "").splitlines() if l.startswith("ERROR")), None)
+    if proc.returncode and error is None:
+        error = (err or f"audit process exited {proc.returncode}").strip()
     rows = [l.split("\t") for l in out.splitlines() if l.strip()]
     return rows, error
 

@@ -61,7 +61,8 @@ tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
 | 7 | Prospect, DimCustomer, DimAccount | done |
 | 8 | DimTrade and the other fact tables | integrated with Phase 9 |
 | 9 | FactMarketHistory | done |
-| 10+ | Historical audit orchestration, incremental updates, measurements | next |
+| 10 | Historical load orchestration and audit | implemented; see report |
+| 11+ | Incremental updates and measurements | next |
 
 Phases 8 and 9 are registered together. Phase 8 includes the required trade
 alerts, historical audit checks and an independent daily cash-balance check.
@@ -80,7 +81,7 @@ No additional host database or Java installation is needed. Read
 [`report/phases/phase-10-readiness.md`](report/phases/phase-10-readiness.md)
 before implementing Phase 10: it covers measured-run initialization, PCR
 records, audit variants and verification after a persisted checkpoint.
-Phase 10 itself is not yet implemented. Historical-only data cannot pass
+Phase 10 is implemented; see `report/phases/phase-10-audit.md`. Historical-only data cannot pass
 the audit tests requiring all three batches; this is not yet a fully
 qualified benchmark run.
 

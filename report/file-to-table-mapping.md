@@ -468,6 +468,17 @@ historical result if staging or transformation fails.
 
 ## 7. What is still to be transcribed
 
+Phase 10 introduces no new source-field transformations. It creates a clean
+warehouse and its empty validation/PCR 0, then orchestrates the mappings in
+Phases 4–9. Phase 4 belongs inside the historical interval: Clause 7.2.3.4
+forbids source reads during initialization. The unchanged adapted validation
+SQL produces 24 `Validation` records plus PCR 1 after the loaders finish.
+`MessageDateAndTime(PCR 1) - MessageDateAndTime(PCR 0)` is the historical
+elapsed time (Clauses 7.5.1–2). Audit execution follows that checkpoint;
+its runtime is not part of this interval. Verification must use the persisted
+records without appending a second copy, and independently compare their
+values with a fresh validation inside a rolled-back transaction.
+
 This document now covers the source mappings required by Phases 4 to 9.
 Remaining mappings:
 

@@ -4,11 +4,11 @@ One module per phase, each owning both its loading and its checks.
 """
 from . import (phase02_generate, phase03_schema, phase04_reference,
                phase05_broker, phase06_finwire, phase07_customer,
-               phase08_facts, phase09_market_history)
+               phase08_facts, phase09_market_history, phase10_historical)
 
 PHASES = [phase02_generate, phase03_schema, phase04_reference,
           phase05_broker, phase06_finwire, phase07_customer,
-          phase08_facts, phase09_market_history]
+          phase08_facts, phase09_market_history, phase10_historical]
 
 __all__ = ["PHASES"]
 
