@@ -18,7 +18,7 @@ from tpcdi.phase03_schema import _record_initial_validation
 
 class OrchestrationTests(unittest.TestCase):
     def test_driver_loads_once(self):
-        self.assertEqual([p.NUMBER for p in benchmark_di.execution_phases()], [2, 10])
+        self.assertEqual([p.NUMBER for p in benchmark_di.execution_phases()], [2, 10, 11])
         self.assertEqual([p.NUMBER for p in benchmark_di.execution_phases(8)], [8])
 
     def test_keep_never_rebuilds_or_publishes(self):
@@ -66,6 +66,22 @@ class OrchestrationTests(unittest.TestCase):
                 p10.run(3, force=True)
             self.assertEqual(calls, [3, 4, 5, 6, 7, 8, 9, 'PCR1', 'audit'])
             self.assertEqual(json.loads(next(Path(folder).glob('*.json')).read_text())['status'], 'failed')
+
+    def test_combined_run_defers_historical_audit_after_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
+            calls = []
+            stack.enter_context(patch.object(p10, 'RESULTS', Path(folder)))
+            stack.enter_context(patch.object(p10, 'volume_exists', return_value=True))
+            stack.enter_context(patch.object(p10.phase03_schema, 'run', side_effect=lambda *a, **k: calls.append(3)))
+            for mod in p10.LOADERS:
+                stack.enter_context(patch.object(mod, 'run', side_effect=lambda *a, n=mod.NUMBER, **k: calls.append(n)))
+            stack.enter_context(patch.object(p10, 'publish_checkpoint', side_effect=lambda c: calls.append('PCR1')))
+            inspect = stack.enter_context(patch.object(p10, 'inspect'))
+            p10.run(3, force=True, defer_audit=True)
+            self.assertEqual(calls, [3, 4, 5, 6, 7, 8, 9, 'PCR1'])
+            inspect.assert_not_called()
+            self.assertEqual(json.loads(next(Path(folder).glob('*.json')).read_text())['status'],
+                             'historical_loaded_audit_deferred')
 
     def test_concurrent_local_run_rejected(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(p10, 'RESULTS', Path(folder)):

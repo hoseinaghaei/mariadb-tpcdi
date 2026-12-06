@@ -22,7 +22,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 import tpcdi
-from tpcdi.common import (Checks, Fail, banner, container, docker_ok,
+from tpcdi.common import (Checks, Fail, banner, container, container_running, docker_ok, mariadb,
                           run_audit_after_validation)
 
 
@@ -59,7 +59,7 @@ def audit_overview(scale):
     print(f"\n{'=' * 68}\nTPC's audit query: {ok} of {len(rows)} tests OK"
           f"\n{'=' * 68}")
     if not failing:
-        print("  every test passes -- the benchmark run is valid (Clause 7.2.6.7).")
+        print("  every audit test passes; run conditions and documented deviations also matter.")
         return
     print("  Still failing, by table. Review these against the phase checks:")
     print("  some require later batches; historical failures must be fixed.")
@@ -75,13 +75,22 @@ def run(scale, phase=None):
     if not docker_ok():
         raise Fail("Docker is not running.  Start Docker Desktop and try again.")
     c = Checks()
+    completed = False
+    if phase is None and container_running(container(scale)):
+        completed = mariadb(container(scale), tabs=True, sql="SELECT COUNT(*) FROM DImessages "
+                            "WHERE BatchID=3 AND MessageType='PCR'").strip() == '1'
+    # Historical-only phase checks assume Batch1-only tables and messages.
+    # Once increments are applied, Phase11 owns the complete warehouse checks.
     for mod in tpcdi.PHASES:
         if phase is not None and mod.NUMBER != phase:
+            continue
+        if phase is None and ((completed and mod.NUMBER not in (2, 11)) or
+                              (not completed and mod.NUMBER == 11)):
             continue
         banner(mod.NUMBER, mod.TITLE)
         mod.verify(scale, c)
     print(f"\npassed {c.passed}, failed {c.failed}")
-    if phase is None:
+    if phase is None and not completed:
         audit_overview(scale)
     return 0 if c.failed == 0 else 1
 

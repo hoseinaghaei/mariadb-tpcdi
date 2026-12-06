@@ -468,6 +468,35 @@ historical result if staging or transformation fails.
 
 ## 7. What is still to be transcribed
 
+### Phase 11 incremental input inventory (Clauses 2.2.2 and 4.6)
+
+Each Batch2/3 contains `BatchDate.txt` (one date) and the following files.
+All except Prospect use pipe-separated CDC records, beginning with
+`CDC_FLAG|CDC_DSN`; Prospect is CSV and has no CDC columns. Field counts
+include CDC columns. `CDC_DSN` establishes source order within a file;
+do not assume that it is contiguous or globally ordered across files.
+
+| Source | Fields | Target / rule |
+|---|---:|---|
+| Account.txt | 8 | DimAccount; I/U, daily SCD-2 and customer cascade |
+| Customer.txt | 33 | DimCustomer; I/U, daily SCD-2 and demographic lookup |
+| Trade.txt | 16 | DimTrade; I/U, preserve original dimension keys |
+| CashTransaction.txt | 6 | FactCashBalances; daily sums across account versions |
+| HoldingHistory.txt | 6 | FactHoldings; lookup current trade |
+| WatchHistory.txt | 6 | FactWatches; ACTV/CNCL against natural customer/security |
+| DailyMarket.txt | 8 | FactMarketHistory; preserve prior-year lookback |
+| Prospect.csv | 22 | Prospect; compare source attributes, then IsCustomer |
+| BatchDate.txt | 1 | batch date and effective date |
+
+Customer updates precede account updates; account and security resolution
+precede trade and fact updates. Prospect demographics and IsCustomer form a
+dependency cycle and must follow Clauses 4.6.4 and 4.6.14, not a naive
+single upsert. Reference, broker, company, security and financial tables
+do not change during incremental batches. The Phase 11 implementation sets
+a closed trade's BatchID to its close batch, following the team's audit-first
+decision; this intentionally differs from Clause 4.6.7.2, which specifies the
+creation batch. Original dimension surrogate keys remain unchanged.
+
 Phase 10 introduces no new source-field transformations. It creates a clean
 warehouse and its empty validation/PCR 0, then orchestrates the mappings in
 Phases 4–9. Phase 4 belongs inside the historical interval: Clause 7.2.3.4
@@ -479,11 +508,8 @@ its runtime is not part of this interval. Verification must use the persisted
 records without appending a second copy, and independently compare their
 values with a fresh validation inside a rolled-back transaction.
 
-This document now covers the source mappings required by Phases 4 to 9.
-Remaining mappings:
-
-- Batch2/3 CDC variants, which add `CDC_FLAG` and `CDC_DSN` as two leading
-  columns to the applicable source files
+This document covers the historical mappings and the incremental input
+inventory. Refer to the Phase 11 SQL and report for transformation details.
 
 Keep the same shape: the field table, the filter, the derived columns, and
 the trap that would otherwise cost someone an afternoon.

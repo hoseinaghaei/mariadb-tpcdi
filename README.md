@@ -62,7 +62,8 @@ tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
 | 8 | DimTrade and the other fact tables | integrated with Phase 9 |
 | 9 | FactMarketHistory | done |
 | 10 | Historical load orchestration and audit | implemented; see report |
-| 11+ | Incremental updates and measurements | next |
+| 11 | Incremental updates and full audit | implemented; see report |
+| 12–14 | Scale factors, measurements and final package | next |
 
 Phases 8 and 9 are registered together. Phase 8 includes the required trade
 alerts, historical audit checks and an independent daily cash-balance check.
@@ -73,17 +74,21 @@ oracle and measurements.
 Integrated verification passed 208 checks with zero failures at both SF=3
 and SF=5. The additional cash-delta check and its rollback corruption test
 passed separately at both scales; the final verifier contains 209 checks.
-All 10 Phase 9 regression tests passed. The full audit is 160/190 OK at SF=3
-and 161/190 at SF=5, with future-batch requirements still outstanding.
+All 10 Phase 9 regression tests passed. Fresh three-batch runs at SF=3 and
+SF=5 now return 258/258 OK in the unmodified TPC audit. Phase 11's independent
+verifier passes nine checks at each scale, including visibility timing and
+every incremental market window.
 
 The local SF=3 and SF=5 databases and generated source volumes are prepared.
 No additional host database or Java installation is needed. Read
 [`report/phases/phase-10-readiness.md`](report/phases/phase-10-readiness.md)
 before implementing Phase 10: it covers measured-run initialization, PCR
 records, audit variants and verification after a persisted checkpoint.
-Phase 10 is implemented; see `report/phases/phase-10-audit.md`. Historical-only data cannot pass
-the audit tests requiring all three batches; this is not yet a fully
-qualified benchmark run.
+Phase 10 is implemented; see `report/phases/phase-10-audit.md`. Phase 11 and
+its validation are described in `report/phases/phase-11-incremental.md`.
+The team chose the audit's closing-batch interpretation for closed trades;
+this intentionally differs from specification clause 4.6.7.2, so an audit
+pass alone must not be presented as proof of full specification compliance.
 
 ## The one thing to know before reading anything else
 

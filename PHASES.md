@@ -359,7 +359,7 @@ integration, the implemented pipeline passed 168 checks at each scale. Ten regre
 cover calendar boundaries, historical keys, negative testing and safe reloads.
 See `report/phases/phase-09-market-history.md` for measurements and limitations.
 
-### Phase 10 — Pass the audit at SF=5
+### Phase 10 — Historical audit at SF=5 — DONE
 
 **Goal.** The milestone. Everything before it is construction; everything after
 is measurement.
@@ -385,12 +385,12 @@ every audit test to pass after Phase 11; historical-only results are not that.
 nothing, and Part I's experience was that tuning before the harness is
 trustworthy produces conclusions that have to be retracted.
 
-### Phase 11 — The incremental updates
+### Phase 11 — The incremental updates — DONE (audit-oriented trade rule)
 
 **Goal.** Clause 4.6 over `Batch2` then `Batch3`, with the visibility queries
 running concurrently from a second session.
 
-**Create.** `tpcdi/phase11_incremental.py`, `sql/di/08_incremental.sql`,
+**Create.** `tpcdi/phase11_incremental.py`, `sql/di/phase11_*.sql`,
 `report/phases/phase-11-incremental.md`.
 
 **Rules that bite.** CDC flags `I`/`U`/`D` in `CDC_DSN` order; an update does
@@ -403,6 +403,12 @@ a different session than the loader.
 
 **Done when** the audit passes again after each update, SCD-2 invariants hold
 *across* batches, and `DImessages` ends with exactly four PCR rows (0, 1, 2, 3).
+
+**Results.** Fresh SF=3 and SF=5 runs pass all 258 full-audit rows and nine
+independent verification checks, with four PCRs and recorded visibility
+intervals. Per the team's decision, closed trades use the closing BatchID to
+satisfy the audit; this differs from Clause 4.6.7.2 and is documented in
+`report/phases/phase-11-incremental.md`. Full TPC compliance is not claimed.
 
 ### Phase 12 — Choose the four scale factors
 

@@ -207,7 +207,7 @@ def inspect(ctr, c):
                 deferred_audit=deferred)
 
 
-def run(scale, force=False, keep=False, port=None, **_opts):
+def run(scale, force=False, keep=False, port=None, defer_audit=False, **_opts):
     if force and keep:
         raise Fail('--force and --keep contradict each other.')
     with _run_lock(scale):
@@ -233,6 +233,12 @@ def run(scale, force=False, keep=False, port=None, **_opts):
                 mod.run(scale, force=True)
                 report['phase_seconds'][str(mod.NUMBER)] = time.perf_counter() - started
             publish_checkpoint(container(scale))
+            if defer_audit:
+                # The combined three-batch run must proceed immediately to
+                # incremental processing; the full audit follows Batch3.
+                report['status'] = 'historical_loaded_audit_deferred'
+                print('Historical checkpoint complete; audit deferred to the combined run.')
+                return
             c = Checks()
             report.update(inspect(container(scale), c))
             report.update(passed=c.passed, failed=c.failed)

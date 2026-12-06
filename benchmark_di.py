@@ -77,7 +77,8 @@ def main():
     preflight(a.scale)
     for mod in execution_phases(a.phase):
         banner(mod.NUMBER, mod.DESCRIPTION)
-        mod.run(a.scale, a.force, a.keep, port=a.port)
+        mod.run(a.scale, a.force, a.keep, port=a.port,
+                defer_audit=(a.phase is None and mod.NUMBER == 10))
 
     print(f"\nVerify with:\n    python verify_di.py --scale {a.scale}")
     return 0
