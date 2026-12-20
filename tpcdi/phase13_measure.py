@@ -12,7 +12,9 @@ BATCHES = (1, 2, 3)
 INCREMENTAL_FLOOR_SECONDS = 1800
 INCREMENTAL_LIMIT_SECONDS = 3600
 _BATCH_COUNT = re.compile(r"\bTotalRecords for Batch([0-9]+):\s*([0-9]+)\s*$")
-_TOTAL_COUNT = re.compile(r"\bTotalRecords all Batches:\s*([0-9]+)\s*$")
+_TOTAL_COUNT = re.compile(
+    r"\bTotalRecords all Batches:\s*([0-9]+)(?:\s+[0-9]+(?:\.[0-9]+)? records/second)?\s*$"
+)
 
 PCR = tuple[int, datetime]
 AuditCheck = tuple[str, int | None]
