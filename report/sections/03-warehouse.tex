@@ -1,0 +1,84 @@
+\section{Warehouse design}
+\label{sec:warehouse}
+The target integrates events from separate systems through shared dimensions.
+\code{DimTrade} is the trade-level transaction record and also supplies context
+for holdings. The four named fact tables have distinct grains. Cash facts
+represent active account-days, holdings represent changes associated with
+trades, market facts represent security-days, and watch facts represent watch
+episodes. Figure~\ref{fig:schema} emphasizes the relationships that retain the
+context of a business event. Table~\ref{tab:warehouse} gives the complete inventory.
+
+\diagram{schema}{Selected logical warehouse relationships. Arrows point to referenced entities. Holdings relate to two trade identifiers and also carry dimension keys. Date and time roles appear in Table~\ref{tab:warehouse}.}{fig:schema}
+
+The DDL creates twenty InnoDB tables and maps benchmark types to MariaDB
+integer, decimal and variable-length character types. Identifiers that exceed
+the 32-bit range use \code{BIGINT}, and amounts use fixed-precision decimals.
+The schema stores time and message timestamps with millisecond capacity. It declares primary keys for the dimensions
+and selected supporting tables, including the natural \code{TradeID} and
+\code{AgencyID} for trade and prospect. The schema declares no foreign keys.
+The four facts, \code{Financial}, \code{Industry}, \code{Audit} and
+\code{DImessages} have no declared primary key in the base DDL. Logical
+relationships are implemented through lookup joins and checked through coverage,
+cardinality and audit queries. Additional loader-created indexes support frequent
+date, natural-key and fact lookups.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{36mm}YY@{}}
+\toprule
+Table & Purpose and row grain & Main relationships\\
+\midrule
+DimAccount & Brokerage account version & Customer and broker versions\\
+DimBroker & Broker version, one per selected employee in the load & Accounts and trades reference it\\
+DimCompany & Issuer version & Industry code mapped to name, referenced by financials and securities\\
+DimCustomer & Customer version & Tax descriptions and rates, optional prospect enrichment\\
+DimDate & Calendar day & Event, observation and extremum dates\\
+DimSecurity & Security version within one company version & Company and trade or market records\\
+DimTime & Second of day & Trade creation, closure and holding event time\\
+DimTrade & One row per trade lifecycle & Account, broker, customer, security, company, creation and closure date/time\\
+\midrule
+FactCashBalances & Balance on an account-day with cash activity & Account, customer and date\\
+FactHoldings & Holding history change & Original and current trade IDs, copied customer, account, security, company and close date/time keys\\
+FactMarketHistory & Daily prices and derived measures per symbol-day & Security, company, observation date and two extremum dates\\
+FactWatches & Customer--symbol watch episode & Customer, security, placement and optional removal dates\\
+\midrule
+Industry & Industry lookup record & Company industry code during loading\\
+Financial & Issuer quarter, with reported financial measures & Company version at publication, natural issuer for rolling EPS\\
+Prospect & Latest retained record per agency identifier & Customer matching by name, address and postal code\\
+StatusType & One status per code & Decoding during dimension loads\\
+TaxRate & One tax rate per code & National and local customer tax enrichment\\
+TradeType & One trade type per code & Trade type decoding\\
+Audit & One generated statistic per source audit record & Compared with target and message observations\\
+DImessages & One operational observation or checkpoint & Batch and message source identify the context\\
+\bottomrule
+\end{tabularx}
+\caption{All twenty warehouse tables and their logical grains.}
+\label{tab:warehouse}
+\end{table}
+
+\subsection{Version keys and temporal integrity}
+A natural key identifies a business entity across time. A surrogate key identifies
+one stored version of that entity. In a Type~2 slowly changing dimension (SCD),
+a new version receives a new surrogate key. Its start date becomes the previous
+version's end date. The usual interval is $[\mathrm{EffectiveDate},
+\mathrm{EndDate})$. \code{IsCurrent} identifies the open version with the
+\code{9999-12-31} sentinel. Date and time dimensions use source-supplied keys.
+The date on the fact determines the version used by an as-of join. The historical
+watch loader has a distinct boundary predicate discussed in
+Section~\ref{sec:limitations}.
+
+\code{BatchID} identifies an integration batch, whereas effective dates
+describe business history. A historical batch can produce many dated versions
+with the same \code{BatchID}. Incremental version rows carry their publication
+batch. The update scripts also change the batch tag of certain existing facts and
+trades when they close, so its interpretation depends on the table.
+
+In the illustrative example in Figure~\ref{fig:scd}, customer 42 changes address
+on 1 July. The version with key 101 expires, and key 102 becomes current.
+Account 9 still has the same business identifier and attributes, but its customer
+reference changes. Account key 301 therefore expires and key 302 points to 102.
+A trade opened on 30 June keeps keys 301 and 101. A trade opened on 1 July
+resolves to keys 302 and 102. Linking the old trade to the new account would
+change the business context of an already recorded event.
+
+\diagram{scd}{Illustrative SCD Type 2 cascade with fictional identifiers. Each segment includes its start date and excludes its end date. The new account version references the new customer surrogate key.}{fig:scd}

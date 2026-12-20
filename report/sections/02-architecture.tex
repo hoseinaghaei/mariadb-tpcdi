@@ -1,0 +1,44 @@
+\section{System architecture}
+\label{sec:architecture}
+Figure~\ref{fig:architecture} shows the division between generated files, parsing,
+relational transformations and evidence collection. Docker hosts the generator
+and MariaDB in separate containers. The DIGen image uses the Temurin Java~8
+runtime and a case-compatible PDGF directory link. The image is built from the
+versioned TPC tools supplied by the operator. This isolates the legacy runtime
+and filesystem convention from the host. The host needs Python and a working
+Docker client and engine.
+
+\diagram{architecture}{Data movement and orchestration. Solid arrows show data or evidence flow. Dashed arrows show control. The visibility client runs independently of the ETL writer.}{fig:architecture}
+
+The generator retains each scale's files and \code{digen\_report.txt} in a named
+source volume. MariaDB mounts that volume read-only at \code{/staging}. The
+warehouse has a separate writable volume at \code{/var/lib/mysql}. Within MariaDB,
+\code{tpcdi} contains the warehouse and \code{tpcdi\_stage} contains relational
+working tables. These two schemas share the server and its physical volume.
+The standard's staging area refers to the source files, whereas the SQL staging
+schema holds data after ingestion. Scale-specific names allow the same input
+to be reused with a freshly initialized warehouse. A named measurement trial
+adds a suffix to its warehouse container and volume while using the original
+source volume.
+
+Python's standard library handles command-line options, Docker subprocesses,
+format parsing and checks. The benchmark driver targets Windows, macOS and Linux
+through the same Python entry point. Delimited inputs can use server-side
+\code{LOAD DATA INFILE} from the mounted source directory. FINWIRE and XML
+parsers send bounded groups of rows to clients using \code{LOAD DATA LOCAL INFILE}
+over standard input. SQL performs the joins, history resolution, cumulative sums
+and ranking against indexed working data in MariaDB. This avoids transferring
+large intermediate relations through Python. It shifts work such as sorting,
+temporary table creation and window evaluation onto the database, where it
+competes for memory and disk with the warehouse and visibility queries.
+
+\code{benchmark\_di.py} is the development and end-to-end entry point, including
+source generation, individual phase execution and verification dispatch. Its
+full path runs Phase~2 and delegates initialization and the historical loaders
+to Phase~10 before Phase~11. The standalone \code{measure\_di.py} starts from
+already generated input, verifies it, protects existing measurement targets
+from replacement and invokes the same Phase~10 and~11 code. It can also collect
+from an existing trial or replay evidence offline. Named trial isolation keeps
+databases apart while CPU, memory, disk and host cache state remain shared.
+Containerization makes the software setup repeatable, while the actual image
+version, hardware and resource conditions still belong in the experimental record.

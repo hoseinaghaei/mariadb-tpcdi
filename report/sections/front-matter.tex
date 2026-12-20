@@ -1,0 +1,97 @@
+\begin{titlepage}
+\centering
+\setlength{\parskip}{0pt}
+\vspace*{6mm}
+\includegraphics[width=44mm]{figures/ulb-seal.png}\par
+\vspace{7mm}
+{\Large\bfseries\color{ulbblue} Université Libre de Bruxelles\par}
+\vspace{3mm}
+{\large INFO-H419 --- Data Warehouses\par}
+\vspace{6mm}
+{\large\covercaps\color{ulbblue} Part II Project Report\par}
+\vspace{6mm}
+{\color{ulbblue}\rule{47mm}{.7pt}\par}
+\vspace{10mm}
+{\Huge\bfseries TPC-DI Benchmarking with\\MariaDB\par}
+\vspace{6mm}
+{\Large\itshape Data Integration and Experimental Evaluation\par}
+\vspace{9mm}
+{\color{ulbblue}\rule{47mm}{.7pt}\par}
+\vspace{6mm}
+{\large\bfseries\color{ulbblue} Authors\par}
+\vspace{4mm}
+{\large
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}c@{\hspace{21mm}}c@{}}
+Hossein Aghaei Araei & Nafiz Nahid\\
+Aysha Hashmi & Riccardo Zamuner
+\end{tabular}\par}
+\vspace{7mm}
+{\large\bfseries\color{ulbblue} Supervisor\par}
+\vspace{3mm}
+{\large Esteban Zimanyi\par}
+\vspace{4mm}
+{\large Academic year 2026--2027\par}
+{\large 20 December 2026\par}
+\vspace{5mm}
+{\small\color{black!60} MariaDB 11.4.14 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+We implement the TPC-DI v1.1.0 retail brokerage workload in MariaDB using
+Python orchestration, bulk ingestion and set-based SQL. The pipeline builds a
+twenty-table warehouse from a historical extract and applies two daily change
+batches. The implementation uses versioned dimensions, event-time key
+resolution, transactional publication of incremental batches and separate
+database sessions for visibility observations.
+
+We evaluate elapsed time and
+audit outcomes using archived generator statistics, phase completion records
+and independently checked audit coverage.
+
+After correcting incremental earnings aggregation
+and historical watch pairing, one trial each at scale factors 3 and 4 passed
+all 258 checks. Their provisional scores were 336 and 364 records per second.
+The larger workload took longer despite scoring higher. We retain the earlier
+measurements separately to document implementation and input discrepancies.
+The four-scale evaluation remains preliminary.
+
+\textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
+incremental loading, experimental evaluation.
+
+\chapter*{Abbreviations}
+\addcontentsline{toc}{chapter}{Abbreviations}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Abbreviation & Meaning\\
+\midrule
+CDC & Change data capture\\
+DDL & Data definition language\\
+DI & Data integration\\
+DIGen & TPC-DI data generator\\
+EPS & Earnings per share\\
+ETL & Extract, transform and load\\
+PCR & Phase completion record\\
+P/E & Price-to-earnings ratio\\
+RPS & Records per second\\
+SCD & Slowly changing dimension\\
+SF & Scale factor\\
+TPC & Transaction Processing Performance Council\\
+TPC-DI & TPC Benchmark DI (Data Integration)\\
+\bottomrule
+\end{tabularx}
+
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+\pagenumbering{arabic}

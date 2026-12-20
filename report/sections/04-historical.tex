@@ -1,0 +1,134 @@
+\section{Historical load}
+\label{sec:historical}
+The historical load integrates the first batch in dependency order
+(Figure~\ref{fig:history}). Phase~2 prepares the scale-specific file set and
+verifies the generator output, source structure and counts. The measurement
+entry point performs the source verification before the timed load. Phase~10
+creates a fresh warehouse through Phase~3 and runs Phases~4--9 once. Phase~3
+confirms the tables are empty and executes Appendix~B at batch zero. The
+24 zero-count validation messages and PCR~0 give the audit a baseline for
+computing later count differences.
+
+\diagram{historical}{Historical loader order. Solid arrows indicate the orchestration sequence. Dashed arrows show selected data dependencies that span several stages.}{fig:history}
+
+\subsection{Reference data and brokers}
+Phase~4 bulk-loads the calendar and second-of-day time dimensions plus industry,
+status, tax and trade type lookups. Their codes and file-supplied keys support
+subsequent transformations. The loader also imports generator audit CSVs from
+all three directories, skipping headers. Standalone verification checks the
+lookup populations, their mapping properties and the absence of header rows in
+Audit. This early import provides historical expected counts and differs from
+the prescribed audit phase timing.
+
+Phase~5 stages the HR snapshot and selects employees with job code 314. It
+copies the manager identifier directly from HR and assigns surrogate keys in
+employee order. The single snapshot gives each broker a current row effective
+from the earliest calendar date, with an open end date. The source job-code count and the generator's
+broker expectation provide independent checks on the filter.
+
+\subsection{Company, security and financial history}
+FINWIRE interleaves company (\code{CMP}), security (\code{SEC}) and financial
+(\code{FIN}) records. Each layout has its own field widths. The parser reads the
+record marker, slices fields at fixed offsets, normalizes the posting timestamp
+and escapes fields for the bulk client. It streams the
+quarterly files into three SQL staging relations with bounded buffers. Record types are identified by the three-character marker following the
+15-character posting timestamp. SQL casts the staged text to target types
+during transformation.
+
+Company history groups rows by natural issuer identifier (CIK) and effective
+date. Analytic functions compare successive states and derive the next boundary.
+The loader maps company codes through reference data and records data-quality
+alerts. Security records identify an issuer through the supplied company reference.
+Their validity ranges are intersected with the selected issuer history. A
+security can therefore acquire a new surrogate key when its company version
+changes, even if its own attributes are unchanged. Financial rows resolve their
+company version at posting time while retaining the quarter to which the
+reported figures apply. The financial quarter and posting timestamp answer
+different questions. Checks compare staged and expected populations, test for
+overlapping intervals and verify temporal relationships and company-quarter grain.
+
+\subsection{Prospects, customers and accounts}
+The prospect snapshot is loaded before customers so the historical customer
+transformation can match marketing attributes. Prospect rows carry a derived
+marketing nameplate that describes qualifying characteristics. Matching uses
+name and address components, including postal code. After customer processing,
+the loader revisits \code{Prospect.IsCustomer} against current, active customers.
+This order resolves a two-way dependency. The prospect attributes enrich
+customers, while customer state determines the prospect flag.
+
+The historical business actions arrive in \code{CustomerMgmt.xml}. The parser
+uses incremental XML parsing to flatten each action into customer fields and,
+where present, account fields. It preserves action order and distinguishes
+missing fields from supplied values so a partial update can retain previous
+attributes. Processing a full document tree would increase memory use with file
+size. Clearing parsed nodes and streaming batches to MariaDB avoids that cost.
+
+SQL reconstructs the state implied by \code{NEW}, \code{UPDCUST} and
+\code{INACT} and the explicit account events \code{ADDACCT},
+\code{UPDACCT} and \code{CLOSEACCT}. It fills sparse values from prior
+events with a windowed count of non-null values for each field. That count
+forms runs anchored by the last supplied value, which a second window
+propagates. A supplied empty element can clear a value. After the fill,
+ranking selects the final state of each day, and the next effective date
+becomes the current row's end date. Filling first retains a field supplied
+by an earlier action on the same day. The projection formats phone numbers,
+decodes tax attributes and emits tier and date-of-birth alerts. Account processing combines
+explicit changes with synthetic events for affected accounts on customer change
+or inactivation. Building this combined event stream before computing the next
+date lets an account reference its customer's applicable version for its entire
+validity interval. Checks examine current versions, interval overlap, account
+containment and expected alert counts.
+
+\subsection{Trade and fact transformations}
+\paragraph{Trades.}
+\code{Trade.txt} supplies trade attributes and \code{TradeHistory.txt}
+supplies the lifecycle events. Pending events and submitted market trades
+provide creation timestamps. Completed and cancelled events supply the optional
+closing timestamps. The loader translates date and time separately and selects
+account and security versions valid on the creation date. Customer and broker
+come from that account version and company from the security. Commission and
+fee checks retain source amounts while emitting alerts when the amount exceeds
+the trade value. Verification checks the expected trade population and closure
+and reference properties.
+
+\paragraph{Cash and holdings.}
+Cash events are grouped by natural account and day and summed cumulatively
+using a window. Accumulating by the business account preserves the previous
+balance across surrogate key changes. The current row for the event date is
+joined after the aggregation to obtain customer and account keys. Holdings
+use the original and current trade identifiers from \code{HoldingHistory.txt}.
+The current trade contributes its dimension context and closure date/time, and
+the input supplies before and after quantities. Verification recomputes cash
+counts and balances and checks holding populations and trade references.
+
+\paragraph{Watch history.}
+The corrected loader orders each customer's events for a symbol by timestamp
+and source sequence. A cancellation immediately following an activation
+supplies the removal date. An activation without a following cancellation
+remains open. The loader keeps the dimension keys from placement, ranking
+candidate versions at inclusive date boundaries. Section~\ref{sec:limitations}
+discusses the earlier pairing rule.
+
+\subsection{Market history and historical publication}
+Daily price records are bulk-staged with indexed lookup tables. The loader
+processes bounded groups of complete symbols. For each symbol-day it computes
+rolling extrema over the interval $(d-1\ \text{calendar year},d]$ using
+day numbers and selecting a 364- or 365-preceding-day window. Partitioning by
+symbol preserves continuity across security versions. Exact integer encoding
+of price cents and day number permits the aggregate to select the price and
+its earliest tied date together. The final row joins the then-valid security
+and the appropriate date keys, calculates yield from dividend and close, and
+divides close by summed earnings for the four preceding calendar quarters.
+Earnings are connected through the natural issuer, and absent or zero earnings
+yield a null ratio and an alert. The independent market verifier streams rows
+and recomputes the window, dimensions and derived measures.
+
+Market results and alerts accumulate in SQL staging. Only after staged and
+resolved counts match does Phase~9 publish them together in a transaction.
+The historical phase as a whole uses multiple loader and database sessions.
+An earlier loader can leave data behind if a later one fails. Phase~10
+publishes Appendix~B counts and PCR~1 in a guarded transaction after the loaders
+complete. In standalone historical mode it also checks the applicable audit
+rows, including the validation-derived branches and an alternate join
+rewriting. In the combined measurement path it defers this standalone audit
+so that Phase~11 can begin promptly.

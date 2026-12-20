@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1mm,y=.86mm]
+\def\scaleX{.034}
+\foreach \x in {0,15,30,45,60}{
+ \draw[lightgray] ({\x*60*\scaleX},1)--++(0,36);
+ \node[tag,below] at ({\x*60*\scaleX},1){\x};
+}
+\foreach \y/\name/\h/\a/\b/\total in {
+32/{SF 3 / 1}/303/372/502/{19:37},24/{SF 3 / 2}/318/381/476/{19:35},
+16/{SF 5 / 1}/688/850/1366/{48:24},8/{SF 5 / 2}/970/1022/1527/{58:39}}{
+ \node[tag,anchor=east] at (-2,\y){\name};
+ \fill[ink] (0,\y-2) rectangle ({\h*\scaleX},\y+2);
+ \fill[teal!70] ({\h*\scaleX},\y-2) rectangle ({(\h+\a)*\scaleX},\y+2);
+ \fill[lightgray] ({(\h+\a)*\scaleX},\y-2) rectangle ({(\h+\a+\b)*\scaleX},\y+2);
+ \node[tag,anchor=west] at ({(\h+\a+\b)*\scaleX},\y){\total};
+}
+\node[tag] at (62,-8){Elapsed minutes};
+\foreach \x/\col/\lab in {0/ink/Historical,41/teal!70/Update 1,80/lightgray/Update 2}{
+ \fill[\col] (\x,42) rectangle ++(5,3);
+ \node[tag,anchor=west] at (\x+6,43.5){\lab};
+}
+\end{tikzpicture}

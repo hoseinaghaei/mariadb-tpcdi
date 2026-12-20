@@ -1,0 +1,75 @@
+\chapter{Introduction}
+\section{Project Overview}
+A brokerage warehouse must connect transactions with the customer, account and
+security information that applied when each transaction occurred. The operational
+systems supply these records at different grains and in different formats. Data
+integration turns these records into a common analytical representation and
+preserves the historical context needed to interpret them. An otherwise plausible
+trade total can therefore conceal a warehouse error if the trades point to the
+wrong versions of their dimensions.
+
+TPC-DI tests the work required to build and maintain such a warehouse. It specifies
+a repeatable workload from prepared source extracts to a dimensional target,
+including the transformations and observations needed to judge the result
+\cite[Clauses 0--1]{tpcdi}. This coursework implements that workload with Python,
+SQL and MariaDB.
+
+\section{Objectives and Experimental Scope}
+The evaluation asks how input volume affects the three load intervals, how
+much measurements vary at a fixed scale, and whether a load that completes also
+meets the available validation and audit criteria. The planned evaluation uses a
+feasible reference scale and three smaller scales. The other coursework
+deliverables are this implementation report and a source archive with reproduction
+instructions. An official TPC result additionally requires conformity with the
+execution, system, disclosure and audit rules in the standard. The measurements
+reported here are coursework observations.
+
+\section{Report Organization}
+Sections~\ref{sec:architecture} and~\ref{sec:warehouse} describe the system and
+its data model. Sections~\ref{sec:historical} and~\ref{sec:incremental} trace the
+two loading paths. Sections~\ref{sec:validation} and~\ref{sec:evaluation} explain
+how a run is checked and how its timing and audit evidence are used.
+
+\chapter{Benchmark and Warehouse Design}
+\section{TPC-DI Workload}
+TPC-DI models a retail brokerage with customers, accounts, brokers, companies
+and tradable securities. DIGen synthesizes the source extracts and the audit
+expectations. Table~\ref{tab:sources} summarizes the inputs. The benchmark staging
+area is the directory of generated source files (Clauses 2.3--2.4). Clause~5
+places the staging area, DI processing and warehouse within the system under
+test. Extraction from live source systems falls outside this workload.
+
+One generation scale factor (SF) controls the source volumes for all three
+directories of a run. \code{Batch1} provides the multi-year historical input.
+\code{Batch2} and \code{Batch3} supply successive daily changes. Change data
+capture (CDC) provides operation flags, sequence numbers and row images. The
+prospect feed instead supplies a full snapshot on each day and requires comparison
+against the previous target state. The repository's implementation phases are
+software modules. For example, Phase~10 builds the historical warehouse using
+Phases~3--9, while Phase~11 applies both incremental batches.
+
+Validation records counts at the end of initialization and each load. A separate
+session periodically observes the warehouse during the updates. The automated
+audit compares observations with expectations from the generator and checks
+warehouse properties. The combined throughput metric uses source record counts,
+elapsed checkpoint intervals and a minimum denominator for each update
+\cite[Clauses 6--7]{tpcdi}. Section~\ref{sec:evaluation} specifies its calculation.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}>{\raggedright\arraybackslash}p{27mm}YY@{}}
+\toprule
+Source & Encoding & Contents & Main destinations\\
+\midrule
+Trading system & Pipe-delimited & Trades and history, cash, holdings, watches, daily prices, incremental customer and account images & DimTrade, four facts, DimCustomer and DimAccount\\
+Human resources & CSV & Employee snapshot & DimBroker\\
+Financial wire & Fixed-width & Company, security and quarterly financial records & DimCompany, DimSecurity, Financial\\
+Customer management & XML & Historical customer and account actions & DimCustomer and DimAccount\\
+Marketing agency & CSV & Prospect snapshot by agency identifier & Prospect and DimCustomer enrichment\\
+Static lookups & Delimited text & Calendar, time, industry, tax, trade type and status & DimDate, DimTime and lookup tables\\
+Generator controls & Date text and CSV & Extraction date and expected audit counts & Batch control and Audit\\
+\bottomrule
+\end{tabularx}
+\caption{Input feeds and their principal warehouse destinations.}
+\label{tab:sources}
+\end{table}

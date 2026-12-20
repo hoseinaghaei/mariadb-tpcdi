@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tag,anchor=west] at (0,25) {Customer 42};
+\node[tag,anchor=west] at (0,10) {Account 9};
+\foreach \y/\a/\b in {25/101/102,10/{301 points to 101}/{302 points to 102}}{
+ \fill[ink] (30,\y-4) rectangle (86,\y+4);
+ \fill[wash] (86,\y-4) rectangle (148,\y+4);
+ \node[tag,text=white] at (58,\y) {SK \a};
+ \node[tag] at (117,\y) {SK \b};
+}
+\draw[teal,densely dashed,thick] (86,3)--(86,32);
+\node[tag,above] at (86,32) {1 July};
+\node[tag,below] at (58,4) {Historical versions};
+\node[tag,below] at (117,4) {Current versions};
+\end{tikzpicture}

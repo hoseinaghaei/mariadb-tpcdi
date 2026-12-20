@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=.97mm,y=1mm]
+\node[box,text width=29mm] (init) at (17,47) {Schema\\PCR 0};
+\node[box,text width=30mm] (ref) at (57,47) {Lookups\\and Audit};
+\node[box,text width=31mm] (broker) at (98,47) {HR to\\DimBroker};
+\node[box,text width=34mm] (fin) at (140,47) {Company then\\security and financials};
+\node[box,text width=34mm] (cust) at (140,22) {Prospect, customer\\then account};
+\node[box,text width=31mm] (fact) at (98,22) {Trade, cash,\\holdings, watches};
+\node[box,text width=30mm] (market) at (57,22) {Daily market\\history};
+\node[strong,text width=29mm] (done) at (17,22) {Validation\\PCR 1};
+\draw[flow] (init)--(ref);
+\draw[flow] (ref)--(broker);
+\draw[flow] (broker)--(fin);
+\draw[flow] (fin)--(cust);
+\draw[flow] (cust)--(fact);
+\draw[flow] (fact)--(market);
+\draw[flow] (market)--(done);
+\draw[control] (broker.south)--++(0,-5)-|(cust.north west);
+\draw[control] (fin.east)--++(2,0)|-(57,6)--(market.south);
+\end{tikzpicture}

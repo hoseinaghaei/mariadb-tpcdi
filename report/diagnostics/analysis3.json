@@ -1,0 +1,32 @@
+{
+  "scale": 3,
+  "source_consistent": true,
+  "historical_watches": {
+    "events": 900042,
+    "pairs": 720710,
+    "repeated_activation_pairs": 0,
+    "repeated_cancel_pairs": 0,
+    "reversed_date_matches": 0,
+    "extra_join_rows": 0,
+    "tied_timestamp_pairs": 0,
+    "invalid_sequences": 0
+  },
+  "incremental_market": {
+    "2": {
+      "points": 1788,
+      "issuer_quarters": 694,
+      "repeated_groups": 442,
+      "repeated_points": 1536,
+      "null_points": 263,
+      "different_at_two_decimals": 1319
+    },
+    "3": {
+      "points": 1788,
+      "issuer_quarters": 694,
+      "repeated_groups": 442,
+      "repeated_points": 1536,
+      "null_points": 263,
+      "different_at_two_decimals": 1319
+    }
+  }
+}

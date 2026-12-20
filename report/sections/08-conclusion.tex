@@ -1,0 +1,19 @@
+\chapter{Conclusion}
+\section{Summary and Main Findings}
+The implementation combines heterogeneous brokerage extracts into a
+versioned warehouse and applies daily updates with atomic publication.
+Temporal joins and account cascades preserve the event context of trades
+while independent visibility and audit queries characterize the published
+warehouse. The seven initial executions distinguish incomplete processing,
+complete processing with an audit mismatch and complete processing with all
+expected audit rows passing.
+
+The corrected SF~3 and SF~4 runs establish two provisional baselines.
+The SF~4 trial scored higher despite taking longer because the incremental
+denominator remained fixed.
+\section{Remaining Evaluation}
+The next comparison needs a fresh SF~5 run
+with the same corrections. Repetitions under comparable host conditions
+and a defensible reference scale with three smaller comparison points
+are still needed. The SF~6 and SF~7 discrepancies limit which generated
+inputs can support that comparison.
