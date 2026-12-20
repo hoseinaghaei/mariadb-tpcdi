@@ -3,6 +3,8 @@
 Each batch has its own persistent staging tables. Source records are loaded
 directly by MariaDB from the read-only Docker volume; Python holds no rows.
 """
+import time
+
 from .common import Fail, mariadb, run_sql_text, staging_dir
 from .phase11_preflight import LAYOUTS, inspect_file
 
@@ -30,14 +32,17 @@ def stage_table(batch, filename):
     return f"p11_b{batch}_{filename.split('.')[0].lower()}"
 
 
-def stage_batch(ctr, scale, batch):
+def stage_batch(ctr, scale, batch, timings=None):
     """Validate source structure before replacing only Phase 11 staging tables."""
     if batch not in (2, 3):
         raise ValueError('batch must be 2 or 3')
     # Validate all inputs before changing staging state. The warehouse remains
     # untouched if validation or loading fails.
+    if timings is None:
+        timings = {}
     counts = {filename: inspect_file(scale, batch, filename) for filename in FIELDS}
     for filename, names in FIELDS.items():
+        started = time.monotonic()
         columns = names.split()
         cdc = LAYOUTS[filename][2] is not None
         if cdc:
@@ -64,5 +69,6 @@ def stage_batch(ctr, scale, batch):
         actual = mariadb(ctr, tabs=True, sql=f'SELECT COUNT(*) FROM tpcdi_stage.`{table}`').strip()
         if actual != str(counts[filename]):
             raise Fail(f'{filename}: staged {actual} rows, expected {counts[filename]}')
+        timings[filename] = time.monotonic() - started
         print(f'  {filename}: {actual} rows staged and verified')
     return counts

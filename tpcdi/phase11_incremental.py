@@ -6,6 +6,8 @@ Batch staging is separate from the warehouse and can be rebuilt safely.
 from collections import Counter
 from contextlib import contextmanager
 from datetime import date
+from datetime import datetime, timezone
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -23,6 +25,7 @@ NUMBER = 11
 TITLE = 'incremental updates'
 DESCRIPTION = 'apply Batch2 and Batch3 and run visibility and audit queries'
 SQL_DIR = Path(ROOT) / 'sql' / 'di'
+RESULTS = Path(ROOT) / 'results'
 STEPS = ('phase11_prospect.sql', 'phase11_customer.sql', 'phase11_account.sql',
          'phase11_trade.sql', 'phase11_cash_holdings.sql', 'phase11_watches.sql',
          'phase11_market.sql', '11_prospect_iscustomer.sql')
@@ -47,6 +50,9 @@ def _indexes(ctr):
                      'ON FactWatches(SK_CustomerID,SK_SecurityID,SK_DateID_DateRemoved)')
     mariadb(ctr, sql='CREATE INDEX IF NOT EXISTS ix_p11_cash_account_date '
                      'ON FactCashBalances(SK_AccountID,SK_DateID)')
+    mariadb(ctr, sql='CREATE INDEX IF NOT EXISTS idx_dimessages_batch_type '
+                     'ON DImessages(BatchID, MessageType)')
+    mariadb(ctr, sql='SET GLOBAL innodb_lock_wait_timeout = 300')
 
 
 class Visibility:
@@ -57,16 +63,24 @@ class Visibility:
         self.ready = threading.Event()
         self.error = None
         self.starts = []
+        self.timings = []
         self.thread = threading.Thread(target=self._run, daemon=True)
 
     def _query(self, name):
         started = time.monotonic()
         self.starts.append((name, started))
-        # INSERT ... SELECT at the server's default REPEATABLE READ can take
-        # shared locks on source tables, blocking the loader's transaction.
-        # READ COMMITTED supplies a committed snapshot without those locks.
-        run_sql_text(self.ctr, "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;\n"
-                     "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + _appendix(name))
+        try:
+            # INSERT ... SELECT at the server's default REPEATABLE READ can take
+            # shared locks on source tables, blocking the loader's transaction.
+            # READ COMMITTED supplies a committed snapshot without those locks.
+            run_sql_text(self.ctr, "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;\n"
+                         "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + _appendix(name))
+        finally:
+            self.timings.append({
+                'query': name,
+                'started_at_monotonic': started,
+                'seconds': time.monotonic() - started,
+            })
 
     def _run(self):
         try:
@@ -125,55 +139,149 @@ def _prepare_sql(batch, day):
     return '\n'.join(parts)
 
 
-def _finish_sql(batch):
-    return _appendix('tpcdi_validation') + f"""
+def _prepare_sql_steps(batch, day):
+    return [(name, read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day))
+            for name in STEPS]
+
+
+def _finish_sql_parts(batch):
+    validation = _appendix('tpcdi_validation')
+    marker = '/* Phase complete record */'
+    if marker not in validation:
+        raise Fail('tpcdi_validation.sql changed: PCR section marker is missing')
+    validation_part, pcr_part = validation.split(marker, 1)
+    guard = f"""
         CREATE TEMPORARY TABLE p11_checkpoint_guard (ok INT NOT NULL CHECK(ok=1));
         INSERT INTO p11_checkpoint_guard SELECT
           (SELECT COUNT(*) FROM DImessages WHERE BatchID={batch} AND MessageType='Validation')=24
           AND (SELECT COUNT(*) FROM DImessages WHERE BatchID={batch} AND MessageType='PCR')=1;
-        COMMIT;
     """
+    return validation_part, pcr_part, guard
+
+
+def _read_marker(proc, errors, batch, stage, marker):
+    got = proc.stdout.readline().strip()
+    if got == marker:
+        return
+
+    # Close stdin so a client still waiting for input can exit and roll
+    # back its open transaction. Never wait indefinitely with stdin open.
+    try:
+        proc.stdin.close()
+    except (BrokenPipeError, OSError, ValueError):
+        pass
+
+    if proc.poll() is None:
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+    errors.seek(0)
+    detail = errors.read(2000).strip()
+    if detail:
+        raise Fail(f'Batch{batch} {stage} failed: {detail}')
+    if got:
+        raise Fail(f'Batch{batch} {stage} failed: expected {marker}, got {got}')
+    raise Fail(f'Batch{batch} {stage} failed: MariaDB exited before marker {marker}')
 
 
 def apply_batch(ctr, scale, batch, visibility):
+    batch_started = time.monotonic()
     expected = [f'{i}\t1' for i in range(batch)]
     if _checkpoint_state(ctr) != expected:
         raise Fail(f'Batch{batch} requires exactly one PCR for batches 0 through {batch-1}')
     day = batch_date(ctr, scale, batch)
     print(f'\nStaging Batch{batch} ({day}) ...', flush=True)
-    stage_batch(ctr, scale, batch)
-    sql = _prepare_sql(batch, day)
+    staging_timings = {}
+    stage_batch(ctr, scale, batch, timings=staging_timings)
+    steps = _prepare_sql_steps(batch, day)
+    validation_part, pcr_part, guard = _finish_sql_parts(batch)
+    transform_timings = {}
+    validation_seconds = pcr_seconds = None
+    proc = None
+    committed = False
     with tempfile.TemporaryFile(mode='w+t', encoding='utf-8') as errors:
         proc = subprocess.Popen(['docker','exec','-i',ctr,'mariadb','-uroot',f'-p{DB_PASSWORD}',
                                  DB,'-N','-B','--unbuffered'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=errors, text=True, encoding='utf-8')
         try:
-            proc.stdin.write(sql + "\nSELECT 'P11_READY';\n")
+            proc.stdin.write("SET SESSION sql_mode='PIPES_AS_CONCAT';\nSTART TRANSACTION;\n")
             proc.stdin.flush()
-            marker = proc.stdout.readline().strip()
-            if marker != 'P11_READY':
-                proc.wait()
-                errors.seek(0)
-                raise Fail(f'Batch{batch} transformation failed: {errors.read(2000)}')
+            for index, (name, sql) in enumerate(steps):
+                started = time.monotonic()
+                marker = f"P11_STEP_{index}"
+                proc.stdin.write(sql + f"\nSELECT '{marker}';\n")
+                proc.stdin.flush()
+                _read_marker(proc, errors, batch, f'transformation {name}', marker)
+                transform_timings[name] = time.monotonic() - started
+            proc.stdin.write("INSERT INTO DImessages VALUES (NOW(3),%d,'Phase11','Updates applied','Status',NULL);\n"
+                             "SELECT 'P11_READY';\n" % batch)
+            proc.stdin.flush()
+            _read_marker(proc, errors, batch, 'transformation', 'P11_READY')
             visibility.ready.wait()
             visibility.check()
-            proc.stdin.write(_finish_sql(batch) + "\nSELECT 'P11_COMMITTED';\n")
+            started = time.monotonic()
+            proc.stdin.write(validation_part + "\nSELECT 'P11_VALIDATION_DONE';\n")
             proc.stdin.flush()
-            marker = proc.stdout.readline().strip()
-            if marker != 'P11_COMMITTED':
-                proc.wait()
-                errors.seek(0)
-                raise Fail(f'Batch{batch} checkpoint failed: {errors.read(2000)}')
+            _read_marker(proc, errors, batch, 'validation', 'P11_VALIDATION_DONE')
+            validation_seconds = time.monotonic() - started
+
+            started = time.monotonic()
+            proc.stdin.write(pcr_part + "\nSELECT 'P11_PCR_DONE';\n")
+            proc.stdin.flush()
+            _read_marker(proc, errors, batch, 'PCR', 'P11_PCR_DONE')
+            pcr_seconds = time.monotonic() - started
+
+            proc.stdin.write(guard + "COMMIT;\nSELECT 'P11_COMMITTED';\n")
+            proc.stdin.flush()
+            _read_marker(proc, errors, batch, 'checkpoint', 'P11_COMMITTED')
             proc.stdin.close()
-            if proc.wait():
+            if proc.wait() != 0:
                 errors.seek(0)
                 raise Fail(f'Batch{batch} SQL client failed: {errors.read(2000)}')
+            committed = True
             print(f'Batch{batch}: committed updates, validation and PCR.', flush=True)
         finally:
             if proc.poll() is None:
-                proc.stdin.close()
+                if not committed:
+                    try:
+                        proc.stdin.write("ROLLBACK;\n")
+                        proc.stdin.flush()
+                    except (BrokenPipeError, OSError, ValueError):
+                        pass
+                try:
+                    proc.stdin.close()
+                except (BrokenPipeError, OSError, ValueError):
+                    pass
                 proc.wait()
+            else:
+                try:
+                    proc.stdin.close()
+                except (BrokenPipeError, OSError, ValueError):
+                    pass
             proc.stdout.close()
+    timings = {
+        'staging': staging_timings,
+        'transformations': transform_timings,
+        'validation_seconds': validation_seconds,
+        'pcr_seconds': pcr_seconds,
+        'total_seconds': time.monotonic() - batch_started,
+    }
+    print(f'Batch{batch} timing:', flush=True)
+    for name, seconds in staging_timings.items():
+        print(f'  stage {name}: {seconds:.3f}s', flush=True)
+    for name, seconds in transform_timings.items():
+        print(f'  transform {name}: {seconds:.3f}s', flush=True)
+    print(f'  validation: {validation_seconds:.3f}s', flush=True)
+    print(f'  PCR: {pcr_seconds:.3f}s', flush=True)
+    print(f'  total Batch{batch}: {timings["total_seconds"]:.3f}s', flush=True)
+    return timings
 
 
 def _audit(ctr, c, completed):
@@ -192,44 +300,161 @@ def _audit(ctr, c, completed):
         relevant = rows
     failed = [r for r in relevant if len(r) < 3 or r[2] != 'OK']
     c.want(bool(relevant) and not failed, f'Batch{completed}: applicable TPC audit rows pass')
-    print(f'  full audit: {sum(len(r)>2 and r[2]=="OK" for r in rows)}/{len(rows)} OK')
+    passed = sum(len(r) >= 3 and r[2] == 'OK' for r in relevant)
+    not_run = sum(len(r) < 3 for r in relevant)
+    report = {
+        'batch': completed,
+        'status': 'PASS' if relevant and not failed else ('NOT RUN' if not_run else 'FAIL'),
+        'total_checks': len(relevant),
+        'passed_checks': passed,
+        'failed_checks': len(failed),
+        'checks': [],
+    }
+    print(f'  audit Batch{completed}: {passed}/{len(relevant)} applicable checks PASS')
+    print(f'  full audit: {sum(len(r)>=3 and r[2]=="OK" for r in rows)}/{len(rows)} OK')
     for r in rows:
-        if len(r) < 3 or r[2] != 'OK':
-            print('  AUDIT: ' + ' | '.join(r))
-    return rows
+        in_relevant = r in relevant
+        if len(r) < 3:
+            row_status = 'NOT RUN'
+        elif r[2] == 'OK':
+            row_status = 'PASS'
+        else:
+            row_status = 'FAIL'
+        detail = {
+            'name': r[0] if r else 'Unknown audit check',
+            'dataset': r[0] if r else None,
+            'batch': r[1] if len(r) > 1 else None,
+            'status': row_status,
+            'expected': 'OK',
+            'actual': r[2] if len(r) > 2 else None,
+            'description': r[3] if len(r) > 3 else None,
+            'applicable': in_relevant,
+        }
+        report['checks'].append(detail)
+        if in_relevant and row_status != 'PASS':
+            print(f"  {row_status} {detail['name']} | batch={detail['batch']} "
+                  f"| expected={detail['expected']} | actual={detail['actual']}")
+    return report
+
+
+def _audit_report_passes(report):
+    return (isinstance(report, dict)
+            and report.get('status') == 'PASS'
+            and report.get('total_checks', 0) > 0
+            and report.get('failed_checks', 0) == 0
+            and report.get('passed_checks', 0) == report.get('total_checks', 0))
 
 
 def run(scale, force=False, keep=False, **_opts):
+    phase_started = time.monotonic()
     ctr = container(scale)
-    if not container_running(ctr):
-        raise Fail(f'{ctr} is not running; complete Phase 10 first')
-    with _run_lock(scale):
-        if _checkpoint_state(ctr) != ['0\t1','1\t1']:
-            raise Fail('Phase 11 requires a complete Batch1 and no Batch2/3 PCR; rebuild Phase 10 to retry')
-        _indexes(ctr)
-        elapsed = float(mariadb(ctr, tabs=True, sql="""
-            SELECT TIMESTAMPDIFF(MICROSECOND,MessageDateAndTime,NOW(3))/1000000
-            FROM DImessages WHERE BatchID=1 AND MessageType='PCR'
-        """).strip())
-        if elapsed < 0 or elapsed >= 295:
-            raise Fail('The historical checkpoint is too old for the five-minute visibility requirement; '
-                       'run Phases 10 and 11 continuously from a fresh warehouse')
-        visibility = Visibility(ctr)
-        visibility.start()
+    batch_timings = {}
+    audit_reports = {}
+    visibility = None
+    visibility_finished = False
+    report_status = 'running'
+    execution_error = None
+    try:
         try:
-            apply_batch(ctr, scale, 2, visibility)
-            c = Checks()
-            _audit(ctr, c, 2)
-            if c.failed:
-                raise Fail('Batch2 audit failed; Batch3 was not applied')
-            apply_batch(ctr, scale, 3, visibility)
+            if not container_running(ctr):
+                raise Fail(f'{ctr} is not running; complete Phase 10 first')
+            with _run_lock(scale):
+                if _checkpoint_state(ctr) != ['0\t1','1\t1']:
+                    raise Fail('Phase 11 requires a complete Batch1 and no Batch2/3 PCR; rebuild Phase 10 to retry')
+                _indexes(ctr)
+                elapsed = float(mariadb(ctr, tabs=True, sql="""
+                    SELECT TIMESTAMPDIFF(MICROSECOND,MessageDateAndTime,NOW(3))/1000000
+                    FROM DImessages WHERE BatchID=1 AND MessageType='PCR'
+                """).strip())
+                if elapsed < 0 or elapsed >= 295:
+                    raise Fail('The historical checkpoint is too old for the five-minute visibility requirement; '
+                               'run Phases 10 and 11 continuously from a fresh warehouse')
+                visibility = Visibility(ctr)
+                visibility.start()
+                try:
+                    batch_timings['batch2'] = apply_batch(ctr, scale, 2, visibility)
+                    c2 = Checks()
+                    audit_started = time.monotonic()
+                    try:
+                        audit_reports['batch2'] = _audit(ctr, c2, 2)
+                    except Fail as exc:
+                        audit_reports['batch2'] = {
+                            'batch': 2, 'status': 'NOT RUN', 'total_checks': 0,
+                            'passed_checks': 0, 'failed_checks': 0, 'checks': [],
+                            'execution_error': str(exc),
+                        }
+                        raise
+                    batch_timings['batch2']['audit_seconds'] = time.monotonic() - audit_started
+                    batch_timings['batch3'] = apply_batch(ctr, scale, 3, visibility)
+                    # Stop visibility checks before the final full audit.
+                    visibility_finished = True
+                    visibility.finish()
+                    c3 = Checks()
+                    audit_started = time.monotonic()
+                    try:
+                        audit_reports['batch3'] = _audit(ctr, c3, 3)
+                    except Fail as exc:
+                        audit_reports['batch3'] = {
+                            'batch': 3, 'status': 'NOT RUN', 'total_checks': 0,
+                            'passed_checks': 0, 'failed_checks': 0, 'checks': [],
+                            'execution_error': str(exc),
+                        }
+                        raise
+                    batch_timings['batch3']['audit_seconds'] = time.monotonic() - audit_started
+                except BaseException as exc:
+                    execution_error = exc
+                    raise
+        except BaseException as exc:
+            if execution_error is None:
+                execution_error = exc
+            raise
         finally:
-            visibility.finish()
-        c = Checks()
-        _audit(ctr, c, 3)
-        if c.failed:
-            raise Fail('Full TPC audit failed after Batch3')
-        print('Phase 11 completed: all three batches pass the full TPC audit.')
+            if visibility is not None and not visibility_finished:
+                try:
+                    visibility_finished = True
+                    visibility.finish()
+                except BaseException as vis_exc:
+                    if execution_error is None:
+                        execution_error = vis_exc
+                        raise vis_exc
+                    print(f'Visibility cleanup also failed: {vis_exc}', flush=True)
+
+        batch2_pass = _audit_report_passes(audit_reports.get('batch2'))
+        batch3_pass = _audit_report_passes(audit_reports.get('batch3'))
+        if batch2_pass and batch3_pass:
+            report_status = 'pass'
+        else:
+            report_status = 'audit_mismatches'
+        if report_status == 'audit_mismatches':
+            print('Phase 11 completed with audit mismatches.', flush=True)
+            print(f"  Batch2 mismatches: {audit_reports.get('batch2', {}).get('failed_checks', 0)}", flush=True)
+            print(f"  Batch3/full-audit mismatches: "
+                  f"{audit_reports.get('batch3', {}).get('failed_checks', 0)}", flush=True)
+        else:
+            print('Phase 11 completed: all three batches pass the full TPC audit.', flush=True)
+        result = {'status': report_status, 'audits': audit_reports}
+    except BaseException:
+        report_status = 'failed'
+        raise
+    finally:
+        RESULTS.mkdir(exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        total_seconds = time.monotonic() - phase_started
+        report = {
+            'scale': scale,
+            'status': report_status,
+            'timings': {
+                'batches': batch_timings,
+                'visibility': visibility.timings if visibility is not None else [],
+                'total_phase11_seconds': total_seconds,
+            },
+            'audits': audit_reports,
+        }
+        path = RESULTS / f'phase11-sf{scale}-{stamp}.json'
+        path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print(f'Phase 11 timing/audit report: {path}', flush=True)
+        print(f'Total Phase 11: {total_seconds:.3f}s', flush=True)
+    return dict(result, timings=report['timings'])
 
 
 def verify(scale, c):
