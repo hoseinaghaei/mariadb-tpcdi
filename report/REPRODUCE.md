@@ -47,7 +47,12 @@ for progress. The CSV includes all attempts and requires a new filename.
 - Original Batch 2 and Batch 3 checks and detailed timings are in
   `phase11-report.json`. Batch 2 defers future checks. A mismatch allows
   execution to continue and remains visible even if Batch 3 passes.
-  `audit.tsv` is a later verification. `audit-status.json` summarizes both.
+  Measured runs save the original final output in `audit.tsv` and client
+  status in `audit-client.json` and `metadata.json`. Check the origin in
+  `audit-status.json` for older runs, early failures and collect-only runs,
+  which can contain a subsequent verification instead.
+- Phase 9 uses four concurrent MariaDB clients for disjoint groups of up
+  to 32 symbols. Publication waits for every group and a row-count check.
 - A provisional score requires complete passing evidence for new measured
   runs. An invalid run exits with code 1. When only applicable checks
   failed, use the separate diagnostic score for analysis only. Incomplete
