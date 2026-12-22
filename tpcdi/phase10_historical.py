@@ -232,7 +232,18 @@ def run(scale, force=False, keep=False, port=None, defer_audit=False, **_opts):
                 started = time.perf_counter()
                 mod.run(scale, force=True)
                 report['phase_seconds'][str(mod.NUMBER)] = time.perf_counter() - started
-            publish_checkpoint(container(scale))
+            ctr = container(scale)
+
+            # Prepare Phase 11 indexes before publishing PCR1.
+            mariadb(ctr, sql='CREATE INDEX IF NOT EXISTS ix_p11_watch_open '
+                             'ON FactWatches(SK_CustomerID,SK_SecurityID,SK_DateID_DateRemoved)')
+            mariadb(ctr, sql='CREATE INDEX IF NOT EXISTS ix_p11_cash_account_date '
+                             'ON FactCashBalances(SK_AccountID,SK_DateID)')
+            mariadb(ctr, sql='CREATE INDEX IF NOT EXISTS idx_dimessages_batch_type '
+                             'ON DImessages(BatchID, MessageType)')
+            mariadb(ctr, sql='SET GLOBAL innodb_lock_wait_timeout = 300')
+
+            publish_checkpoint(ctr)
             if defer_audit:
                 # The combined three-batch run must proceed immediately to
                 # incremental processing; the full audit follows Batch3.

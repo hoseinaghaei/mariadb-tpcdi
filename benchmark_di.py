@@ -75,20 +75,23 @@ def main():
         return verify_di.run(a.scale, a.phase)
 
     preflight(a.scale)
+    audit_mismatches = False
     for mod in execution_phases(a.phase):
         banner(mod.NUMBER, mod.DESCRIPTION)
-        mod.run(a.scale, a.force, a.keep, port=a.port,
-                defer_audit=(a.phase is None and mod.NUMBER == 10))
+        result = mod.run(a.scale, a.force, a.keep, port=a.port,
+                         defer_audit=(a.phase is None and mod.NUMBER == 10))
+        if isinstance(result, dict) and result.get('status') == 'audit_mismatches':
+            audit_mismatches = True
 
     print(f"\nVerify with:\n    python verify_di.py --scale {a.scale}")
-    return 0
+    return 2 if audit_mismatches else 0
 
 
 def execution_phases(selected=None):
     """Phase 10 owns initialization and loaders; never execute them twice."""
     if selected is not None:
         return [tpcdi.phase(selected)]
-    return [mod for mod in tpcdi.PHASES if mod.NUMBER not in range(3, 10)]
+    return [mod for mod in tpcdi.PHASES if mod.NUMBER not in range(2, 10)]
 
 
 if __name__ == "__main__":
