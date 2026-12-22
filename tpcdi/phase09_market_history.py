@@ -6,6 +6,7 @@ The verifier uses a separate streaming Python algorithm, not the SQL result
 as its own expected answer. All monetary arithmetic is exact.
 """
 from collections import Counter, deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
@@ -23,6 +24,7 @@ NUMBER = 9
 TITLE = "market history"
 DESCRIPTION = "load FactMarketHistory from DailyMarket"
 SYMBOLS_PER_CHUNK = 32
+MARKET_WORKERS = 4
 STAGE_SQL = os.path.join(ROOT, "sql", "di", "phase09_market_stage.sql")
 TRANSFORM_SQL = os.path.join(ROOT, "sql", "di", "phase09_market_transform.sql")
 AUDIT_TESTS = [
@@ -62,6 +64,28 @@ def _filter(symbols, column="DM_S_SYMB"):
     return column + " IN (" + ",".join(_literal(s) for s in symbols) + ")"
 
 
+def _transform_chunks(ctr):
+    # Each client processes whole symbols in staging. Join every worker before
+    # counting rows or publishing, including when a client fails.
+    pending = set()
+    completed = 0
+    print(f"  transforming market history with {MARKET_WORKERS} workers", flush=True)
+    with ThreadPoolExecutor(max_workers=MARKET_WORKERS) as pool:
+        for symbols in _chunks(ctr):
+            sql = read_sql(TRANSFORM_SQL, symbol_filter=_filter(symbols))
+            pending.add(pool.submit(run_sql_text, ctr, sql))
+            if len(pending) == MARKET_WORKERS:
+                done, pending = wait(pending, return_when=FIRST_COMPLETED)
+                for task in done:
+                    task.result()
+                    completed += 1
+                    if completed == 1 or completed % 10 == 0:
+                        print(f"  transformed {completed} groups of at most {SYMBOLS_PER_CHUNK} symbols",
+                              flush=True)
+        for task in pending:
+            task.result()
+
+
 def run(scale, force=False, keep=False, **_opts):
     ctr = container(scale)
     if not container_running(ctr):
@@ -98,11 +122,7 @@ def run(scale, force=False, keep=False, **_opts):
         raise Fail(f"DailyMarket staged {rows} rows, Audit expects {expected}.")
     staged = time.perf_counter()
     print(f"  staged {rows} rows in {staged-started:.1f}s", flush=True)
-    for i, symbols in enumerate(_chunks(ctr), 1):
-        run_sql_text(ctr, read_sql(TRANSFORM_SQL, symbol_filter=_filter(symbols)))
-        if i == 1 or i % 10 == 0:
-            print(f"  transformed {i} groups of at most {SYMBOLS_PER_CHUNK} symbols",
-                  flush=True)
+    _transform_chunks(ctr)
     loaded = _number(ctr, "SELECT COUNT(*) FROM tpcdi_stage.p9_result")
     if loaded != rows:
         raise Fail(f"Historical lookups lost rows: {rows} staged, {loaded} resolved. "

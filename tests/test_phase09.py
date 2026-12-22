@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import random
 import tempfile
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 import uuid
@@ -19,6 +20,29 @@ from tpcdi import phase09_market_history as p9
 from tpcdi.phase03_schema import _record_initial_validation
 from tpcdi.common import (ROOT, Fail, docker, mariadb, run_sql_text,
                           wait_for_server)
+
+
+class ParallelMarketTests(unittest.TestCase):
+    def test_four_clients_and_no_duplicate_groups(self):
+        barrier = Barrier(4, timeout=5)
+        groups = [[str(i)] for i in range(8)]
+        with patch.object(p9, "_chunks", return_value=groups), patch.object(
+                p9, "run_sql_text", side_effect=lambda ctr, sql: barrier.wait()) as client:
+            p9._transform_chunks("fixture")
+        self.assertCountEqual([c.args[1] for c in client.call_args_list],
+                              [p9.read_sql(p9.TRANSFORM_SQL, symbol_filter=p9._filter(g)) for g in groups])
+
+    def test_worker_failure_blocks_publication(self):
+        with patch.object(p9, "container_running", return_value=True), patch.object(
+                p9, "_number", side_effect=[1]*6 + [0, 0, 4, 4]), patch.object(
+                p9, "docker") as docker_mock, patch.object(p9, "_chunks", return_value=[["A"]]), patch.object(
+                p9, "run_sql_text", side_effect=[None, Fail("worker failed")]) as client, patch.object(
+                p9, "mariadb") as publish:
+            docker_mock.return_value.returncode = 0
+            with self.assertRaisesRegex(Fail, "worker failed"):
+                p9.run(3)
+            publish.assert_not_called()
+            self.assertEqual(client.call_count, 2)
 
 
 class RollingOracleTests(unittest.TestCase):
@@ -73,13 +97,13 @@ class MarketIntegrationTests(unittest.TestCase):
         cls.file = cls.folder / "sf3" / "Batch1" / "DailyMarket.txt"
         try:
             docker("run", "-d", "--name", cls.ctr, "-e", "MARIADB_ROOT_PASSWORD=tpcdi",
-                   "-e", "MARIADB_DATABASE=tpcdi", "-v", f"{cls.folder}:/staging:ro",
+                   "-e", "MARIADB_DATABASE=tpcdi", "-v", f"{cls.folder}/sf3:/staging/sf3:ro",
                    "mariadb:11.4", "--secure-file-priv=/staging")
             wait_for_server(cls.ctr)
             mariadb(cls.ctr, sql_file=os.path.join(ROOT, "sql", "di", "01_schema.sql"))
             _record_initial_validation(cls.ctr)
             cls._fixture()
-            with patch.object(p9, "container", return_value=cls.ctr):
+            with patch.object(p9, "container", return_value=cls.ctr), patch.object(p9, "SYMBOLS_PER_CHUNK", 1):
                 p9.run(3)
         except BaseException:
             cls.tearDownClass()
