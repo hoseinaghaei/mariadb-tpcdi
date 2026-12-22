@@ -191,7 +191,7 @@ def _read_marker(proc, errors, batch, stage, marker):
     raise Fail(f'Batch{batch} {stage} failed: MariaDB exited before marker {marker}')
 
 
-def apply_batch(ctr, scale, batch, visibility):
+def apply_batch(ctr, scale, batch, visibility, counts=None):
     batch_started = time.monotonic()
     expected = [f'{i}\t1' for i in range(batch)]
     if _checkpoint_state(ctr) != expected:
@@ -199,7 +199,7 @@ def apply_batch(ctr, scale, batch, visibility):
     day = batch_date(ctr, scale, batch)
     print(f'\nStaging Batch{batch} ({day}) ...', flush=True)
     staging_timings = {}
-    stage_batch(ctr, scale, batch, timings=staging_timings)
+    stage_batch(ctr, scale, batch, timings=staging_timings, counts=counts)
     steps = _prepare_sql_steps(batch, day)
     validation_part, pcr_part, guard = _finish_sql_parts(batch)
     transform_timings = {}
@@ -345,7 +345,7 @@ def _audit_report_passes(report):
             and report.get('passed_checks', 0) == report.get('total_checks', 0))
 
 
-def run(scale, force=False, keep=False, **_opts):
+def run(scale, force=False, keep=False, report_path=None, preflight_counts=None, **_opts):
     phase_started = time.monotonic()
     ctr = container(scale)
     batch_timings = {}
@@ -361,7 +361,10 @@ def run(scale, force=False, keep=False, **_opts):
             with _run_lock(scale):
                 if _checkpoint_state(ctr) != ['0\t1','1\t1']:
                     raise Fail('Phase 11 requires a complete Batch1 and no Batch2/3 PCR; rebuild Phase 10 to retry')
-                _indexes(ctr)
+                # The measured worker just prepared these indexes before PCR 1.
+                if preflight_counts is None:
+                    _indexes(ctr)
+                counts = preflight_counts or {}
                 elapsed = float(mariadb(ctr, tabs=True, sql="""
                     SELECT TIMESTAMPDIFF(MICROSECOND,MessageDateAndTime,NOW(3))/1000000
                     FROM DImessages WHERE BatchID=1 AND MessageType='PCR'
@@ -372,7 +375,7 @@ def run(scale, force=False, keep=False, **_opts):
                 visibility = Visibility(ctr)
                 visibility.start()
                 try:
-                    batch_timings['batch2'] = apply_batch(ctr, scale, 2, visibility)
+                    batch_timings['batch2'] = apply_batch(ctr, scale, 2, visibility, counts.get(2))
                     c2 = Checks()
                     audit_started = time.monotonic()
                     try:
@@ -385,7 +388,7 @@ def run(scale, force=False, keep=False, **_opts):
                         }
                         raise
                     batch_timings['batch2']['audit_seconds'] = time.monotonic() - audit_started
-                    batch_timings['batch3'] = apply_batch(ctr, scale, 3, visibility)
+                    batch_timings['batch3'] = apply_batch(ctr, scale, 3, visibility, counts.get(3))
                     # Stop visibility checks before the final full audit.
                     visibility_finished = True
                     visibility.finish()
@@ -443,6 +446,7 @@ def run(scale, force=False, keep=False, **_opts):
         report = {
             'scale': scale,
             'status': report_status,
+            'execution_error': str(execution_error) if execution_error else None,
             'timings': {
                 'batches': batch_timings,
                 'visibility': visibility.timings if visibility is not None else [],
@@ -450,14 +454,14 @@ def run(scale, force=False, keep=False, **_opts):
             },
             'audits': audit_reports,
         }
-        path = RESULTS / f'phase11-sf{scale}-{stamp}.json'
+        path = report_path or RESULTS / f'phase11-sf{scale}-{stamp}.json'
         path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         print(f'Phase 11 timing/audit report: {path}', flush=True)
         print(f'Total Phase 11: {total_seconds:.3f}s', flush=True)
     return dict(result, timings=report['timings'])
 
 
-def verify(scale, c):
+def verify(scale, c, *, run_audit=True):
     ctr = container(scale)
     if not container_running(ctr):
         c.bad(f'{ctr} is not running')
@@ -540,4 +544,5 @@ def verify(scale, c):
                f'{checked} incremental market rows match source, independent windows and P/E ({errors} mismatches)')
     except (Fail, ValueError) as exc:
         c.bad(f'incremental market verification failed: {exc}')
-    _audit(ctr, c, 3)
+    if run_audit:
+        _audit(ctr, c, 3)

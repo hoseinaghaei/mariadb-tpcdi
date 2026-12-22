@@ -91,7 +91,7 @@ def execution_phases(selected=None):
     """Phase 10 owns initialization and loaders; never execute them twice."""
     if selected is not None:
         return [tpcdi.phase(selected)]
-    return [mod for mod in tpcdi.PHASES if mod.NUMBER not in range(2, 10)]
+    return [mod for mod in tpcdi.PHASES if mod.NUMBER not in range(3, 10)]
 
 
 if __name__ == "__main__":

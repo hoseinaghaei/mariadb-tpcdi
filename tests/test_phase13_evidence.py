@@ -7,7 +7,7 @@ from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
-from tpcdi import phase13_evidence as e
+from tpcdi import phase13_evidence as e, phase11_incremental as p11
 
 REPORT = """Scale Factor: 3
 DIGen Version: 1.1.0
@@ -38,6 +38,16 @@ class EvidenceTests(unittest.TestCase):
         self.audit = [(name, "NULL" if batch is None else batch, "OK", "test description")
                       for name, batch in self.specs["checks"]]
         self.audit_exit = self.etl_exit = 0
+        self.original = {}
+        for batch in (2, 3):
+            data = [[str(x) for x in row] for row in self.audit]
+            if batch == 2:
+                for row in data:
+                    if row[1] == "3":
+                        row[2] = "future"
+            with patch.object(p11, "run_appendix", return_value=(data, None)), patch("builtins.print"):
+                self.original[f"batch{batch}"] = p11._audit("fixture", e.db.Checks(), batch)
+        self.status = "pass"
         self.vis = [(kind, stamp(offset), name, text)
                     for kind, offset in [("Visibility_1", 101), ("Visibility_2", 103),
                                          ("Visibility_1", 131)]
@@ -58,6 +68,9 @@ class EvidenceTests(unittest.TestCase):
                  source_exit=0, verify_exit=0)
         m["queries"]["audit"]["exit_code"] = self.audit_exit
         if not m["collect_only"]:
+            e.save(folder / "phase11-report.json", dict(
+                scale=3, status="failed" if self.etl_exit else self.status, audits=self.original,
+                execution_error="SQL error" if self.etl_exit else None, timings={}))
             m.update(etl_exit=self.etl_exit, execution="failed" if self.etl_exit else "completed")
 
     def attempt(self, collect=False):
@@ -75,12 +88,75 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(result["classification"], "provisional")
         self.assertEqual(result["tpc_di_rps"], 316)
         self.assertEqual(result["audit"]["coverage"], "complete")
-        self.assertFalse(result["audit"]["original_available"])
+        self.assertTrue(result["audit"]["original_available"])
+        for key in ("batch2", "batch3"):
+            self.assertEqual(result["audit"][key]["status"], "PASS")
         self.assertEqual(result["visibility"]["visibility_1"], dict(messages=44, executions=2))
         self.assertEqual(result["validation"]["0"], 24)
         self.assertEqual(result["batches"][1]["denominator_seconds"], "1800")
         with patch("subprocess.run", side_effect=AssertionError):
             self.assertEqual(e.replay(self.folder), e.read(self.folder / "measurement.json"))
+
+    def test_original_mismatches_survive_verification_and_export(self):
+        for key in ("batch2", "batch3"):
+            with self.subTest(key=key):
+                original = self.original[key]
+                check = next(r for r in original["checks"] if r["applicable"])
+                check.update(actual="bad", status="FAIL")
+                original.update(status="FAIL", failed_checks=1, passed_checks=original["total_checks"]-1)
+                self.status = "audit_mismatches"
+                result = self.attempt()
+                self.assertEqual(result["execution"], "completed")
+                self.assertEqual(result["audit"]["outcome"], "mismatch")
+                self.assertIn(check["name"], result["audit"][key]["failures"][0])
+                self.assertIsNone(result["tpc_di_rps"])
+                self.assertEqual(result["diagnostic_rps"], 316)
+                self.assertEqual(result["batches"][1]["throughput"], "10")
+                self.assertEqual(e.replay(self.folder), result)
+                check.update(actual="OK", status="PASS")
+                original.update(status="PASS", failed_checks=0, passed_checks=original["total_checks"])
+        path = self.root / "compare.csv"
+        e.export_csv(path, self.root)
+        with path.open() as stream:
+            records = list(csv.DictReader(stream))
+        self.assertEqual(sorted(r["batch2_failed"] for r in records), ["0", "1"])
+        for r in records:
+            self.assertEqual((r["execution"], r["audit"], r["diagnostic_rps"], r["provisional_rps"]),
+                             ("completed", "mismatch", "316", ""))
+
+    def test_mismatch_and_disqualified_update(self):
+        self.audit[0] = (*self.audit[0][:2], "Mismatch", "cause")
+        result = self.attempt()
+        self.assertEqual(result["diagnostic_rps"], 316)
+        self.pcr[-1] = (3, stamp(3711))
+        result = self.attempt()
+        self.assertIsNone(result.get("diagnostic_rps"))
+        self.assertIsNone(result["tpc_di_rps"])
+        self.assertIn("3600-second", " ".join(result["errors"]))
+
+    def test_worker_routes_reports_and_reuses_preflight(self):
+        with patch.object(e.sys, "addaudithook"), patch.object(e, "protect"), \
+                patch("tpcdi.phase11_preflight.inspect_file", return_value=7), \
+                patch("tpcdi.phase10_historical.run") as history, patch.object(p11, "run") as updates:
+            e.workload(3, self.root)
+        self.assertEqual(history.call_args.kwargs["report_path"], self.root / "phase10-report.json")
+        self.assertEqual(updates.call_args.kwargs["report_path"], self.root / "phase11-report.json")
+        self.assertEqual(updates.call_args.kwargs["preflight_counts"][3]["Trade.txt"], 7)
+
+    def test_missing_original_check(self):
+        self.original["batch2"]["checks"] = []
+        self.invalid()
+        self.assertEqual(e.replay(self.folder)["audit"]["outcome"], "incomplete")
+
+    def test_legacy_replay(self):
+        self.attempt()
+        m = e.read(self.folder / "metadata.json")
+        del m["phase11_report"]
+        e.save(self.folder / "metadata.json", m)
+        (self.folder / "phase11-report.json").unlink()
+        result = e.replay(self.folder)
+        self.assertFalse(result["audit"]["original_available"])
+        self.assertEqual(result["tpc_di_rps"], 316)
 
     def test_independent_definitions(self):
         checks = self.specs["checks"]
@@ -112,6 +188,9 @@ class EvidenceTests(unittest.TestCase):
         self.etl_exit = 3
         self.invalid()
         first = self.folder
+        failed = e.replay(first)
+        self.assertIn("SQL error", failed["errors"])
+        self.assertIsNone(failed.get("diagnostic_rps"))
         self.invalid()
         self.assertNotEqual(first, self.folder)
         self.assertEqual(e.read(first / "metadata.json")["etl_exit"], 3)
@@ -131,11 +210,11 @@ class EvidenceTests(unittest.TestCase):
         self.audit.pop()
         result = self.attempt()
         self.assertEqual(result["audit"]["coverage"], "mismatch")
-        self.assertEqual(result["classification"], "provisional")
+        self.assertEqual(result["classification"], "invalid")
         e.save(self.folder / "expected.json", dict(self.specs, checks=[]))
         result = e.replay(self.folder)
         self.assertEqual(result["audit"]["coverage"], "unknown")
-        self.assertEqual(result["classification"], "provisional")
+        self.assertEqual(result["classification"], "invalid")
 
     def test_protect_volume_and_stopped_container(self):
         for vol, ctr in [(e.db.warehouse_volume(3), ""), ("", e.db.container(3))]:
@@ -151,7 +230,7 @@ class EvidenceTests(unittest.TestCase):
         e.export_csv(path, self.root)
         with path.open() as stream:
             records = list(csv.DictReader(stream))
-        self.assertEqual(sorted(r["provisional_rps"] for r in records), ["", "316"])
+        self.assertEqual(sorted(r["provisional_rps"] for r in records), ["", ""])
         self.assertFalse(any(r["accepted_rps"] for r in records))
         with self.assertRaises(FileExistsError):
             e.export_csv(path, self.root)
@@ -197,7 +276,7 @@ class AcquisitionTests(unittest.TestCase):
         self.volume.return_value = False
         folder, result = e.run(3, True, [], self.root)
         self.assertEqual(result["classification"], "invalid")
-        self.logged.assert_called_once_with(folder, "verify_di.py", "--scale", "3", "--phase", "11")
+        self.assertIn("verify_trial", self.logged.call_args.args[2])
         self.assertEqual(self.client.call_count, len(e.QUERIES))
         self.protect.assert_not_called()
 
@@ -216,6 +295,6 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual(e.read(folder / "metadata.json")["etl_exit"], 7)
         self.assertEqual((folder / "digen_report.txt").read_bytes(), self.proc.return_value.stdout)
         self.assertEqual([c.args[1] for c in self.logged.call_args_list],
-                         ["verify_di.py", "-c", "verify_di.py"])
+                         ["verify_di.py", "-c", "-c"])
         self.assertEqual(self.client.call_args_list[0].args[2], "audit")
         preflight.assert_called_once_with(3)

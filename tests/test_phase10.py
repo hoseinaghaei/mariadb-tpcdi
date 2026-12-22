@@ -56,6 +56,7 @@ class OrchestrationTests(unittest.TestCase):
             stack.enter_context(patch.object(p10.phase03_schema, 'run', side_effect=lambda *a, **k: calls.append(3)))
             for mod in p10.LOADERS:
                 stack.enter_context(patch.object(mod, 'run', side_effect=lambda *a, n=mod.NUMBER, **k: calls.append(n)))
+            stack.enter_context(patch.object(p10, 'mariadb'))
             stack.enter_context(patch.object(p10, 'publish_checkpoint', side_effect=lambda c: calls.append('PCR1')))
             def reject(ctr, c):
                 calls.append('audit')
@@ -75,6 +76,7 @@ class OrchestrationTests(unittest.TestCase):
             stack.enter_context(patch.object(p10.phase03_schema, 'run', side_effect=lambda *a, **k: calls.append(3)))
             for mod in p10.LOADERS:
                 stack.enter_context(patch.object(mod, 'run', side_effect=lambda *a, n=mod.NUMBER, **k: calls.append(n)))
+            stack.enter_context(patch.object(p10, 'mariadb'))
             stack.enter_context(patch.object(p10, 'publish_checkpoint', side_effect=lambda c: calls.append('PCR1')))
             inspect = stack.enter_context(patch.object(p10, 'inspect'))
             p10.run(3, force=True, defer_audit=True)

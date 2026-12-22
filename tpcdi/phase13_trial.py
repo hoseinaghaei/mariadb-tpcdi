@@ -63,9 +63,12 @@ def select_trial(scale, trial, source_suffix=None):
 
 
 def verify_trial(scale, trial, source_suffix=None):
-    import verify_di
+    from . import phase11_incremental
     select_trial(scale, trial, source_suffix)
-    return verify_di.run(scale, 11)
+    checks = db.Checks()
+    # Phase 13 already captured the independent Appendix A query in audit.tsv.
+    phase11_incremental.verify(scale, checks, run_audit=False)
+    return int(bool(checks.failed))
 
 
 # Fixed shell command inside the selected container. Missing cgroup files

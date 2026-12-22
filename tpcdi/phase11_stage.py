@@ -32,7 +32,7 @@ def stage_table(batch, filename):
     return f"p11_b{batch}_{filename.split('.')[0].lower()}"
 
 
-def stage_batch(ctr, scale, batch, timings=None):
+def stage_batch(ctr, scale, batch, timings=None, counts=None):
     """Validate source structure before replacing only Phase 11 staging tables."""
     if batch not in (2, 3):
         raise ValueError('batch must be 2 or 3')
@@ -40,7 +40,8 @@ def stage_batch(ctr, scale, batch, timings=None):
     # untouched if validation or loading fails.
     if timings is None:
         timings = {}
-    counts = {filename: inspect_file(scale, batch, filename) for filename in FIELDS}
+    if counts is None:
+        counts = {filename: inspect_file(scale, batch, filename) for filename in FIELDS}
     for filename, names in FIELDS.items():
         started = time.monotonic()
         columns = names.split()

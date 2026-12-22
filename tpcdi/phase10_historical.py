@@ -207,7 +207,7 @@ def inspect(ctr, c):
                 deferred_audit=deferred)
 
 
-def run(scale, force=False, keep=False, port=None, defer_audit=False, **_opts):
+def run(scale, force=False, keep=False, port=None, defer_audit=False, report_path=None, **_opts):
     if force and keep:
         raise Fail('--force and --keep contradict each other.')
     with _run_lock(scale):
@@ -221,7 +221,7 @@ def run(scale, force=False, keep=False, port=None, defer_audit=False, **_opts):
             print('No measured run performed; existing checkpoints were left unchanged.')
             return
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
-        path = RESULTS / f'phase10-sf{scale}-{stamp}.json'
+        path = report_path or RESULTS / f'phase10-sf{scale}-{stamp}.json'
         report = dict(scale=scale, status='running', phase_seconds={})
         try:
             # Initialization does not read source contents. PCR 0 is recorded

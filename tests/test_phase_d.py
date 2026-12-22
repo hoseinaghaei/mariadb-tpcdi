@@ -60,6 +60,6 @@ assert db.staging_volume(3) == 'tpcdi-staging-sf3'
                 patch("tpcdi.phase10_historical.run") as historical, \
                 patch("tpcdi.phase11_incremental.run") as incremental:
             with self.assertRaisesRegex(Fail, "invalid CDC flag"):
-                evidence.workload(3)
+                evidence.workload(3, "fixture")
             historical.assert_not_called()
             incremental.assert_not_called()

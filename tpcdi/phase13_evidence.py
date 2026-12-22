@@ -11,6 +11,7 @@ from collections import Counter
 from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import UTC, datetime
+from fractions import Fraction
 from pathlib import Path
 from uuid import uuid4
 
@@ -22,7 +23,6 @@ ROOT = Path(db.ROOT)
 RESULTS = ROOT / "results" / "phase13"
 SQL = Path(db.APPENDIX_DIR)
 LIMITS = [
-    "Development evidence only. Original final audit output and client status unavailable.",
     "Audit data loaded early. Intermediate audit included in PCR 2–3.",
     "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
     "DimTrade uses closing batch. Historical watch date boundaries remain inclusive.",
@@ -62,10 +62,10 @@ def protect(scale, trial=None):
     volumes = db.docker("volume", "ls", "-q").stdout.splitlines()
     names = db.docker("ps", "-a", "--format", "{{.Names}}").stdout.splitlines()
     if volume in volumes or ctr in names:
-        raise db.Fail("Existing warehouse or container protected. Use --collect-only on a running warehouse.")
+        raise db.Fail("Existing warehouse or container protected. Choose a new --trial or use --collect-only on a running warehouse.")
 
 
-def workload(scale, trial=None, source_suffix=None):
+def workload(scale, folder, trial=None, source_suffix=None):
     """Child process only. Prevent Phase 3 cleanup even if a resource appears late."""
     from . import phase10_historical, phase11_incremental
 
@@ -87,12 +87,12 @@ def workload(scale, trial=None, source_suffix=None):
     # stdin is closed. A late Phase 10 replacement prompt must fail, never skip
     # historical loading and continue into Phase 11 on somebody else's data.
     from .phase11_preflight import LAYOUTS, inspect_file
+    counts = {}
     for batch in (2, 3):
-        for name in LAYOUTS:
-            inspect_file(scale, batch, name)
+        counts[batch] = {name: inspect_file(scale, batch, name) for name in LAYOUTS}
         print(f"Batch {batch} incremental files passed preflight before PCR 0.")
-    phase10_historical.run(scale, defer_audit=True)
-    phase11_incremental.run(scale)
+    phase10_historical.run(scale, defer_audit=True, report_path=Path(folder) / "phase10-report.json")
+    phase11_incremental.run(scale, preflight_counts=counts, report_path=Path(folder) / "phase11-report.json")
 
 
 def logged(folder, *args):
@@ -190,7 +190,7 @@ def acquire(folder, m):
         save(folder / "metadata.json", m)
         with monitor(folder, ctr, m) if trial else nullcontext():
             m["etl_exit"] = logged(folder, "-c", "from tpcdi.phase13_evidence import workload; "
-                                   f"workload({scale}, {trial!r}, {suffix!r})")
+                                   f"workload({scale}, {str(folder.resolve())!r}, {trial!r}, {suffix!r})")
         m["execution"] = "failed" if m["etl_exit"] else "completed"
     if not db.container_running(ctr):
         raise db.Fail(f"{ctr} must be running. See execution.log.")
@@ -207,11 +207,8 @@ def acquire(folder, m):
     if server and not m["queries"]["server"]["exit_code"]:
         m["mariadb"], precision = server[0]
         m["datetime_precision"] = int(precision)
-    if trial or suffix:
-        m["verify_exit"] = logged(folder, "-c", "from tpcdi.phase13_trial import verify_trial; "
-                                  f"raise SystemExit(verify_trial({scale}, {trial!r}, {suffix!r}))")
-    else:
-        m["verify_exit"] = logged(folder, "verify_di.py", *args, "11")
+    m["verify_exit"] = logged(folder, "-c", "from tpcdi.phase13_trial import verify_trial; "
+                              f"raise SystemExit(verify_trial({scale}, {trial!r}, {suffix!r}))")
 
 
 def rows(folder, key):
@@ -294,6 +291,55 @@ def visibility(data, specs, times):
     return result
 
 
+def original_audits(folder, expected, result):
+    """Check applicable pairs independently of the worker's pass/fail counters."""
+    from .phase10_historical import FUTURE_GLOBAL
+
+    path = folder / "phase11-report.json"
+    try:
+        report = read(path)
+    except (OSError, ValueError):
+        report = {}
+    audit = result["audit"]
+    result["timings"] = report.get("timings", {})
+    audit["original_available"] = bool(report.get("audits"))
+    audit["verification_failures"] = [
+        f"{r[0]} ({r[1]})" for r in rows(folder, "audit") if len(r) == 4 and r[2] != "OK"]
+    if report.get("status") == "failed":
+        result["execution"] = "failed"
+        result["errors"].append(report.get("execution_error") or "Phase 11 failed")
+    incomplete = (report.get("scale") != result["scale"] or
+                  report.get("status") not in ("pass", "audit_mismatches") or
+                  audit["coverage"] != "complete" or audit["exit_code"] != 0 or
+                  "ERROR" in (audit["stderr"] or ""))
+    for batch in (2, 3):
+        key = f"batch{batch}"
+        original = report.get("audits", {}).get(key, {})
+        wanted = Counter((name, "NULL" if b is None else str(b)) for name, b in expected
+                         if batch == 3 or (b != 3 and not (b is None and name in FUTURE_GLOBAL)))
+        checks = [r for r in original.get("checks", []) if r.get("applicable")]
+        actual = Counter((r.get("name"), r.get("batch")) for r in checks)
+        failures = [f"{r.get('name')} ({r.get('batch')})" for r in checks
+                    if r.get("actual") is not None and r["actual"] != "OK"]
+        complete = (bool(wanted) and wanted == actual and original.get("batch") == batch
+                    and original.get("total_checks") == len(checks)
+                    and original.get("failed_checks") == len(failures)
+                    and original.get("passed_checks") == len(checks) - len(failures)
+                    and original.get("status") == ("FAIL" if failures else "PASS")
+                    and all(r.get("actual") is not None and
+                            r.get("status") == ("PASS" if r["actual"] == "OK" else "FAIL")
+                            for r in checks))
+        audit[key] = dict(status=original.get("status", "unavailable"), rows=len(checks),
+                          failures=failures, coverage="complete" if complete else "incomplete")
+        incomplete |= not complete
+    original_failed = any(audit[key]["failures"] for key in ("batch2", "batch3"))
+    incomplete |= report.get("status") != ("audit_mismatches" if original_failed else "pass")
+    mismatch = original_failed or bool(audit["verification_failures"])
+    audit["outcome"] = "mismatch" if mismatch else "incomplete" if incomplete else "pass"
+    if incomplete:
+        result["errors"].append("Incomplete or inconsistent original or verification audit evidence")
+
+
 def replay(folder):
     m = read(folder / "metadata.json")
     path = folder / "expected.json"
@@ -307,6 +353,13 @@ def replay(folder):
                   verify_exit=m["verify_exit"], limitations=m["limitations"],
                   errors=list(m["errors"]), tpc_di_rps=None)
     errors = result["errors"]
+    current = m.get("phase11_report", False)
+    if current:
+        original_audits(folder, specs.get("checks", []), result)
+        if m["queries"].get("pcr", {}).get("exit_code") == 0 and result["execution"] == "completed":
+            if Counter(r[0] for r in pcr if r) != Counter(["0", "1", "2", "3"]):
+                result["execution"] = "failed"
+                errors.append("Missing or duplicate checkpoint")
     counts = None
     try:
         counts = source((folder / "digen_report.txt").read_bytes().decode(), m["scale"])
@@ -326,7 +379,7 @@ def replay(folder):
         if Counter(map(tuple, validation)) != Counter(
                 (str(b), name, kind) for b in range(4) for name, kind in specs["validation"]):
             errors.append("Validation messages differ from Appendix B")
-        if audit["status"] == "failed":
+        if audit["status"] == "failed" and not current:
             errors.append("Verification audit failed or absent")
         if m["verify_exit"] != 0 or m["source_exit"] != 0:
             errors.append("Phase 2 or 11 verification unsuccessful")
@@ -334,41 +387,69 @@ def replay(folder):
             errors.append("Incomplete database query evidence")
         if m["etl_exit"] != 0 and not m["collect_only"]:
             errors.append("ETL did not complete successfully")
-        if perf and not errors:
+        if current and result["execution"] != "completed" and not errors:
+            errors.append("Original execution not established")
+        if perf and (not errors or (current and result["execution"] == "completed"
+                                   and m["queries"].get("pcr", {}).get("exit_code") == 0)):
             batches = [dict(asdict(b), denominator_seconds=b.source_rows/b.throughput)
                        for b in perf.batches]
-            result.update(classification="provisional", batches=batches,
-                          slower_incremental=min(b.throughput for b in perf.batches[1:]),
-                          tpc_di_rps=perf.tpc_di_rps)
+            result.update(batches=batches, slower_incremental=min(b.throughput for b in perf.batches[1:]))
+            if not errors:
+                if audit.get("outcome") == "mismatch":
+                    result["diagnostic_rps"] = perf.tpc_di_rps
+                else:
+                    result.update(classification="provisional", tpc_di_rps=perf.tpc_di_rps)
     except KeyError as exc:
         errors.append(f"Missing evidence definition {exc}")
     except (OSError, ValueError, TypeError) as exc:
         errors.append(str(exc))
+    if audit.get("outcome") == "mismatch":
+        errors.append("Applicable audit checks failed")
     return json.loads(json.dumps(result, default=str))
 
 
+def total_seconds(result):
+    batches = result.get("batches", [])
+    if batches:
+        return float(sum(Fraction(b["raw_elapsed_seconds"]) for b in batches))
+
+
 def summary(m, result):
+    audit = result["audit"]
+    outcome = audit.get("outcome", "original unavailable")
     lines = [f"# SF={m['scale']} · {m['run_id']}", "",
-             f"Execution **{m['execution']}** · **{result['classification']}** · "
-             f"TPC_DI_RPS {result['tpc_di_rps']}", "", "## Environment and process", ""]
-    lines += [f"- {key} = `{value}`" for key, value in m.items()
-              if key not in ("queries", "errors", "limitations")]
+             f"Trial {m.get('trial') or 'default'} · {m.get('started')} · Git {m.get('commit') or 'unavailable'}",
+             "", f"Execution **{result['execution']}** · Audits **{outcome}** · "
+             f"Measurement **{result['classification']}**", "",
+             f"Provisional TPC_DI_RPS {result['tpc_di_rps'] if result['tpc_di_rps'] is not None else 'unavailable'}",
+             f" · Diagnostic only {result.get('diagnostic_rps', 'unavailable')}",
+             "", f"Total measured seconds (PCR 0 to 3) {total_seconds(result) or 'unavailable'}"]
     lines += ["", "## Counts and checkpoints", "", f"Source counts {result.get('counts')}",
               f"PCRs ({result['pcr_count']})", ""]
     lines += ["- " + " · ".join(row) for row in result["pcr"]]
     lines += ["", "|Batch|Rows|Raw s|Rounded s|Denominator s|Rows/s|", "|---|---|---|---|---|---|"]
     for b in result.get("batches", []):
-        lines.append("|" + "|".join(str(b[k]) for k in (
+        lines.append("|" + "|".join(f"{float(Fraction(b[k])):.6f}".rstrip("0").rstrip(".") for k in (
             "batch_id", "source_rows", "raw_elapsed_seconds", "elapsed_seconds",
             "denominator_seconds", "throughput")) + "|")
-    audit = result["audit"]
-    lines += ["", f"Slower update (rows/s) {result.get('slower_incremental')}",
+    slower = result.get("slower_incremental")
+    lines += ["", f"Slower update (rows/s) {float(Fraction(slower)):.6f}" if slower else "Throughput unavailable",
               "", "## Verification", "",
               f"Appendix A ({audit['origin']}) — {audit['status']}. "
               f"Client exit {audit['exit_code']}. "
               f"{audit['ok']} OK, {audit['failed']} failed, {audit['rows']} returned. "
               f"Coverage {audit['coverage']} against {audit['expected']} expected pairs.",
               "", f"Validation by batch `{result['validation']}`", ""]
+    for key, label in (("batch2", "Batch 2"), ("batch3", "Batch 3 (final)")):
+        if key in audit:
+            a = audit[key]
+            lines.append(f"- Original {label} — {a['status']}, {a['rows']} applicable, "
+                         f"coverage {a['coverage']}. Failed checks {', '.join(a['failures']) or 'none recorded'}")
+    if audit.get("verification_failures"):
+        lines.append("- Verification failures " + ", ".join(audit["verification_failures"]))
+    code = result["verify_exit"]
+    verification = "unavailable" if code is None else "failed" if code else "passed"
+    lines.append(f"- Independent warehouse checks — {verification}")
     evidence = result.get("visibility")
     if evidence:
         for i in (1, 2):
@@ -376,6 +457,29 @@ def summary(m, result):
             lines.append(f"- Visibility {i} — {group['executions']} executions, "
                          f"{group['messages']} messages")
         lines.append(f"- Recorded timing passed = {evidence['recorded_timing_pass']}")
+    lines += ["", "## Execution breakdown (wall seconds)", ""]
+    from .phase10_historical import LOADERS
+    for mod in LOADERS:
+        seconds = m.get("historical_seconds", {}).get(str(mod.NUMBER))
+        if seconds is not None:
+            lines.append(f"- {mod.TITLE} {seconds:.2f}")
+    timings = result.get("timings", {})
+    for key, batch in timings.get("batches", {}).items():
+        steps = batch["transformations"]
+        audit_time = f"{batch['audit_seconds']:.2f}" if "audit_seconds" in batch else "unavailable"
+        top = sorted(steps, key=steps.get, reverse=True)[:3]
+        lines.append(f"- {key} staging {sum(batch['staging'].values()):.2f}, "
+                     f"SQL {sum(steps.values()):.2f}, validation {batch['validation_seconds']:.2f}, "
+                     f"PCR {batch['pcr_seconds']:.2f}, audit {audit_time}. "
+                     + ", ".join(f"{name} {steps[name]:.2f}" for name in top))
+    if not timings and not m.get("historical_seconds"):
+        lines.append("- Unavailable")
+    if timings:
+        lines.append(f"- Concurrent visibility work {sum(v['seconds'] for v in timings['visibility']):.2f}")
+    lines += ["", "## Environment", ""]
+    for key in ("cpu", "logical_cpus", "ram_bytes", "os", "python", "docker_version",
+                "docker_server_cpu_ram", "mariadb", "source_kib", "warehouse_kib"):
+        lines.append(f"- {key} = {m.get(key) or 'unavailable'}")
     lines += ["", "## Limitations and errors", ""]
     return "\n".join(lines + ["- " + s for s in result["limitations"] + result["errors"]]) + "\n"
 
@@ -389,7 +493,7 @@ def run(scale, collect_only, command, root=RESULTS, *, trial=None, source_suffix
              started=start.isoformat(), command=command,
              collect_only=collect_only, execution="retrospective" if collect_only else "not started",
              errors=[], queries={}, etl_exit=None, verify_exit=None, source_exit=None,
-             limitations=LIMITS.copy())
+             phase11_report=True, limitations=LIMITS.copy())
     if collect_only:
         m["limitations"].append("Original execution, environment and source association unverified.")
     save(folder / "metadata.json", m)
@@ -399,6 +503,12 @@ def run(scale, collect_only, command, root=RESULTS, *, trial=None, source_suffix
         acquire(folder, m)
     except (Exception, KeyboardInterrupt) as exc:
         m["errors"].append(str(exc) or type(exc).__name__)
+    history = folder / "phase10-report.json"
+    if history.exists():
+        report = read(history)
+        m["historical_seconds"] = report["phase_seconds"]
+        if report.get("error"):
+            m["errors"].append(report["error"])
     m["ended"] = datetime.now(UTC).isoformat()
     save(folder / "metadata.json", m)
     result = replay(folder)
@@ -410,13 +520,12 @@ def run(scale, collect_only, command, root=RESULTS, *, trial=None, source_suffix
 
 def export_csv(path, root=RESULTS):
     """One row per attempt. Decimal approximations for plotting only."""
-    from fractions import Fraction
-
     metrics = ("source_rows", "raw_elapsed_seconds", "elapsed_seconds",
                "denominator_seconds", "throughput")
     fields = ["run_id", "scale", "execution", "classification", "audit", "coverage",
-              "accepted_rps", "provisional_rps", "verify_exit", "errors"]
-    metadata_fields = ("trial", "container", "source_kib", "warehouse_kib")
+              "accepted_rps", "provisional_rps", "diagnostic_rps", "total_seconds",
+              "batch2_failed", "batch3_failed", "verification_failed", "verification_audit", "verify_exit", "errors"]
+    metadata_fields = ("trial", "commit", "started", "container", "source_kib", "warehouse_kib")
     resource_fields = ("min_host_available_kib", "max_host_swap_kib", "max_memory_peak_bytes",
                        "max_swap_peak_bytes", "max_warehouse_kib", "min_warehouse_free_kib")
     fields.extend(metadata_fields + resource_fields)
@@ -436,7 +545,15 @@ def export_csv(path, root=RESULTS):
             metadata = read(folder / "metadata.json")
             row.update({key: metadata.get(key) for key in metadata_fields})
             row.update({key: metadata.get("resources", {}).get(key) for key in resource_fields})
-            row.update(audit=result["audit"]["status"], coverage=result["audit"]["coverage"],
+            audit = result["audit"]
+            for key in ("batch2", "batch3"):
+                if key in audit and audit[key]["rows"]:
+                    row[key + "_failed"] = len(audit[key]["failures"])
+            for batch, count in result.get("counts", {}).items():
+                row[f"b{batch}_source_rows"] = count
+            row.update(audit=audit.get("outcome", "original unavailable"), coverage=audit["coverage"],
+                       verification_audit=audit["status"], verification_failed=audit["failed"],
+                       diagnostic_rps=result.get("diagnostic_rps"), total_seconds=total_seconds(result),
                        verify_exit=result["verify_exit"], errors=" | ".join(result["errors"]))
             if result["classification"] in ("provisional", "accepted"):
                 row[result["classification"] + "_rps"] = result["tpc_di_rps"]
