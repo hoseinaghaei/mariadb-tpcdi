@@ -20,6 +20,7 @@ TITLE = "warehouse schema"
 DESCRIPTION = "create the twenty warehouse tables"
 
 DDL = os.path.join(ROOT, "sql", "di", "01_schema.sql")
+BUFFER_POOL = "--innodb-buffer-pool-size=1G"
 
 # Clause 3.2, sections 3.2.1-3.2.19 plus DimTrade at 3.2.7.1.
 SPEC_TABLES = ("Audit DimAccount DimBroker DimCompany DimCustomer DimDate "
@@ -73,7 +74,7 @@ def run(scale, force=False, keep=False, port=None, **_opts):
     docker("run", "-d", "--name", ctr,
            "-e", f"MARIADB_ROOT_PASSWORD={DB_PASSWORD}",
            "-e", f"MARIADB_DATABASE={DB}",
-           *mounts, MARIADB_IMAGE, "--secure-file-priv=/staging")
+           *mounts, MARIADB_IMAGE, "--secure-file-priv=/staging", BUFFER_POOL)
     print(f"  ready after {wait_for_server(ctr)}s")
 
     print("Applying sql/di/01_schema.sql ...")
