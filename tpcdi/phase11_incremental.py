@@ -19,7 +19,7 @@ from .common import (APPENDIX_DIR, DB, DB_PASSWORD, ROOT, Checks, Fail,
                      container, container_running, docker, mariadb, read_sql,
                      run_appendix, run_sql_text, staging_dir)
 from .phase10_historical import _run_lock, audit_scope
-from .phase11_stage import stage_batch
+from .phase11_stage import stage_batch, stage_table
 
 NUMBER = 11
 TITLE = 'incremental updates'
@@ -139,9 +139,41 @@ def _prepare_sql(batch, day):
     return '\n'.join(parts)
 
 
-def _prepare_sql_steps(batch, day):
-    return [(name, read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day))
-            for name in STEPS]
+def grouped_market_sql(original):
+    """For one observation date, every point already lies in the same annual range."""
+    start = original.index('FROM (\n SELECT p.*')
+    end = original.index('JOIN DimSecurity s ON s.Symbol=w.Symbol')
+    query = original[:start] + """FROM p11_market_points w
+JOIN (
+ SELECT Symbol,
+  MAX(CAST(HighPrice*100 AS SIGNED)*10000000+9999999-TO_DAYS(MarketDate)) HighPair,
+  MIN(CAST(LowPrice*100 AS SIGNED)*10000000+TO_DAYS(MarketDate)) LowPair
+ FROM p11_market_points GROUP BY Symbol
+) extrema ON extrema.Symbol=w.Symbol
+""" + original[end:]
+    return query.replace('w.HighPair', 'extrema.HighPair').replace('w.LowPair', 'extrema.LowPair')
+
+
+def _prepare_sql_steps(batch, day, ctr=None):
+    use_grouped_market = False
+    if ctr is not None:
+        table = stage_table(batch, 'DailyMarket.txt')
+        dates = mariadb(ctr, tabs=True, sql=f"""
+            SELECT COUNT(DISTINCT CAST(DM_DATE AS DATE)), COUNT(*), COUNT(CAST(DM_DATE AS DATE))
+            FROM tpcdi_stage.`{table}`
+        """).strip().split('\t')
+        distinct, rows, valid = map(int, dates)
+        use_grouped_market = distinct == 1 and rows == valid
+        variant = 'grouped extrema' if use_grouped_market else 'rolling windows'
+        print(f'Batch{batch} market history: {variant}', flush=True)
+
+    steps = []
+    for name in STEPS:
+        sql = read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day)
+        if name == 'phase11_market.sql' and use_grouped_market:
+            sql = grouped_market_sql(sql)
+        steps.append((name, sql))
+    return steps
 
 
 def _finish_sql_parts(batch):
@@ -200,7 +232,7 @@ def apply_batch(ctr, scale, batch, visibility, counts=None):
     print(f'\nStaging Batch{batch} ({day}) ...', flush=True)
     staging_timings = {}
     stage_batch(ctr, scale, batch, timings=staging_timings, counts=counts)
-    steps = _prepare_sql_steps(batch, day)
+    steps = _prepare_sql_steps(batch, day, ctr=ctr)
     validation_part, pcr_part, guard = _finish_sql_parts(batch)
     transform_timings = {}
     validation_seconds = pcr_seconds = None
