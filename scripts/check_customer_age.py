@@ -95,6 +95,10 @@ def main(argv=None):
     if args.scale < 3:
         parser.error('scale must be at least 3')
     try:
+        if args.root is not None:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from tpcdi.phase13_evidence import source
+            source((args.root / "digen_report.txt").read_text(encoding="utf-8-sig"), args.scale)
         batches = {str(b): inspect_batch(args.root, args.volume, args.scale, b) for b in (2, 3)}
     except (OSError, RuntimeError, ValueError, csv.Error) as exc:
         print(f'Could not inspect customer sources: {exc}', file=sys.stderr)

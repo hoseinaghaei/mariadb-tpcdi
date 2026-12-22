@@ -2,8 +2,11 @@
 from datetime import date
 import io
 import unittest
+from contextlib import redirect_stderr
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
-from scripts.check_customer_age import compare_customer_rows, read_audit
+from scripts.check_customer_age import compare_customer_rows, main, read_audit
 
 
 def row(dob):
@@ -25,6 +28,12 @@ class CustomerAgeTests(unittest.TestCase):
         self.assertEqual(read_audit(io.StringIO(audit), 2), {'C_DOB_TO': 1, 'C_DOB_TY': 0})
         with self.assertRaises(ValueError):
             read_audit(io.StringIO(audit + 'DimCustomer,2,,C_DOB_TO,1,\n'), 2)
+
+    def test_wrong_root_scale(self):
+        with TemporaryDirectory() as root, redirect_stderr(io.StringIO()) as errors:
+            Path(root, "digen_report.txt").write_text("Scale Factor: 15\n")
+            self.assertEqual(main(["--root", root, "--scale", "10"]), 2)
+            self.assertIn("expected 10", errors.getvalue())
 
     def test_malformed_source_is_rejected(self):
         with self.assertRaises(ValueError):
