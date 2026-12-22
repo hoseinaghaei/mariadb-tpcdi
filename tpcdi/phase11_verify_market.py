@@ -1,6 +1,6 @@
-"""Independent bounded-memory check of incremental market lookback windows."""
+"""Independent bounded-memory check of incremental market lookback windows and P/E ratios."""
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from .common import Fail
 from .phase09_market_history import RollingPrices, _query_command, _stream
@@ -27,6 +27,37 @@ def evaluate_rows(lines):
                     or Decimal(actual_low) != expected_low[1] or low_day != expected_low[0].isoformat()
                     or source_ok != '1'):
                 errors += 1
+    return checked, errors
+
+
+# Compute each denominator independently of other prices and the fact's
+# company key. The security identifies the issuer across company versions.
+RATIO_SQL = """
+    SELECT f.ClosePrice, f.PERatio,
+           (SELECT SUM(fi.FI_BASIC_EPS)
+              FROM DimCompany prior_version
+              JOIN Financial fi ON fi.SK_CompanyID=prior_version.SK_CompanyID
+             WHERE prior_version.CompanyID=issuer.CompanyID
+               AND (fi.FI_YEAR,fi.FI_QTR) >= (YEAR(d.DateValue)-1,QUARTER(d.DateValue))
+               AND (fi.FI_YEAR,fi.FI_QTR) < (YEAR(d.DateValue),QUARTER(d.DateValue)))
+    FROM FactMarketHistory f
+    JOIN DimSecurity s ON s.SK_SecurityID=f.SK_SecurityID
+    JOIN DimCompany issuer ON issuer.SK_CompanyID=s.SK_CompanyID
+    JOIN DimDate d ON d.SK_DateID=f.SK_DateID
+    WHERE f.BatchID IN (2,3)
+"""
+
+
+def evaluate_ratios(lines):
+    checked = errors = 0
+    for line in lines:
+        price, stored, total = line.rstrip('\r\n').split('\t')
+        eps = None if total == 'NULL' else Decimal(total)
+        expected = ((Decimal(price) / eps).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+                    if eps else None)
+        actual = None if stored == 'NULL' else Decimal(stored)
+        errors += actual != expected
+        checked += 1
     return checked, errors
 
 
@@ -57,4 +88,9 @@ def verify(ctr):
       ORDER BY s.Symbol,d.DateValue
     """
     with _stream(_query_command(ctr, sql)) as rows:
-        return evaluate_rows(rows)
+        checked, errors = evaluate_rows(rows)
+    with _stream(_query_command(ctr, RATIO_SQL)) as rows:
+        ratios, wrong = evaluate_ratios(rows)
+    if ratios != checked or wrong:
+        raise Fail(f'P/E verification checked {ratios} of {checked} rows, {wrong} mismatches')
+    return checked, errors

@@ -2,21 +2,17 @@ USE tpcdi;
 
 -- Phase 8: Populate FactWatches
 
--- 1. Collect cancellation dates by customer and security.
-DROP TEMPORARY TABLE IF EXISTS tmp_watch_cancellations;
-
-CREATE TEMPORARY TABLE tmp_watch_cancellations
-ENGINE=InnoDB
-AS
-SELECT
-    CAST(W_C_ID AS UNSIGNED) AS CustomerID,
-    W_S_SYMB AS Symbol,
-    DATE(STR_TO_DATE(W_DTS, '%Y-%m-%d %H:%i:%s')) AS CancelDate
-FROM tpcdi_stage.stg_watch_history
-WHERE W_ACTION = 'CNCL';
-
-ALTER TABLE tmp_watch_cancellations
-    ADD INDEX idx_watch_cancel_pair (CustomerID, Symbol);
+-- 1. Follow the event stream before resolving dimension versions.
+-- W_SEQ breaks ties when two actions share a timestamp.
+DROP TEMPORARY TABLE IF EXISTS tmp_watch_events;
+CREATE TEMPORARY TABLE tmp_watch_events ENGINE=InnoDB AS
+SELECT W_SEQ, CAST(W_C_ID AS UNSIGNED) AS CustomerID, W_S_SYMB AS Symbol,
+       DATE(W_DTS) AS PlacedDate, W_ACTION,
+       LEAD(CASE WHEN W_ACTION = 'CNCL' THEN DATE(W_DTS) END) OVER (
+           PARTITION BY CAST(W_C_ID AS UNSIGNED), W_S_SYMB
+           ORDER BY W_DTS, W_SEQ
+       ) AS CancelDate
+FROM tpcdi_stage.stg_watch_history;
 
 -- 2. Resolve customer and security keys at activation time.
 DROP TEMPORARY TABLE IF EXISTS tmp_watch_activations;
@@ -25,15 +21,13 @@ CREATE TEMPORARY TABLE tmp_watch_activations
 ENGINE=InnoDB
 AS
 SELECT
-    CustomerID,
-    Symbol,
+    CancelDate,
     SK_CustomerID,
     SK_SecurityID,
     SK_DateID_DatePlaced
 FROM (
     SELECT
-        CAST(w.W_C_ID AS UNSIGNED) AS CustomerID,
-        w.W_S_SYMB AS Symbol,
+        w.CancelDate,
         c.SK_CustomerID,
         s.SK_SecurityID,
         d.SK_DateID AS SK_DateID_DatePlaced,
@@ -45,18 +39,15 @@ FROM (
                 s.EffectiveDate DESC,
                 s.SK_SecurityID DESC
         ) AS rn
-    FROM tpcdi_stage.stg_watch_history w
+    FROM tmp_watch_events w
     JOIN tpcdi.DimCustomer c
-        ON c.CustomerID = CAST(w.W_C_ID AS UNSIGNED)
-       AND DATE(STR_TO_DATE(w.W_DTS, '%Y-%m-%d %H:%i:%s'))
-           BETWEEN c.EffectiveDate AND c.EndDate
+        ON c.CustomerID = w.CustomerID
+       AND w.PlacedDate BETWEEN c.EffectiveDate AND c.EndDate
     JOIN tpcdi.DimSecurity s
-        ON s.Symbol = w.W_S_SYMB
-       AND DATE(STR_TO_DATE(w.W_DTS, '%Y-%m-%d %H:%i:%s'))
-           BETWEEN s.EffectiveDate AND s.EndDate
+        ON s.Symbol = w.Symbol
+       AND w.PlacedDate BETWEEN s.EffectiveDate AND s.EndDate
     JOIN tpcdi.DimDate d
-        ON d.DateValue =
-           DATE(STR_TO_DATE(w.W_DTS, '%Y-%m-%d %H:%i:%s'))
+        ON d.DateValue = w.PlacedDate
     WHERE w.W_ACTION = 'ACTV'
 ) ranked
 WHERE rn = 1;
@@ -77,11 +68,8 @@ SELECT
     d.SK_DateID,
     1
 FROM tmp_watch_activations a
-LEFT JOIN tmp_watch_cancellations c
-    ON c.CustomerID = a.CustomerID
-   AND c.Symbol = a.Symbol
 LEFT JOIN tpcdi.DimDate d
-    ON d.DateValue = c.CancelDate;
+    ON d.DateValue = a.CancelDate;
 
 -- 4. Report results.
 SELECT

@@ -312,7 +312,7 @@ def verify(scale, c):
                + (SELECT COUNT(*) FROM tpcdi_stage.p11_b3_dailymarket)
         """).strip())
         c.want(checked == expected and errors == 0,
-               f'{checked} incremental market rows match source and independent windows ({errors} mismatches)')
+               f'{checked} incremental market rows match source, independent windows and P/E ({errors} mismatches)')
     except (Fail, ValueError) as exc:
         c.bad(f'incremental market verification failed: {exc}')
     _audit(ctr, c, 3)

@@ -25,16 +25,19 @@ SELECT DM_S_SYMB,CAST(DM_DATE AS DATE),CAST(DM_CLOSE AS DECIMAL(8,2)),
 FROM tpcdi_stage.p11_b__BATCH___dailymarket;
 
 CREATE TEMPORARY TABLE p11_market_earnings (PRIMARY KEY (CompanyID,MarketQuarter)) AS
-SELECT co.CompanyID,YEAR(p.MarketDate)*4+QUARTER(p.MarketDate) AS MarketQuarter,
-       SUM(fi.FI_BASIC_EPS) AS EPS
-FROM (SELECT DISTINCT Symbol,MarketDate FROM p11_market_points WHERE IsNew=1) p
-JOIN DimSecurity s ON s.Symbol=p.Symbol AND s.IsCurrent=1
-JOIN DimCompany co ON co.SK_CompanyID=s.SK_CompanyID
-JOIN DimCompany oldco ON oldco.CompanyID=co.CompanyID
+-- One request per issuer and quarter, regardless of symbol or trading day.
+SELECT requested.CompanyID, requested.MarketQuarter, SUM(fi.FI_BASIC_EPS) AS EPS
+FROM (
+    SELECT DISTINCT co.CompanyID, YEAR(p.MarketDate)*4+QUARTER(p.MarketDate) AS MarketQuarter
+    FROM p11_market_points p
+    JOIN DimSecurity s ON s.Symbol=p.Symbol AND s.IsCurrent=1
+    JOIN DimCompany co ON co.SK_CompanyID=s.SK_CompanyID
+    WHERE p.IsNew=1
+) requested
+JOIN DimCompany oldco ON oldco.CompanyID=requested.CompanyID
 JOIN Financial fi ON fi.SK_CompanyID=oldco.SK_CompanyID
- AND fi.FI_YEAR*4+fi.FI_QTR BETWEEN YEAR(p.MarketDate)*4+QUARTER(p.MarketDate)-4
-                                  AND YEAR(p.MarketDate)*4+QUARTER(p.MarketDate)-1
-GROUP BY co.CompanyID,MarketQuarter;
+ AND fi.FI_YEAR*4+fi.FI_QTR BETWEEN requested.MarketQuarter-4 AND requested.MarketQuarter-1
+GROUP BY requested.CompanyID, requested.MarketQuarter;
 
 CREATE TEMPORARY TABLE p11_market_guard (ok INT NOT NULL CHECK(ok=1));
 INSERT INTO p11_market_guard SELECT COUNT(*)=(SELECT COUNT(*) FROM tpcdi_stage.p11_b__BATCH___dailymarket)
@@ -43,7 +46,7 @@ JOIN DimDate d ON d.DateValue=p.MarketDate WHERE p.IsNew=1;
 
 INSERT INTO FactMarketHistory
 SELECT s.SK_SecurityID,s.SK_CompanyID,d.SK_DateID,
- w.ClosePrice/NULLIF(e.EPS,0),100*s.Dividend/w.ClosePrice,
+ CAST(w.ClosePrice AS DECIMAL(20,12))/NULLIF(e.EPS,0),100*s.Dividend/w.ClosePrice,
  (w.HighPair DIV 10000000)/100,hd.SK_DateID,
  (w.LowPair DIV 10000000)/100,ld.SK_DateID,
  w.ClosePrice,w.HighPrice,w.LowPrice,w.Volume,__BATCH__
