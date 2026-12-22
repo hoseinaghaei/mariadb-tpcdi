@@ -75,6 +75,42 @@ used as isolated incremental-performance measurements. The SF=3 run recorded
 seven visibility-2 executions and SF=5 recorded fourteen; interval checks
 passed for both. Visibility queries use separate MariaDB sessions.
 
+## Fine-grained diagnostic profile
+
+For an isolated Phase 11 profiling run, use a fresh trial suffix:
+
+```text
+python measure_di.py --scale 5 --trial p11-profile --profile-phase11
+```
+
+The execution log records source preflight, each staging file load/count,
+individual SQL statements with their source file and line, validation/PCR
+commit, the intermediate audit and visibility-query durations. Profiling sends
+statements separately and adds marker queries, so these are diagnostic wall
+times that include client round trips; do not use them as benchmark timings.
+Use an unprofiled run to measure any optimization.
+
+The SF=5 profile isolated `INSERT INTO FactMarketHistory` in
+`phase11_market.sql` as the dominant statement (about 295 seconds). Restricting
+the window input to new rows alone reduced it only to about 286 seconds, so that
+candidate was not sufficient. The market window was then calculated in groups
+of 32 symbols. An isolated Batch3 A/B run processed 3,380 new rows in 106
+groups. On the same isolated database, the all-symbol window plus insert took
+238.211 seconds; chunked window creation, inserts, and temporary-table drops
+took 20.104 seconds. Both runs used statement markers, and the chunked output
+had zero mismatches against the saved Batch3 facts. This is a 91.6% reduction
+for the market transform under diagnostic conditions, not an official benchmark
+timing; marker round trips are included.
+
+A fresh unprofiled SF=5 trial (`p11-chunkopt`) then completed the full workload.
+The PCR intervals were 504 seconds for history, 67 seconds for Update 1, and
+213 seconds for Update 2; Update 2 includes the intermediate audit and is not a
+pure ETL interval. The unchanged final audit passed 258/258, and the independent
+market verifier matched all 6,760 incremental rows with zero mismatches. This is
+development evidence, not a certified benchmark result. The earlier profiled
+run's PCR intervals include profiling overhead and should not be directly
+compared with this unprofiled trial.
+
 ## Remaining work
 
 Phases 12–14 still need scale selection, measured runs, and final packaging.

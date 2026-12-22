@@ -14,9 +14,11 @@ import threading
 import time
 
 from .common import (APPENDIX_DIR, DB, DB_PASSWORD, ROOT, Checks, Fail,
-                     container, container_running, docker, mariadb, read_sql,
+                     PIPELINE_VERBS, _first_verb, container, container_running,
+                     docker, mariadb, read_sql,
                      run_appendix, run_sql_text, staging_dir)
 from .phase10_historical import _run_lock, audit_scope
+from .phase09_market_history import SYMBOLS_PER_CHUNK, _literal
 from .phase11_stage import stage_batch
 
 NUMBER = 11
@@ -65,8 +67,15 @@ class Visibility:
         # INSERT ... SELECT at the server's default REPEATABLE READ can take
         # shared locks on source tables, blocking the loader's transaction.
         # READ COMMITTED supplies a committed snapshot without those locks.
-        run_sql_text(self.ctr, "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;\n"
-                     "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + _appendix(name))
+        profile = _profile_enabled()
+        query_started = time.perf_counter()
+        try:
+            run_sql_text(self.ctr, "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;\n"
+                         "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + _appendix(name))
+        finally:
+            if profile:
+                print(f'PHASE11_PROFILE visibility={name} '
+                      f'seconds={time.perf_counter() - query_started:.6f}', flush=True)
 
     def _run(self):
         try:
@@ -116,13 +125,186 @@ def _checkpoint_state(ctr):
     """).strip().splitlines()
 
 
-def _prepare_sql(batch, day):
+def _market_symbol_chunks(ctr, batch):
+    symbols = mariadb(ctr, tabs=True, sql=f"""
+        SELECT DISTINCT DM_S_SYMB FROM tpcdi_stage.p11_b{batch}_dailymarket
+        ORDER BY DM_S_SYMB
+    """).splitlines()
+    if not symbols:
+        raise Fail(f'Batch{batch} has no DailyMarket symbols to update')
+    return [symbols[i:i + SYMBOLS_PER_CHUNK]
+            for i in range(0, len(symbols), SYMBOLS_PER_CHUNK)]
+
+
+def _market_symbol_filter(symbols):
+    return 'm.Symbol IN (' + ','.join(_literal(symbol) for symbol in symbols) + ')'
+
+
+def _batch_statements(ctr, batch, day, profile):
+    for name in STEPS:
+        if name != 'phase11_market.sql':
+            if profile:
+                for line, statement in _profile_source_statements(name, batch, day):
+                    yield name, line, statement, None
+            else:
+                yield name, None, read_sql(str(SQL_DIR / name), batch=str(batch),
+                                           batchdate=day), None
+            continue
+
+        market = _profile_source_statements(name, batch, day)
+        window_index = next(i for i, (_, statement) in enumerate(market)
+                            if 'CREATE TEMPORARY TABLE p11_market_new_windows' in statement)
+        insert_index = next(i for i, (_, statement) in enumerate(market)
+                            if 'INSERT INTO FactMarketHistory' in statement)
+        groups_started = time.perf_counter()
+        chunks = _market_symbol_chunks(ctr, batch)
+        if profile:
+            print(f'PHASE11_PROFILE batch={batch} step=market_symbol_groups '
+                  f'seconds={time.perf_counter() - groups_started:.6f} '
+                  f'symbols={sum(map(len, chunks))} groups={len(chunks)}', flush=True)
+
+        for line, statement in market[:window_index]:
+            yield name, line if profile else None, statement, None
+
+        for chunk_number, symbols in enumerate(chunks, 1):
+            chunk_label = (chunk_number, len(chunks))
+            chunk_market = _profile_source_statements(
+                name, batch, day, market_filter=_market_symbol_filter(symbols))
+            chunk_window_index = next(i for i, (_, statement) in enumerate(chunk_market)
+                                      if 'CREATE TEMPORARY TABLE p11_market_new_windows' in statement)
+            chunk_insert_index = next(i for i, (_, statement) in enumerate(chunk_market)
+                                      if 'INSERT INTO FactMarketHistory' in statement)
+            window_line = chunk_market[chunk_window_index][0]
+            yield name, window_line if profile else None, \
+                'DROP TEMPORARY TABLE IF EXISTS p11_market_new_windows;', chunk_label
+            for line, statement in chunk_market[chunk_window_index:chunk_insert_index + 1]:
+                yield name, line if profile else None, statement, chunk_label
+
+        for line, statement in market[insert_index + 1:]:
+            yield name, line if profile else None, statement, None
+
+
+def _prepare_sql(batch, statements):
     parts = ["SET SESSION sql_mode='PIPES_AS_CONCAT';", 'START TRANSACTION;']
-    parts += [read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day) for name in STEPS]
+    parts += [statement for _, _, statement, _ in statements]
     # The Appendix derives its batch from max(DImessages.BatchID). All changes
     # and the checkpoint commit together; disconnect on error rolls them back.
     parts.append("INSERT INTO DImessages VALUES (NOW(3),%d,'Phase11','Updates applied','Status',NULL);" % batch)
     return '\n'.join(parts)
+
+
+def _sql_statements(sql):
+    """Split a SQL script at statement terminators outside strings and comments."""
+    statements = []
+    start = 0
+    statement_line = None
+    line = 1
+    quote = None
+    line_comment = False
+    block_comment = False
+    i = 0
+    while i < len(sql):
+        char = sql[i]
+        following = sql[i + 1] if i + 1 < len(sql) else ''
+        if line_comment:
+            if char == '\n':
+                line_comment = False
+                line += 1
+            i += 1
+            continue
+        if block_comment:
+            if char == '*' and following == '/':
+                block_comment = False
+                i += 2
+                continue
+            if char == '\n':
+                line += 1
+            i += 1
+            continue
+        if quote:
+            if char == '\n':
+                line += 1
+            if char == '\\' and quote != '`' and following:
+                if following == '\n':
+                    line += 1
+                i += 2
+                continue
+            if char == quote:
+                if following == quote:
+                    i += 2
+                    continue
+                quote = None
+            i += 1
+            continue
+        if char == '\n':
+            line += 1
+            i += 1
+            continue
+        if char.isspace():
+            i += 1
+            continue
+        if char == '-' and following == '-' and (
+                i + 2 == len(sql) or sql[i + 2].isspace()):
+            line_comment = True
+            i += 2
+            continue
+        if char == '#':
+            line_comment = True
+            i += 1
+            continue
+        if char == '/' and following == '*':
+            block_comment = True
+            i += 2
+            continue
+        if statement_line is None:
+            statement_line = line
+        if char in ("'", '"', '`'):
+            quote = char
+        elif char == ';':
+            statement = sql[start:i + 1].strip()
+            if statement:
+                statements.append((statement_line, statement))
+            start = i + 1
+            statement_line = None
+        i += 1
+    remainder = sql[start:].strip()
+    if remainder:
+        statements.append((statement_line or line, remainder))
+    return statements
+
+
+def _profile_source_statements(name, batch, day, market_filter='1=1'):
+    path = SQL_DIR / name
+    sql = path.read_text(encoding='utf-8')
+    sql = (sql.replace('__BATCH__', str(batch))
+           .replace('__BATCHDATE__', day)
+           .replace('__MARKET_SYMBOL_FILTER__', market_filter))
+    return [(line, statement) for line, statement in _sql_statements(sql)
+            if _first_verb(statement) in PIPELINE_VERBS]
+
+
+def _read_profile_marker(proc, marker, errors, batch):
+    while True:
+        line = proc.stdout.readline()
+        if not line:
+            proc.wait()
+            errors.seek(0)
+            raise Fail(f'Batch{batch} profiling stopped before {marker}: {errors.read(2000)}')
+        if line.strip() == marker:
+            return
+
+
+def _profile_statement(proc, statement, marker, errors, batch):
+    statement = statement.rstrip()
+    if not statement.endswith(';'):
+        statement += '\n;'
+    proc.stdin.write(statement + f"\nSELECT '{marker}';\n")
+    proc.stdin.flush()
+    _read_profile_marker(proc, marker, errors, batch)
+
+
+def _profile_enabled():
+    return os.environ.get('TPCDI_PROFILE_PHASE11') == '1'
 
 
 def _finish_sql(batch):
@@ -136,34 +318,63 @@ def _finish_sql(batch):
 
 
 def apply_batch(ctr, scale, batch, visibility):
+    profile = _profile_enabled()
     expected = [f'{i}\t1' for i in range(batch)]
     if _checkpoint_state(ctr) != expected:
         raise Fail(f'Batch{batch} requires exactly one PCR for batches 0 through {batch-1}')
     day = batch_date(ctr, scale, batch)
     print(f'\nStaging Batch{batch} ({day}) ...', flush=True)
-    stage_batch(ctr, scale, batch)
-    sql = _prepare_sql(batch, day)
+    stage_batch(ctr, scale, batch, profile=profile)
+    statements = list(_batch_statements(ctr, batch, day, profile))
+    sql = _prepare_sql(batch, statements) if not profile else ''
     with tempfile.TemporaryFile(mode='w+t', encoding='utf-8') as errors:
         proc = subprocess.Popen(['docker','exec','-i',ctr,'mariadb','-uroot',f'-p{DB_PASSWORD}',
                                  DB,'-N','-B','--unbuffered'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=errors, text=True, encoding='utf-8')
         try:
-            proc.stdin.write(sql + "\nSELECT 'P11_READY';\n")
-            proc.stdin.flush()
-            marker = proc.stdout.readline().strip()
-            if marker != 'P11_READY':
-                proc.wait()
-                errors.seek(0)
-                raise Fail(f'Batch{batch} transformation failed: {errors.read(2000)}')
+            if profile:
+                setup = "SET SESSION sql_mode='PIPES_AS_CONCAT';\nSTART TRANSACTION;"
+                started = time.perf_counter()
+                _profile_statement(proc, setup, f'P11_SETUP_{batch}', errors, batch)
+                print(f'PHASE11_PROFILE batch={batch} step=transaction_setup '
+                      f'seconds={time.perf_counter() - started:.6f}', flush=True)
+                statement_number = 0
+                for name, source_line, statement, chunk in statements:
+                    statement_number += 1
+                    marker = f'P11_SQL_{batch}_{statement_number}'
+                    started = time.perf_counter()
+                    _profile_statement(proc, statement, marker, errors, batch)
+                    chunk_info = f' chunk={chunk[0]}/{chunk[1]}' if chunk else ''
+                    print(f'PHASE11_PROFILE batch={batch} file={name} line={source_line}'
+                          f'{chunk_info} seconds={time.perf_counter() - started:.6f}',
+                          flush=True)
+                proc.stdin.write("SELECT 'P11_READY';\n")
+                proc.stdin.flush()
+                _read_profile_marker(proc, 'P11_READY', errors, batch)
+            else:
+                proc.stdin.write(sql + "\nSELECT 'P11_READY';\n")
+                proc.stdin.flush()
+                marker = proc.stdout.readline().strip()
+                if marker != 'P11_READY':
+                    proc.wait()
+                    errors.seek(0)
+                    raise Fail(f'Batch{batch} transformation failed: {errors.read(2000)}')
             visibility.ready.wait()
             visibility.check()
-            proc.stdin.write(_finish_sql(batch) + "\nSELECT 'P11_COMMITTED';\n")
-            proc.stdin.flush()
-            marker = proc.stdout.readline().strip()
-            if marker != 'P11_COMMITTED':
-                proc.wait()
-                errors.seek(0)
-                raise Fail(f'Batch{batch} checkpoint failed: {errors.read(2000)}')
+            finish_sql = _finish_sql(batch)
+            if profile:
+                started = time.perf_counter()
+                _profile_statement(proc, finish_sql, 'P11_COMMITTED', errors, batch)
+                print(f'PHASE11_PROFILE batch={batch} step=validation_pcr_commit '
+                      f'seconds={time.perf_counter() - started:.6f}', flush=True)
+            else:
+                proc.stdin.write(finish_sql + "\nSELECT 'P11_COMMITTED';\n")
+                proc.stdin.flush()
+                marker = proc.stdout.readline().strip()
+                if marker != 'P11_COMMITTED':
+                    proc.wait()
+                    errors.seek(0)
+                    raise Fail(f'Batch{batch} checkpoint failed: {errors.read(2000)}')
             proc.stdin.close()
             if proc.wait():
                 errors.seek(0)
@@ -206,7 +417,12 @@ def run(scale, force=False, keep=False, **_opts):
     with _run_lock(scale):
         if _checkpoint_state(ctr) != ['0\t1','1\t1']:
             raise Fail('Phase 11 requires a complete Batch1 and no Batch2/3 PCR; rebuild Phase 10 to retry')
+        profile = _profile_enabled()
+        started = time.perf_counter()
         _indexes(ctr)
+        if profile:
+            print(f'PHASE11_PROFILE step=prepare_indexes seconds={time.perf_counter() - started:.6f}',
+                  flush=True)
         elapsed = float(mariadb(ctr, tabs=True, sql="""
             SELECT TIMESTAMPDIFF(MICROSECOND,MessageDateAndTime,NOW(3))/1000000
             FROM DImessages WHERE BatchID=1 AND MessageType='PCR'
@@ -219,7 +435,11 @@ def run(scale, force=False, keep=False, **_opts):
         try:
             apply_batch(ctr, scale, 2, visibility)
             c = Checks()
+            started = time.perf_counter()
             _audit(ctr, c, 2)
+            if profile:
+                print(f'PHASE11_PROFILE batch=2 step=intermediate_audit '
+                      f'seconds={time.perf_counter() - started:.6f}', flush=True)
             if c.failed:
                 raise Fail('Batch2 audit failed; Batch3 was not applied')
             apply_batch(ctr, scale, 3, visibility)

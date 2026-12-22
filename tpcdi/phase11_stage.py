@@ -3,6 +3,8 @@
 Each batch has its own persistent staging tables. Source records are loaded
 directly by MariaDB from the read-only Docker volume; Python holds no rows.
 """
+import time
+
 from .common import Fail, mariadb, run_sql_text, staging_dir
 from .phase11_preflight import LAYOUTS, inspect_file
 
@@ -30,13 +32,19 @@ def stage_table(batch, filename):
     return f"p11_b{batch}_{filename.split('.')[0].lower()}"
 
 
-def stage_batch(ctr, scale, batch):
+def stage_batch(ctr, scale, batch, profile=False):
     """Validate source structure before replacing only Phase 11 staging tables."""
     if batch not in (2, 3):
         raise ValueError('batch must be 2 or 3')
     # Validate all inputs before changing staging state. The warehouse remains
     # untouched if validation or loading fails.
-    counts = {filename: inspect_file(scale, batch, filename) for filename in FIELDS}
+    counts = {}
+    for filename in FIELDS:
+        started = time.perf_counter()
+        counts[filename] = inspect_file(scale, batch, filename)
+        if profile:
+            print(f'PHASE11_PROFILE batch={batch} stage=source_preflight file={filename} '
+                  f'seconds={time.perf_counter() - started:.6f}', flush=True)
     for filename, names in FIELDS.items():
         columns = names.split()
         cdc = LAYOUTS[filename][2] is not None
@@ -51,6 +59,7 @@ def stage_batch(ctr, scale, batch):
         key = ', PRIMARY KEY (`CDC_DSN`)' if cdc else ', PRIMARY KEY (`AgencyID`)'
         delimiter = '|' if cdc else ','
         source = f'{staging_dir(scale)}/Batch{batch}/{filename}'
+        started = time.perf_counter()
         run_sql_text(ctr, f"""
             CREATE DATABASE IF NOT EXISTS tpcdi_stage;
             DROP TABLE IF EXISTS tpcdi_stage.`{table}`;
@@ -61,7 +70,14 @@ def stage_batch(ctr, scale, batch):
                 LINES TERMINATED BY '\\r\\n'
                 ({', '.join('`' + name + '`' for name in columns)});
         """)
+        if profile:
+            print(f'PHASE11_PROFILE batch={batch} stage=load_data file={filename} '
+                  f'seconds={time.perf_counter() - started:.6f}', flush=True)
+        started = time.perf_counter()
         actual = mariadb(ctr, tabs=True, sql=f'SELECT COUNT(*) FROM tpcdi_stage.`{table}`').strip()
+        if profile:
+            print(f'PHASE11_PROFILE batch={batch} stage=verify_count file={filename} '
+                  f'seconds={time.perf_counter() - started:.6f}', flush=True)
         if actual != str(counts[filename]):
             raise Fail(f'{filename}: staged {actual} rows, expected {counts[filename]}')
         print(f'  {filename}: {actual} rows staged and verified')
