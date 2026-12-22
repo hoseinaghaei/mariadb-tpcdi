@@ -47,6 +47,8 @@ ALTER TABLE tmp_trade_close
     ADD PRIMARY KEY (TH_T_ID);
 
 -- 3. Populate DimTrade.
+-- Scan staged trades first, then resolve each event and dimension by key.
+-- Starting from DimSecurity repeatedly visits staged trades in symbol order.
 INSERT INTO tpcdi.DimTrade (
     TradeID,
     SK_BrokerID,
@@ -70,7 +72,7 @@ INSERT INTO tpcdi.DimTrade (
     Tax,
     BatchID
 )
-SELECT
+SELECT STRAIGHT_JOIN
     CAST(t.T_ID AS UNSIGNED),
     da.SK_BrokerID,
     dc.SK_DateID,
