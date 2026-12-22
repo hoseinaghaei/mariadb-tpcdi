@@ -316,8 +316,8 @@ def apply_batch(ctr, scale, batch, visibility, counts=None):
     return timings
 
 
-def _audit(ctr, c, completed):
-    rows, err = run_appendix(ctr, 'tpcdi_audit')
+def _audit(ctr, c, completed, reader=None):
+    rows, err = reader(ctr) if reader else run_appendix(ctr, 'tpcdi_audit')
     if err:
         raise Fail(f'TPC audit failed: {err}')
     if not rows:
@@ -377,7 +377,8 @@ def _audit_report_passes(report):
             and report.get('passed_checks', 0) == report.get('total_checks', 0))
 
 
-def run(scale, force=False, keep=False, report_path=None, preflight_counts=None, **_opts):
+def run(scale, force=False, keep=False, report_path=None, preflight_counts=None,
+        final_audit_reader=None, **_opts):
     phase_started = time.monotonic()
     ctr = container(scale)
     batch_timings = {}
@@ -427,7 +428,7 @@ def run(scale, force=False, keep=False, report_path=None, preflight_counts=None,
                     c3 = Checks()
                     audit_started = time.monotonic()
                     try:
-                        audit_reports['batch3'] = _audit(ctr, c3, 3)
+                        audit_reports['batch3'] = _audit(ctr, c3, 3, final_audit_reader)
                     except Fail as exc:
                         audit_reports['batch3'] = {
                             'batch': 3, 'status': 'NOT RUN', 'total_checks': 0,

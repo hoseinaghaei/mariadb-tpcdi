@@ -143,6 +143,38 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(updates.call_args.kwargs["report_path"], self.root / "phase11-report.json")
         self.assertEqual(updates.call_args.kwargs["preflight_counts"][3]["Trade.txt"], 7)
 
+    def test_capture_replay_checks_original_rows_and_export(self):
+        self.attempt()
+        raw = (self.folder / "audit.tsv").read_bytes()
+        with patch("subprocess.run", return_value=CompletedProcess([], 0, raw, b"")) as client:
+            report = p11._audit("fixture", e.db.Checks(), 3,
+                                lambda ctr: e.capture_final(self.folder, ctr))
+        client.assert_called_once()
+        self.assertEqual(report, self.original["batch3"])
+        meta = e.read(self.folder / "metadata.json")
+        meta["queries"]["audit"] = e.read(self.folder / "audit-client.json")
+        e.save(self.folder / "metadata.json", meta)
+        result = e.replay(self.folder)
+        self.assertEqual(result["audit"]["origin"], e.ORIGINAL_FINAL)
+        e.save(self.folder / "measurement.json", result)
+        self.assertEqual(result["tpc_di_rps"], 316)
+        path = self.root / "summary.csv"
+        e.export_csv(path, self.root)
+        with path.open() as stream:
+            row = next(csv.DictReader(stream))
+        self.assertEqual(row["audit_origin"], e.ORIGINAL_FINAL)
+        self.assertEqual(row["verification_audit"], "")
+        (self.folder / "audit.tsv").write_bytes(raw.replace(b"test description", b"changed", 1))
+        self.assertEqual(e.replay(self.folder)["classification"], "invalid")
+
+    def test_original_client_error_preserves_partial_output(self):
+        raw = b"example\tNULL\tOK\tdesc\r\n"
+        with patch("subprocess.run", return_value=CompletedProcess([], 7, raw, b"")):
+            with self.assertRaisesRegex(e.db.Fail, "exited 7"):
+                p11._audit("fixture", e.db.Checks(), 3, lambda ctr: e.capture_final(self.root, ctr))
+        self.assertEqual((self.root / "audit.tsv").read_bytes(), raw)
+        self.assertEqual(e.read(self.root / "audit-client.json")["exit_code"], 7)
+
     def test_missing_original_check(self):
         self.original["batch2"]["checks"] = []
         self.invalid()
@@ -286,6 +318,22 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual((folder / "digen_report.txt").read_bytes(), self.proc.return_value.stdout)
         self.assertEqual(result["execution"], "not started")
         self.logged.assert_not_called()
+
+    @patch("benchmark_di.preflight")
+    def test_no_second_audit_even_after_client_failure(self, preflight):
+        for code in (0, 7):
+            self.client.reset_mock()
+            def worker(folder, *args):
+                if args[0] == "-c" and "workload" in args[1]:
+                    e.save(folder / "audit-client.json",
+                           dict(origin=e.ORIGINAL_FINAL, exit_code=code, stderr=""))
+                    return code
+                return 0
+            self.logged.side_effect = worker
+            folder, result = e.run(3, False, [], self.root)
+            self.assertEqual(result["audit"]["exit_code"], code)
+            self.assertEqual([c.args[2] for c in self.client.call_args_list],
+                             [key for key in e.QUERIES if key != "audit"])
 
     @patch("benchmark_di.preflight")
     def test_one_worker_and_verification_after_failure(self, preflight):

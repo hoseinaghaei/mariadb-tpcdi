@@ -27,6 +27,7 @@ LIMITS = [
     "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
     "DimTrade uses closing batch. Historical watch date boundaries remain inclusive.",
 ]
+ORIGINAL_FINAL = "original final audit"
 QUERIES = {
     "audit": None,
     "pcr": b"""SELECT BatchID, MessageDateAndTime FROM DImessages
@@ -92,7 +93,9 @@ def workload(scale, folder, trial=None, source_suffix=None):
         counts[batch] = {name: inspect_file(scale, batch, name) for name in LAYOUTS}
         print(f"Batch {batch} incremental files passed preflight before PCR 0.")
     phase10_historical.run(scale, defer_audit=True, report_path=Path(folder) / "phase10-report.json")
-    phase11_incremental.run(scale, preflight_counts=counts, report_path=Path(folder) / "phase11-report.json")
+    phase11_incremental.run(scale, preflight_counts=counts,
+                            report_path=Path(folder) / "phase11-report.json",
+                            final_audit_reader=lambda ctr: capture_final(Path(folder), ctr))
 
 
 def logged(folder, *args):
@@ -137,6 +140,20 @@ def query(folder, ctr, key):
                        input=appendix_a() if key == "audit" else QUERIES[key], capture_output=True)
     (folder / f"{key}.tsv").write_bytes(p.stdout)
     return dict(exit_code=p.returncode, stderr=p.stderr.decode(errors="replace"))
+
+
+def capture_final(folder, ctr):
+    """Supply Phase 11 with the exact rows saved by its final Appendix A client."""
+    try:
+        client = query(folder, ctr, "audit")
+    except OSError as exc:
+        client = dict(exit_code=None, stderr=str(exc))
+    client["origin"] = ORIGINAL_FINAL
+    save(folder / "audit-client.json", client)
+    error = client["stderr"] if "ERROR" in client["stderr"] else None
+    if client["exit_code"] != 0:
+        error = client["stderr"].strip() or f"appendix process exited {client['exit_code']}"
+    return rows(folder, "audit"), error
 
 
 def collect_source(folder, m, volume, args):
@@ -192,9 +209,19 @@ def acquire(folder, m):
             m["etl_exit"] = logged(folder, "-c", "from tpcdi.phase13_evidence import workload; "
                                    f"workload({scale}, {str(folder.resolve())!r}, {trial!r}, {suffix!r})")
         m["execution"] = "failed" if m["etl_exit"] else "completed"
+        # Keep the original client outcome even if the warehouse has stopped.
+        status = folder / "audit-client.json"
+        if status.exists():
+            m["queries"]["audit"] = read(status)
+        elif not m["etl_exit"] or (folder / "audit.tsv").exists():
+            m["queries"]["audit"] = dict(origin=ORIGINAL_FINAL, exit_code=None,
+                                         stderr="Missing original audit client status")
+        save(folder / "metadata.json", m)
     if not db.container_running(ctr):
         raise db.Fail(f"{ctr} must be running. See execution.log.")
     for key in QUERIES:
+        if key == "audit" and key in m["queries"]:
+            continue
         try:
             m["queries"][key] = query(folder, ctr, key)
         except OSError as exc:
@@ -260,7 +287,7 @@ def audit_status(folder, m, expected):
     wanted = Counter((name, "NULL" if batch is None else str(batch)) for name, batch in expected)
     complete = bool(wanted) and wanted == actual and sum(actual.values()) == len(data)
     failed = client.get("exit_code") != 0 or "ERROR" in client.get("stderr", "") or not data or ok != len(data)
-    return dict(origin="subsequent verification", original_available=False,
+    return dict(origin=client.get("origin", "subsequent verification"), original_available=False,
                 exit_code=client.get("exit_code"), stderr=client.get("stderr"),
                 rows=len(data), ok=ok, failed=len(data)-ok, expected=len(expected),
                 missing=list((wanted-actual).elements()), unexpected=list((actual-wanted).elements()),
@@ -303,7 +330,8 @@ def original_audits(folder, expected, result):
     audit = result["audit"]
     result["timings"] = report.get("timings", {})
     audit["original_available"] = bool(report.get("audits"))
-    audit["verification_failures"] = [
+    captured = audit["origin"] == ORIGINAL_FINAL
+    audit["verification_failures"] = [] if captured else [
         f"{r[0]} ({r[1]})" for r in rows(folder, "audit") if len(r) == 4 and r[2] != "OK"]
     if report.get("status") == "failed":
         result["execution"] = "failed"
@@ -329,6 +357,10 @@ def original_audits(folder, expected, result):
                     and all(r.get("actual") is not None and
                             r.get("status") == ("PASS" if r["actual"] == "OK" else "FAIL")
                             for r in checks))
+        if captured and batch == 3:
+            recorded = Counter((r.get("name"), r.get("batch"), r.get("actual"), r.get("description"))
+                               for r in checks)
+            complete &= recorded == Counter(map(tuple, rows(folder, "audit")))
         audit[key] = dict(status=original.get("status", "unavailable"), rows=len(checks),
                           failures=failures, coverage="complete" if complete else "incomplete")
         incomplete |= not complete
@@ -524,7 +556,7 @@ def export_csv(path, root=RESULTS):
                "denominator_seconds", "throughput")
     fields = ["run_id", "scale", "execution", "classification", "audit", "coverage",
               "accepted_rps", "provisional_rps", "diagnostic_rps", "total_seconds",
-              "batch2_failed", "batch3_failed", "verification_failed", "verification_audit", "verify_exit", "errors"]
+              "batch2_failed", "batch3_failed", "audit_origin", "verification_failed", "verification_audit", "verify_exit", "errors"]
     metadata_fields = ("trial", "commit", "started", "container", "source_kib", "warehouse_kib")
     resource_fields = ("min_host_available_kib", "max_host_swap_kib", "max_memory_peak_bytes",
                        "max_swap_peak_bytes", "max_warehouse_kib", "min_warehouse_free_kib")
@@ -552,9 +584,11 @@ def export_csv(path, root=RESULTS):
             for batch, count in result.get("counts", {}).items():
                 row[f"b{batch}_source_rows"] = count
             row.update(audit=audit.get("outcome", "original unavailable"), coverage=audit["coverage"],
-                       verification_audit=audit["status"], verification_failed=audit["failed"],
+                       audit_origin=audit["origin"],
                        diagnostic_rps=result.get("diagnostic_rps"), total_seconds=total_seconds(result),
                        verify_exit=result["verify_exit"], errors=" | ".join(result["errors"]))
+            if audit["origin"] == "subsequent verification":
+                row.update(verification_audit=audit["status"], verification_failed=audit["failed"])
             if result["classification"] in ("provisional", "accepted"):
                 row[result["classification"] + "_rps"] = result["tpc_di_rps"]
             for batch in result.get("batches", []):

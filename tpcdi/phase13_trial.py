@@ -66,7 +66,7 @@ def verify_trial(scale, trial, source_suffix=None):
     from . import phase11_incremental
     select_trial(scale, trial, source_suffix)
     checks = db.Checks()
-    # Phase 13 already captured the independent Appendix A query in audit.tsv.
+    # Phase 13 already saved Appendix A output in audit.tsv.
     phase11_incremental.verify(scale, checks, run_audit=False)
     return int(bool(checks.failed))
 
