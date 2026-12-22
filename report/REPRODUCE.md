@@ -1,94 +1,104 @@
-# INFO-H419 · Reproducing the MariaDB TPC-DI evaluation
+# INFO-H419 · MariaDB TPC-DI
 
-Extract the ZIP into an empty directory. Run the following commands at its
-root with Python 3.12. All Python dependencies are in the standard library.
-The first command verifies the supplied files and recalculates every saved
-measurement using the original generator reports and checkpoint timestamps.
+## Quick start
+
+Run from the project root with Python 3.12+ (standard library only). For a
+live run, start Docker with Linux containers and install the generator as
+described below. Run one trial at a time.
 
 ```bash
+docker info
+python3 benchmark_di.py --scale 10 --phase 2 --keep
+python3 measure_di.py --scale 10 --trial final1
+python3 measure_di.py --scale 10 --trial final2
+python3 measure_di.py --scale 15 --phase 2 --keep
+python3 measure_di.py --scale 15 --trial final1
+python3 measure_di.py --export results/comparison.csv
+```
+
+## Setup and execution
+
+Download TPC-DI tools v1.1.0 from TPC using the link in
+`tools/MANIFEST.md`.
+Read the TPC and PDGF licence terms before generating data. The driver
+answers the generator prompts automatically. Extract the toolkit so that
+`tools/Tools/DIGen.jar` exists. Docker supplies Java 8 and MariaDB 11.4.
+Allow disk space for the images, sources and a new warehouse per trial.
+Use a Git checkout to record the revision automatically.
+
+Phase 2 creates a staging volume for the scale (minimum 3). `--keep`
+preserves existing input. Skip generation when the source is ready.
+The manual command without `--phase` also loads the default warehouse.
+Use `measure_di.py` for experiments.
+
+Measurement verifies the existing dataset, creates an isolated warehouse,
+loads history and applies both updates with visibility queries. It then
+checks the warehouse and saves evidence. Reusing an occupied scale and
+trial fails safely. Use a fresh name of 1–32 lowercase letters, digits or
+hyphens beginning with a letter or digit. Keep Docker running. For example,
+`--scale 10 --trial final1` uses `tpcdi-dw-sf10-final1`.
+
+## Reading results
+
+Open `results/phase13/<run-id>/summary.md`. Follow `execution.log` locally
+for progress. The CSV includes all attempts and requires a new filename.
+
+- Execution records whether the workload finished. A SQL failure stops it.
+- Original Batch 2 and Batch 3 checks and detailed timings are in
+  `phase11-report.json`. Batch 2 defers future checks. A mismatch allows
+  execution to continue and remains visible even if Batch 3 passes.
+  `audit.tsv` is a later verification. `audit-status.json` summarizes both.
+- A provisional score requires complete passing evidence for new measured
+  runs. An invalid run exits with code 1. When only applicable checks
+  failed, use the separate diagnostic score for analysis only. Incomplete
+  evidence, failed execution or invalid times can leave scores blank.
+  No result establishes official TPC-DI compliance.
+- `measurement.json` uses DIGen source counts and successive PCR timestamps.
+  Total seconds span PCR 0 to 3. Scoring rounds each interval up to a tenth,
+  uses at least 1,800 seconds per update and rejects updates over 3,600
+  seconds. The intermediate audit stays in the second update. Wall times
+  in the phase reports help explain costs. Visibility overlaps the updates.
+- `metadata.json` describes the host, Docker, versions and sizes.
+  Named runs also record samples in `resources.csv`.
+
+For a fresh read-only check of a running trial, use
+`python3 measure_di.py --scale 10 --trial final1 --collect-only`.
+This creates a separate retrospective folder without original audit proof.
+Use `python3 verify_di.py --scale 10 --phase 11` for the default warehouse.
+
+## Offline verification
+
+No Docker or generator is required. In an extracted submission run
+`python3 -B scripts/check_coursework.py` to check hashes and replay every
+included measurement. Older trials retain their saved classification and
+may lack original audit evidence. The checker accepts an invalid trial
+when replay matches the saved result exactly.
+
+```bash
+unset TPCDI_INTEGRATION TPCDI_LOADED_SCALE TPCDI_PHASE11_STAGED_SCALE TPCDI_DIAGNOSTIC_CONTAINER
+python3 -B -m unittest discover -s tests -v
+python3 -B measure_di.py --export comparison.csv
+python3 -B measure_di.py --replay results/phase13/<run-id>
+```
+
+Replace `<run-id>` with a directory name printed by the runner or checker.
+Replay prints the recalculation and leaves saved files untouched.
+
+## Build and check the submission
+
+Update `report/tpcdi-report.pdf` first. The optional report build
+`bash report/build.sh` uses latexmk and XeLaTeX and produces
+`report/build/main.pdf`. Supply one or more run directory names without
+their parent path. Choose a new ZIP filename and an empty destination.
+
+```bash
+python3 -B scripts/build_coursework.py coursework.zip <run-id> <another-run-id>
+python3 -m zipfile -e coursework.zip extracted
+cd extracted
 python3 -B scripts/check_coursework.py
 python3 -B -m unittest discover -s tests -v
 python3 -B measure_di.py --export comparison.csv
 ```
 
-Offline replay needs neither Docker nor a generator licence. Leave
-`TPCDI_INTEGRATION` and `TPCDI_LOADED_SCALE` unset for the database-free
-suite. The CSV command creates a new file and refuses to replace one.
-To inspect one trial, pass its directory to `python3 measure_di.py --replay`.
-
-## Live reproduction
-
-Use a fresh Docker environment with Linux containers. The trials used
-Docker 27.1.1 and MariaDB 11.4.14. Allow for image downloads, temporary
-files, source data and one additional warehouse for each trial. The tested
-host had eight logical CPUs and 6.71 GiB RAM. Execution times depend on the
-host. Use the same resident workloads and power settings for comparisons.
-
-1. Obtain the TPC-DI v1.1.0 tools directly from TPC under the applicable
-   licence. The toolkit is excluded. See `tools/MANIFEST.md` for the expected
-   download and checksums. Extract so `tools/Tools/DIGen.jar` exists. Read
-   the bundled PDGF terms before proceeding. The project's generation
-   driver answers the licence prompts automatically.
-2. Start Docker and check `docker info`. With prerequisites in place, run
-   this command for the smallest tested scale in a fresh environment.
-
-```bash
-python3 -B benchmark_di.py --scale 3 --phase 2 --keep && python3 -B measure_di.py --scale 3 --trial reproduction1
-```
-
-3. Use a fresh trial name for each repetition. If source data already
-   exists, run only the second command. For another scale, use the same
-   integer in both commands. The measurement runner checks source data,
-   creates a separate warehouse, runs the three batches continuously and
-   saves evidence under `results/phase13/`. Existing warehouses remain
-   intact. Leave Docker running until verification finishes. Inspect
-   `execution.log` in the new directory for progress.
-4. For read-only collection from that running warehouse use
-   `python3 -B measure_di.py --scale 3 --trial reproduction1 --collect-only`.
-   This creates retrospective evidence and cannot recover original process
-   statuses. Keep those observations separate from measured repetitions.
-
-## Interpretation
-
-Each measurement includes original DIGen bytes, raw database output,
-independent expected audit checks, environment metadata and a summary.
-The archive excludes raw execution logs containing local paths, generated
-source tables, databases and licensed generator binaries. Named executions
-also include resource samples. A checksum proves consistency with this
-archive's manifest only.
-
-The historical duration is PCR 1 minus PCR 0. Updates use successive PCRs,
-a minimum scoring denominator of 1,800 seconds and an elapsed limit of
-3,600 seconds. Update 2 includes the intermediate audit. A successful
-process exit can yield a provisional score. The full saved Appendix A
-output comes from subsequent verification. Review the classification,
-coverage and limitations in each measurement before using it. These are
-coursework observations with no claim of official TPC certification.
-
-## Evidence in this development snapshot
-
-The checker lists every included observation. The December 17–18 trials
-predate the incremental P/E and historical watch corrections. Compare them
-separately from Phase D. An invalid trial exits with status 1 when replayed
-individually. The checker succeeds when the saved classification is
-reproduced exactly. See `report/diagnostics/phase-d.md` for input provenance
-and details of the additional source verification. When a separate existing
-staging volume is needed, pass `--source-suffix phase-d` to select
-`tpcdi-staging-sf3-phase-d` at SF 3.
-
-The SF=7 collector was interrupted after launch. Its initial folder
-`sf7-20261217T221801Z-9c1f0165` is retained locally with a partial
-resource trace and the original Phase 11 failure log. The archive uses
-the subsequent read-only collection `sf7-20261218T070245Z-4060a798` for
-that same trial. The retrospective metadata refers to collection time.
-See `report/sf7-age-check.txt` for the diagnostic SQL and aggregate result.
-## Building the draft
-
-This report covers the trials through Phase D. The draft includes their
-aggregate diagnostics. Reproducing those trials requires the corresponding
-ETL corrections and diagnostic scripts listed in the traceability notes.
-Those changes and the raw trial folders are separate from this report commit.
-
-The current draft is `report/tpcdi-report.pdf`. Rebuild it with
-`bash report/build.sh` using latexmk, XeLaTeX, Latin Modern fonts and TikZ.
-The output is `report/build/main.pdf`.
+The archive excludes the toolkit, generated tables, databases and local
+execution logs. It includes the selected measurements and generator reports.

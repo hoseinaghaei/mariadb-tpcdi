@@ -27,6 +27,9 @@ Due **24 December 2026**.
 
 ## Running it
 
+For measured trials, offline replay and packaging, follow
+[report/REPRODUCE.md](report/REPRODUCE.md). The commands below use the default warehouse.
+
 Python 3.12+ and a running Docker engine are required. MariaDB, DIGen and
 Java 8 live in containers; no Python packages need to be installed.
 
@@ -63,7 +66,7 @@ tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
 | 9 | FactMarketHistory | done |
 | 10 | Historical load orchestration and audit | implemented; see report |
 | 11 | Incremental updates and full audit | implemented; see report |
-| 12–14 | Scale factors, measurements and final package | next |
+| 12–14 | Scale factors, measurements and final package | runner and packaging ready for experiments |
 
 Phases 8 and 9 are registered together. Phase 8 includes the required trade
 alerts, historical audit checks and an independent daily cash-balance check.
@@ -79,7 +82,7 @@ SF=5 now return 258/258 OK in the unmodified TPC audit. Phase 11's independent
 verifier passes nine checks at each scale, including visibility timing and
 every incremental market window.
 
-The local SF=3 and SF=5 databases and generated source volumes are prepared.
+Generate source volumes locally before measuring.
 No additional host database or Java installation is needed. Read
 [`report/phases/phase-10-readiness.md`](report/phases/phase-10-readiness.md)
 before implementing Phase 10: it covers measured-run initialization, PCR
