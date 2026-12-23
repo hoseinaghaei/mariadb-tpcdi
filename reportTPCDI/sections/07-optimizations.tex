@@ -1,0 +1,36 @@
+\section{Performance optimizations}
+\label{sec:optimizations}
+
+\paragraph{Historical trade join order.}
+MariaDB's optimizer could start the historical \code{DimTrade} join from a
+dimension or an intermediate result. That order led to expensive repeated
+lookups before resolving individual trades. We use \code{STRAIGHT\_JOIN} to
+scan staged trades first. Each trade looks up its creation event, then uses
+the account identifier, security symbol and creation date to resolve the
+dimension versions. The close event and its date and time remain optional.
+The join predicates and output fields are unchanged. The optimization changes
+the order in which MariaDB accesses the rows.
+
+\paragraph{Buffer pool.}
+We start each MariaDB warehouse with a 1~GiB InnoDB buffer pool. The ETL
+repeatedly accesses data and index pages for the same dimensions and facts.
+Keeping more of that working set in memory can reduce disk reads. The
+larger pool also leaves less memory for sorts, concurrent queries and the
+host. This setting changes MariaDB's physical configuration and preserves
+the warehouse schema and transformation rules.
+
+\paragraph{Annual market extrema.}
+The historical load calculates the high and low over the preceding year
+for each symbol and date. The windows are expensive on large histories
+because the database must order and evaluate many rows per symbol.
+We partition the work into groups of at most 32 symbols and use four
+concurrent MariaDB clients. Each symbol's history stays in one group, so
+a window still sees every relevant observation. We check staged row counts
+after all workers finish and before publishing the market facts and alerts.
+
+The updates reconstruct the required lookback from existing market facts.
+When every incoming observation has the same trading date, all observations
+for a symbol use the same annual bounds. A grouped minimum and maximum
+per symbol suffice in that case. Batches with multiple dates use the
+general rolling windows. Both paths preserve the associated dates and
+the earliest-date tie rule.

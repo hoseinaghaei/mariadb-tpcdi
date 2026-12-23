@@ -30,10 +30,8 @@ broker expectation provide independent checks on the filter.
 FINWIRE interleaves company (\code{CMP}), security (\code{SEC}) and financial
 (\code{FIN}) records. Each layout has its own field widths. The parser reads the
 record marker, slices fields at fixed offsets, normalizes the posting timestamp
-and escapes fields for the bulk client. It streams the
-quarterly files into three SQL staging relations with bounded buffers. Record types are identified by the three-character marker following the
-15-character posting timestamp. SQL casts the staged text to target types
-during transformation.
+and escapes fields for the bulk client. It streams the quarterly files into three SQL staging relations with bounded
+buffers. SQL casts the staged text to target types during transformation.
 
 Company history groups rows by natural issuer identifier (CIK) and effective
 date. Analytic functions compare successive states and derive the next boundary.
@@ -102,12 +100,11 @@ the input supplies before and after quantities. Verification recomputes cash
 counts and balances and checks holding populations and trade references.
 
 \paragraph{Watch history.}
-The corrected loader orders each customer's events for a symbol by timestamp
+The loader orders each customer's events for a symbol by timestamp
 and source sequence. A cancellation immediately following an activation
 supplies the removal date. An activation without a following cancellation
 remains open. The loader keeps the dimension keys from placement, ranking
-candidate versions at inclusive date boundaries. Section~\ref{sec:limitations}
-discusses the earlier pairing rule.
+candidate versions at inclusive date boundaries.
 
 \subsection{Market history and historical publication}
 Daily price records are bulk-staged with indexed lookup tables. The loader

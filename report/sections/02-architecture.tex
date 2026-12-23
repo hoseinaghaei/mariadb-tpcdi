@@ -22,8 +22,7 @@ adds a suffix to its warehouse container and volume while using the original
 source volume.
 
 Python's standard library handles command-line options, Docker subprocesses,
-format parsing and checks. The benchmark driver targets Windows, macOS and Linux
-through the same Python entry point. Delimited inputs can use server-side
+format parsing and checks. The same Python entry point invokes Docker on Windows, macOS and Linux. Delimited inputs can use server-side
 \code{LOAD DATA INFILE} from the mounted source directory. FINWIRE and XML
 parsers send bounded groups of rows to clients using \code{LOAD DATA LOCAL INFILE}
 over standard input. SQL performs the joins, history resolution, cumulative sums
@@ -32,13 +31,12 @@ large intermediate relations through Python. It shifts work such as sorting,
 temporary table creation and window evaluation onto the database, where it
 competes for memory and disk with the warehouse and visibility queries.
 
-\code{benchmark\_di.py} is the development and end-to-end entry point, including
-source generation, individual phase execution and verification dispatch. Its
+\code{benchmark\_di.py} runs source generation, individual ETL phases and verification on request. Its
 full path runs Phase~2 and delegates initialization and the historical loaders
 to Phase~10 before Phase~11. The standalone \code{measure\_di.py} starts from
 already generated input, verifies it, protects existing measurement targets
-from replacement and invokes the same Phase~10 and~11 code. It can also collect
-from an existing trial or replay evidence offline. Named trial isolation keeps
+from replacement and invokes the same Phase~10 and~11 code. It can also collect evidence from an existing trial or replay it offline. The
+standalone \code{verify\_di.py} checks an existing warehouse. Named trial isolation keeps
 databases apart while CPU, memory, disk and host cache state remain shared.
 Containerization makes the software setup repeatable, while the actual image
 version, hardware and resource conditions still belong in the experimental record.

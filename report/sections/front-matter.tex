@@ -41,23 +41,19 @@ Aysha Hashmi & Riccardo Zamuner
 \hypersetup{pageanchor=true}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-We implement the TPC-DI v1.1.0 retail brokerage workload in MariaDB using
-Python orchestration, bulk ingestion and set-based SQL. The pipeline builds a
-twenty-table warehouse from a historical extract and applies two daily change
-batches. The implementation uses versioned dimensions, event-time key
-resolution, transactional publication of incremental batches and separate
-database sessions for visibility observations.
+TPC-DI is a data integration benchmark that measures the work of building
+and maintaining a dimensional warehouse for a retail brokerage. A benchmark
+run loads historical data, applies two daily updates and checks the published
+warehouse using validation, visibility and audit queries. The workload combines
+delimited files, fixed-width records and XML.
 
-We evaluate elapsed time and
-audit outcomes using archived generator statistics, phase completion records
-and independently checked audit coverage.
-
-After correcting incremental earnings aggregation
-and historical watch pairing, one trial each at scale factors 3 and 4 passed
-all 258 checks. Their provisional scores were 336 and 364 records per second.
-The larger workload took longer despite scoring higher. We retain the earlier
-measurements separately to document implementation and input discrepancies.
-The four-scale evaluation remains preliminary.
+This project implements TPC-DI v1.1.0 in MariaDB. Python coordinates source
+generation, bulk ingestion and SQL execution. The SQL reconstructs dimension
+histories and resolves transactions against the versions in effect when they
+occurred. Each daily update publishes its warehouse changes and completion
+checkpoint in a single transaction. Separate database sessions observe the
+warehouse during the updates. The report describes the workload, the
+implementation and the method for checking correctness and measuring throughput.
 
 \textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
 incremental loading, experimental evaluation.
@@ -74,7 +70,7 @@ DI & Data integration\\
 DIGen & TPC-DI data generator\\
 EPS & Earnings per share\\
 ETL & Extract, transform and load\\
-PCR & Phase completion record\\
+PCR & Phase complete record\\
 P/E & Price-to-earnings ratio\\
 RPS & Records per second\\
 SCD & Slowly changing dimension\\

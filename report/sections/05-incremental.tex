@@ -65,7 +65,7 @@ The lookback reconstructs history across surrogate keys by joining through the
 natural symbol. SQL temporary tables support the rolling extrema, price-to-earnings
 and yield calculations and reference checks. The independent market verifier
 streams fact rows in symbol/date order, checks their raw input fields against
-staging and recomputes rolling extrema and their dates. The corrected loader
+staging and recomputes rolling extrema and their dates. The loader
 requests earnings once per natural issuer and market quarter, across company
 versions. A separate check sums financial rows for each fact using calendar
 bounds and independently rounds the ratio to two decimals in Python.
@@ -73,9 +73,9 @@ bounds and independently rounds the ratio to two decimals in Python.
 \subsection{Transaction lifecycle}
 \diagram{incremental}{Publication of one incremental batch. The no-commit branch discards transactional changes; persistent staged input remains available for diagnosis.}{fig:incremental}
 
-Phase~11 checks that the preceding PCRs exist exactly once. It creates supporting
-fact indexes outside the transaction and requires a recent historical checkpoint
-before starting visibility. For each batch it uses one SQL client session for all
+Phase~11 checks that the preceding PCRs exist exactly once and requires a
+recent historical checkpoint before starting visibility. For measured runs,
+Phase~10 prepares the supporting indexes before publishing PCR~1. For each batch it uses one SQL client session for all
 target writes. The client signals that transformations completed while keeping
 the transaction open. Python checks the observer state before sending Appendix~B,
 whose SQL writes validation and PCR messages. A SQL guard asserts 24 validation
@@ -87,7 +87,9 @@ or close and MariaDB rolls back the uncommitted warehouse writes, including
 alerts and any validation or PCR records in that transaction. The persistent
 staging tables were created and loaded by earlier clients. They can still be
 examined after rollback, and a query after rollback sees the last committed
-warehouse state. An intermediate audit failure can stop Batch~3 after Batch~2
-has committed. A final audit failure likewise leaves committed data intact.
+warehouse state. After Batch~2 commits, the audit records any mismatch in an applicable check
+and the loader continues to Batch~3. If the audit query itself fails to execute,
+the loader stops and retains the last committed warehouse state. The final
+audit runs after Batch~3 commits, so its outcome does not roll back the update.
 The full Phase~11 entry point requires a historical-only checkpoint state, so
 restarting a run after partial publication requires a fresh historical build.

@@ -1,0 +1,21 @@
+\chapter{Conclusion}
+Our MariaDB and Python implementation completed the historical load and
+both incremental updates at all four selected scales. Versioned dimensions
+preserve the business context of trades, and each incremental transaction
+publishes the warehouse changes and its checkpoint together.
+
+Historical throughput ranged from about 19,100 to 24,200 source records/s.
+The audits consumed more of the runner's time as the workload grew, reaching
+about 60\% at SF~15. Larger datasets took longer to process but produced
+higher calculated throughput because the incremental denominator was fixed
+and the updates supplied more records.
+
+SF~3 and SF~5 passed all expected audit checks and recorded provisional
+scores of 502 and 670. SF~10 and SF~15 completed with customer audit
+mismatches and recorded diagnostic scores of 855 and 1,040. The source
+and warehouse investigations traced the age-alert disagreements to a
+difference between observed dates and generator expectations, and the
+SF~10 demographic mismatch to inconsistent whitespace normalization.
+Independent verification passed on all four warehouses. The separate
+watch and market checks show the value of testing transformation details
+beyond the supplied audit.

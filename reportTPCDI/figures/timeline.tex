@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \a/\b/\name/\col in {4/46/Historical load/ink,46/88/Update 1/teal,88/131/Update 2/ink}{
+ \fill[\col] (\a,15) rectangle (\b,25);
+ \node[tag,text=white] at ({(\a+\b)/2},20) {\name};
+}
+\draw[flow] (131,20)--(140,20);
+\node[tag,anchor=west] at (140,20) {Audit};
+\foreach \x/\i in {4/0,46/1,88/2,131/3}{
+ \draw[ink,thick] (\x,15)--(\x,11);
+ \node[tag,below] at (\x,11) {PCR~\i};
+}
+\draw[flow] (48,36)--node[tag,above]{Initial V1 and repeated V2}(129,36);
+\node[tag,anchor=west] at (132,36) {Final V1};
+\draw[control] (92,15)--(92,0);
+\node[tag,below,anchor=north west] at (92,0) {Intermediate audit};
+\end{tikzpicture}

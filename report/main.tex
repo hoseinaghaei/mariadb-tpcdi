@@ -27,33 +27,29 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\diagram}[3]{\begin{figure}[htbp]\centering\input{figures/#1}\caption{#2}\label{#3}\end{figure}}
 \tikzset{box/.style={draw=ink,fill=wash,rounded corners=2pt,align=center,minimum height=8mm,inner xsep=4pt,font=\small\sffamily},strong/.style={box,fill=ink,text=white},flow/.style={-{Stealth[length=2mm]},thick,draw=teal},control/.style={flow,dashed},tag/.style={font=\footnotesize\sffamily,align=center}}
-\setcounter{tocdepth}{2}
+\setcounter{tocdepth}{1}
 \begin{document}
 \hypersetup{pageanchor=false}
 \input{sections/front-matter}
 \input{sections/01-scope}
 \input{sections/03-warehouse}
 
-\chapter{Benchmarking and Implementation}
+\chapter{MariaDB Implementation}
 \input{sections/02-architecture}
 \input{sections/04-historical}
 \input{sections/05-incremental}
 \input{sections/06-validation}
-\clearpage
+\chapter{Measurement Method}
+\label{chap:measurement}
 \input{sections/07-methodology}
 
-\chapter{Results and Discussion}
-\input{sections/07-evaluation}
-\input{sections/08-conclusion}
-
-\begingroup
-\patchcmd{\thebibliography}{\chapter*}{\section*}{}{}
+% Revisit sections/07-evaluation and sections/08-conclusion after the final campaign.
+\clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
 \renewcommand{\bibname}{References}
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 
 \appendix
 \input{sections/appendix-reproduction}

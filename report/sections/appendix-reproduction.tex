@@ -1,45 +1,22 @@
-\chapter{Reproduction and Evidence Index}
-The reproduction guide (\code{report/REPRODUCE.md}) explains how to obtain
-the TPC tools and prepare the source volume. Use one DIGen version and scale
-for all three batches and retain the original generator report. With Docker
-and the generated source volume available, start a named trial as follows.
+\chapter{Reproducing a trial}
+The guide in \code{report/REPRODUCE.md} explains how to obtain the TPC tools and
+prepare Docker. From the project root, generate a source dataset and measure a
+named trial.
+
 \begin{verbatim}
-python3 -B measure_di.py --scale 3 --trial submission1
-\end{verbatim}
-For offline replay from the repository root, use the captured evidence folder.
-\begin{verbatim}
-python3 -B measure_di.py --replay \
-  results/phase13/sf3-20261217T184151Z-42486008
+python3 benchmark_di.py --scale 3 --phase 2 --keep
+python3 measure_di.py --scale 3 --trial submission1
 \end{verbatim}
 
-Each folder in Table~\ref{tab:ids} contains the generator report,
-checkpoint TSVs, audit rows and status, evidence definitions and measurement
-JSON. Consult the execution log for loader diagnostics, the resource CSV for
-monitored trials and the Phase~10 JSON for historical loader times. Record the
-source and warehouse sizes, versions, scale and machine conditions for each
-comparison. Check classification and audit coverage before using a score.
-For retrospective captures, reconcile the source report, warehouse identity
-and checkpoints with the original execution before counting a trial.
+Use a fresh trial name for each repetition. The runner prints the new evidence
+directory. Start with \code{summary.md}. The phase reports contain loader
+timings and the original incremental audit rows. The metadata records the
+environment, and \code{execution.log} contains loader diagnostics.
 
-\begin{table}[htbp]
-\centering\small
-\begin{tabularx}{\linewidth}{@{}lY@{}}
-\toprule
-Scale/run & Folder under \code{results/phase13/}\\
-\midrule
-3 / 1 & \code{sf3-20261217T184151Z-42486008}\\
-3 / 2 & \code{sf3-20261217T191625Z-8bd29542}\\
-5 / 1 & \code{sf5-20261217T194646Z-13f4eb66}\\
-5 / 2 & \code{sf5-20261217T205704Z-953173f0}\\
-6 / 1 & \code{sf6-20261218T095839Z-0d3f8c9b}\\
-7 / 1 & \code{sf7-20261218T070245Z-4060a798} (retrospective capture)\\
-7 / 2 & \code{sf7-20261218T080444Z-9591710d}\\
-\midrule
-3 / interrupted & \code{sf3-20261219T181454Z-7d68b4ac} (CDC preflight)\\
-3 / corrected & \code{sf3-20261219T183110Z-3a2d743e}\\
-4 / corrected & \code{sf4-20261219T190729Z-d467db45}\\
-\bottomrule
-\end{tabularx}
-\caption{Evidence folder identifiers.}
-\label{tab:ids}
-\end{table}
+To replay a measurement offline, replace \code{RUN-ID} with the directory name
+printed by the runner. Export a comparison CSV using a fresh filename.
+
+\begin{verbatim}
+python3 measure_di.py --replay results/phase13/RUN-ID
+python3 measure_di.py --export results/comparison.csv
+\end{verbatim}

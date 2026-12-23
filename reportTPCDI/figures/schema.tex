@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[box] (broker) at (21,49) {DimBroker};
+\node[box] (cust) at (21,34) {DimCustomer};
+\node[box] (sec) at (21,19) {DimSecurity};
+\node[box] (co) at (21,4) {DimCompany};
+\node[box] (acc) at (71,48) {DimAccount};
+\node[strong] (trade) at (71,31) {DimTrade};
+\node[box] (cash) at (132,49) {FactCashBalances};
+\node[box] (hold) at (132,34) {FactHoldings};
+\node[box] (watch) at (132,19) {FactWatches};
+\node[box] (market) at (132,4) {FactMarketHistory};
+\draw[flow] (acc)--(broker);
+\draw[flow] (acc)--(cust);
+\draw[flow] (trade)--(acc);
+\draw[flow] (trade)--(sec);
+\draw[flow] (sec)--(co);
+\draw[flow] (cash)--(acc);
+\draw[flow] (hold)--(trade);
+\draw[flow] (watch)--(sec);
+\draw[flow] (market)--(co);
+\draw[flow] (watch.west)--++(-16,0)--(60,25)--(43,27)--(cust.south east);
+\end{tikzpicture}

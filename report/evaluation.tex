@@ -1,0 +1,181 @@
+% Build from report/ with xelatex -halt-on-error -output-directory=/tmp evaluation.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=20mm,bottom=22mm]{geometry}
+\usepackage{fontspec,tikz,booktabs,amsmath,fancyhdr}
+\setmainfont{Lato}
+\setsansfont{Lato}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{sea}{HTML}{087A76}
+\definecolor{gold}{HTML}{EBA442}
+\definecolor{muted}{HTML}{496477}
+\definecolor{pale}{HTML}{EAF2F4}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}ULB   /   INFO-H419\quad •\quad TPC-DI on MariaDB\quad /\quad Development results}
+\fancyfoot[R]{\color{sea}\bfseries\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\raggedright
+\newcommand{\titleblock}[2]{{\color{sea}\small\bfseries EXPERIMENTAL EVALUATION\hfill #1}\par
+{\color{navy}\fontsize{25}{29}\selectfont\bfseries #2\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{3mm}{\large\bfseries\color{sea}#1}\par}
+\newcommand{\note}[1]{\par\begingroup\small\color{muted}#1\par\endgroup}
+\newcommand{\key}[2]{\textcolor{#1}{\rule{3mm}{3mm}}\enspace #2\qquad}
+\renewcommand{\arraystretch}{1.2}
+\begin{document}\color{navy}
+\titleblock{01\quad METHOD}{Measuring three consecutive batches}
+How does increasing the amount of generated source data affect load time and
+throughput on a laptop? Each observation starts with a fresh MariaDB warehouse,
+loads historical data and applies two incremental batches. We report each
+repetition separately because the time required varied even at the same scale.
+
+\sub{What the clock includes}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \a/\b/\c/\t in {7/60/navy/Historical load,60/109/sea/Update 1,109/160/gold/Update 2}{
+ \fill[\c] (\a,0) rectangle (\b,11);
+ \node[font=\bfseries\small,text=white] at ({(\a+\b)/2},5.5) {\t};}
+\foreach \x/\i in {7/0,60/1,109/2,160/3}{
+ \draw[navy] (\x,0)--(\x,-2);
+ \node[below,font=\small] at (\x,-2){PCR \i};}
+\end{tikzpicture}
+\note{Figure 1. Checkpoint sequence, drawn schematically. Validation precedes each phase completion record (PCR). The intermediate audit runs between PCR 2 and PCR 3.}
+
+We subtract consecutive database timestamps and round each duration up to a tenth
+of a second. Each source count $R$ comes directly from the original DIGen report.
+Generation, database initialization before PCR 0 and checks after PCR 3 fall
+outside the measured intervals. We retain all work between checkpoints.
+
+\sub{Why we report both time and throughput}
+For historical duration $E_H$ and update durations $E_1,E_2$, the TPC-DI v1.1.0
+calculation (sections 6.3, 7.1, 7.5 and 7.6) is
+\[
+ T_H=\frac{R_H}{E_H},\qquad T_i=\frac{R_i}{\max(E_i,1800)},\quad i\in\{1,2\}.
+\]
+\[
+ \mathrm{TPC\_DI\_RPS}=\left\lfloor\sqrt{T_H\min(T_1,T_2)}\right\rfloor .
+\]
+Two updates with identical record counts and durations below 1,800 seconds
+receive identical rates. A faster update in this range saves time without
+changing the score. Either update exceeding 3,600 seconds invalidates the run.
+
+\sub{Test environment}
+The host ran Linux 6.8 on an AMD Ryzen 5 3500U with eight logical CPUs and
+6.71 GiB RAM. Docker 27.1.1 ran MariaDB 11.4.14. Python 3.12.3 orchestrated
+the pipeline. Each trial mounted DIGen 1.1.0 source files read-only.
+Named trials sampled host and container resources roughly every 15 seconds.
+Earlier containers remained resident, so repetitions shared the host with
+different numbers of resident warehouses.
+
+\sub{Evidence required for a performance observation}
+We check the original generator totals, the four PCRs, the visibility schedule,
+the Phase 11 verifier and the audit. For coverage we compare the returned
+test names and batch identifiers against independently expanded Appendix A
+definitions, including checks derived from Appendix B. A missing or failed
+check prevents us from treating a scale as successful.
+
+\newpage
+\titleblock{02\quad RESULTS}{Elapsed time and score tell different stories}
+\newcommand{\runrow}[6]{%
+\node[anchor=east,font=\small] at (0,#1){#2};
+\fill[navy] (2,#1-3) rectangle ({2+#3*\unitx},#1+3);
+\fill[sea] ({2+#3*\unitx},#1-3) rectangle ({2+(#3+#4)*\unitx},#1+3);
+\fill[gold] ({2+(#3+#4)*\unitx},#1-3) rectangle ({2+(#3+#4+#5)*\unitx},#1+3);
+\node[anchor=west,font=\small\bfseries] at ({3+(#3+#4+#5)*\unitx},#1){#6};}
+\newcommand{\scorerow}[3]{%
+\node[anchor=east,font=\small] at (0,#1){#2};
+\fill[pale] (2,#1-2.6) rectangle (127,#1+2.6);
+\fill[sea] (2,#1-2.6) rectangle ({2+#3*\scorex},#1+2.6);
+\node[anchor=west,font=\small\bfseries] at ({3+#3*\scorex},#1){#3};}
+\sub{Time between PCR 0 and PCR 3}
+{\small\key{navy}{Historical load}\key{sea}{Update 1}\key{gold}{Update 2}}\par
+\begin{tikzpicture}[x=1mm,y=1mm]
+\def\unitx{0.033}
+\foreach \x in {0,15,30,45,60}{
+ \draw[pale] ({2+60*\x*\unitx},-4)--++(0,39);
+ \node[below,font=\footnotesize,text=muted] at ({2+60*\x*\unitx},-4){\x};}
+\runrow{30}{SF 3 / 1}{303}{372}{502}{19:37}
+\runrow{20}{SF 3 / 2}{318}{381}{476}{19:35}
+\runrow{10}{SF 5 / 1}{688}{850}{1366}{48:24}
+\runrow{0}{SF 5 / 2}{970}{1022}{1527}{58:39}
+\end{tikzpicture}
+\note{Figure 2. Elapsed minutes. Labels show minutes and seconds. Update 2 includes the intermediate audit.}
+
+\sub{Provisional throughput score}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\def\scorex{0.25}
+\scorerow{27}{SF 3 / 1}{406}
+\scorerow{18}{SF 3 / 2}{396}
+\scorerow{9}{SF 5 / 1}{458}
+\scorerow{0}{SF 5 / 2}{386}
+\foreach \x in {0,100,200,300,400,500}{
+ \node[below,font=\footnotesize,text=muted] at ({2+\x*\scorex},-3){\x};}
+\end{tikzpicture}
+\note{Figure 3. Integer TPC\_DI\_RPS for individual trials. No repetitions were averaged.}
+
+\sub{Why the two SF 5 runs differ}
+SF 5 increased total source volume from 4,579,717 to 7,871,344 records.
+The first SF 5 run scored 458, above both SF 3 scores, even though its historical
+rate fell to 11,344 records/s from 14,277 in the monitored SF 3 run.
+The larger update counts increased the rates calculated with the fixed
+1,800-second denominator.
+
+The second SF 5 run took 970 seconds for the historical load, up from 688.
+Its historical rate fell to 8,046 records/s. The update rates stayed fixed.
+The resulting score of 386 fell below both SF 3 scores. These two pairs of
+observations do not establish a consistent score increase with scale.
+
+\sub{Where the extra time was spent}
+The fact and market-history loaders together accounted for about 87\% of
+the additional 282 historical seconds at SF 5. All six historical loaders
+took longer on the repeat. Initial host swap use also differed. These
+observations locate the slowdown but do not identify its cause.
+\newpage
+\titleblock{03\quad VALIDITY}{Why SF 7 was excluded}
+The largest workload tested contained 11,171,921 source records. All three
+batches committed, but the final audit rejected the warehouse. We retain the
+elapsed times as diagnostic evidence and omit SF 7 from both performance
+charts. No score was assigned.
+
+\sub{Observed intervals and audit outcomes}
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrl@{}}
+\toprule
+Trial & Historical & Update 1 & Update 2 & Total & Audit OK & Status \\
+\midrule
+SF 3 / 1 & 303 & 372 & 502 & 1,177 & 258/258 & Provisional \\
+SF 3 / 2 & 318 & 381 & 476 & 1,175 & 258/258 & Provisional \\
+SF 5 / 1 & 688 & 850 & 1,366 & 2,904 & 258/258 & Provisional \\
+SF 5 / 2 & 970 & 1,022 & 1,527 & 3,519 & 258/258 & Provisional \\
+\midrule
+SF 7 / 1 & 1,128 & 1,172 & 1,587 & 3,887 & 257/258 & Excluded \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 1. Durations in seconds, reconstructed from database timestamps. The 3,600-second limit applies separately to each update. Audit counts come from subsequent verification.}
+
+\sub{The failed check}
+The original log identified the Batch 3 DimCustomer age-range alert check.
+A read-only comparison found one expected alert and zero recorded messages
+with the text “DOB out of range”. Counts agreed in batches 1 and 2.
+The subsequent audit returned the full expected set of 258 checks and
+reproduced the same mismatch. Phase 11 verification passed eight checks
+and failed one. This isolates the discrepancy without assigning a cause.
+
+A restart interrupted the outer collector. Afterward we retrieved the
+persisted checkpoints, validation records and audit output from the same
+warehouse. The recovered evidence represents one trial. The original process
+exit status and a complete resource trace were unavailable.
+
+\sub{Limits of interpretation}
+For SF 3 and SF 5, the pipeline logged successful final audit summaries.
+Full row-level audit evidence comes from later read-only executions.
+The database stored three decimal places but all recorded PCRs ended in
+.000. This leaves tenth-second timing precision unconfirmed. The pipeline
+loads audit data early, performs an intermediate audit and assigns closed
+trades to their closing batch. Market P/E and historical watch cancellations
+remain open correctness questions. These are provisional coursework results.
+
+\sub{Scale selection remains open}
+SF 5 is the largest scale observed to pass the audit. The SF 7 failure does
+not establish a hardware ceiling. The four-scale comparison still needs two
+more audit-passing scales. Future trials should hold the number of resident
+containers constant and record the same starting conditions.
+\end{document}
