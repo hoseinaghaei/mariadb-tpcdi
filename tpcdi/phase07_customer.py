@@ -104,7 +104,8 @@ def _step(ctr, letter, label, path, scale, batch_date):
     started = time.time()
     run_sql_text(ctr, read_sql(path, staging=f"{staging_dir(scale)}/Batch1",
                                batchdate=batch_date))
-    print(f"  done in {time.time() - started:.1f}s")
+    # Phase 10 runs this beside Phases 6 and 9, so the line names its step.
+    print(f"  step {letter} ({label}) done in {time.time() - started:.1f}s")
 
 
 def _parse_and_stage(ctr, scale):

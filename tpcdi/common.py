@@ -23,6 +23,12 @@ MIN_SCALE = 3                  # tools/Tools/README.txt: range 3 - 2147483647
 APPENDIX_DIR = os.path.join(ROOT, "sql", "di", "adapted")
 # Only the audit query reads; the other three INSERT into DImessages.
 APPENDIX_WRITERS = {"tpcdi_validation", "tpcdi_visibility_1", "tpcdi_visibility_2"}
+# The appendices are written for a signed BatchID (Clause 3.2 types it
+# NUM(5)); ours is INT UNSIGNED. They join on BatchID-1, and once hashed
+# joins are enabled the optimizer can evaluate that before filtering out
+# batch 0, where unsigned 0-1 is an error rather than -1.
+APPENDIX_SQL_MODE = "PIPES_AS_CONCAT,NO_UNSIGNED_SUBTRACTION"
+APPENDIX_INIT = f"--init-command=SET SESSION sql_mode='{APPENDIX_SQL_MODE}'"
 
 GREEN, RED, OFF = "\033[32m", "\033[31m", "\033[0m"
 if os.name == "nt" and not os.environ.get("WT_SESSION"):
@@ -124,7 +130,7 @@ def mariadb(ctr, sql=None, sql_file=None, database=DB,
     if tabs:
         cmd += ["-N", "-B"]
     if pipes_as_concat:
-        cmd += ["--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"]
+        cmd += [APPENDIX_INIT]
     if sql is not None:
         r = docker(*cmd, "-e", sql, check=False)
     else:
@@ -237,6 +243,29 @@ def run_sql_text(ctr, text, database=DB):
         raise Fail(f"load failed: {line}")
 
 
+def run_parallel(tasks):
+    """Run independent (label, callable) tasks at once and wait for all.
+
+    Each task reaches the server through its own client process, so the
+    threads mostly wait on subprocesses and the GIL does not serialise them.
+    Every task is allowed to finish, even after one fails: abandoning a
+    running statement would leave it holding locks. Then the first failure
+    is raised, naming its task.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    tasks = list(tasks)
+    if not tasks:
+        return
+    with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        futures = [(label, pool.submit(fn)) for label, fn in tasks]
+    for label, future in futures:
+        exc = future.exception()
+        if exc is not None:
+            if isinstance(exc, Fail):
+                raise Fail(f"{label}: {exc}") from exc
+            raise exc
+
+
 def wait_for_server(ctr, seconds=90):
     for i in range(seconds):
         # The image's temporary initialization server only listens on its
@@ -266,7 +295,7 @@ def run_appendix(ctr, name):
         text = "START TRANSACTION;\n" + text + "\nROLLBACK;\n"
     proc = subprocess.Popen(
         ["docker", "exec", "-i", ctr, "mariadb", "-uroot", f"-p{DB_PASSWORD}",
-         DB, "-N", "-B", "--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"],
+         DB, "-N", "-B", APPENDIX_INIT],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, text=True)
     out, err = proc.communicate(text)
@@ -305,7 +334,7 @@ def run_audit_after_validation(ctr):
     parts.append("ROLLBACK;")
     proc = subprocess.Popen(
         ["docker", "exec", "-i", ctr, "mariadb", "-uroot", f"-p{DB_PASSWORD}",
-         DB, "-N", "-B", "--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"],
+         DB, "-N", "-B", APPENDIX_INIT],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, text=True)
     out, err = proc.communicate("\n".join(parts))

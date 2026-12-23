@@ -310,6 +310,13 @@ FROM tpcdi.DimCompany f;
 select *
 from tpcdi.DimCompany;
 
+-- Lookups Phases 8, 9 and 11 make on what this phase loads.  Built here,
+-- before Phase 10 starts those phases side by side: an index built while
+-- another session reads the table waits for that session's metadata lock.
+CREATE INDEX IF NOT EXISTS ix_p9_dimsecurity_asof
+    ON DimSecurity(Symbol, EffectiveDate, EndDate);
+CREATE INDEX IF NOT EXISTS ix_p9_financial_company ON Financial(SK_CompanyID);
+
 -- END OF PIPELINE SQL
 -- Nothing below this line is executed.  Ad-hoc queries are welcome here;
 -- remember to qualify names with tpcdi_stage. or tpcdi. as appropriate.

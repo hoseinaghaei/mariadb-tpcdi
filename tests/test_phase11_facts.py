@@ -3,7 +3,12 @@ import os
 import unittest
 
 from tpcdi.common import Fail, container, mariadb, read_sql, run_sql_text
+from tpcdi.phase11_incremental import customer_audit_day
 from tpcdi.phase11_stage import FIELDS
+
+
+SCALE = os.environ.get('TPCDI_PHASE11_STAGED_SCALE')
+BATCH2_DOB_DAY = customer_audit_day(int(SCALE), 2) if SCALE else None
 
 
 @unittest.skipUnless(os.environ.get('TPCDI_PHASE11_STAGED_SCALE'),
@@ -39,7 +44,7 @@ class IncrementalFactTests(unittest.TestCase):
         ctr = container(int(os.environ['TPCDI_PHASE11_STAGED_SCALE']))
         tables = 'Prospect, DimCustomer, DimAccount, FactWatches, DImessages'
         before = mariadb(ctr, tabs=True, sql='CHECKSUM TABLE ' + tables)
-        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08') for path in (
+        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08', dobdate=BATCH2_DOB_DAY) for path in (
             'sql/di/phase11_prospect.sql', 'sql/di/phase11_customer.sql',
             'sql/di/phase11_account.sql', 'sql/di/phase11_watches.sql'))
         out = mariadb(ctr, tabs=True, sql="START TRANSACTION; SET @w_before=(SELECT COUNT(*) FROM FactWatches WHERE SK_DateID_DateRemoved IS NULL);\n" + sql + """
@@ -88,7 +93,7 @@ class IncrementalFactTests(unittest.TestCase):
     def test_batch2_customer_versions_rollback(self):
         ctr = container(int(os.environ['TPCDI_PHASE11_STAGED_SCALE']))
         before = mariadb(ctr, tabs=True, sql='CHECKSUM TABLE Prospect, DimCustomer, DImessages')
-        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08') for path in (
+        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08', dobdate=BATCH2_DOB_DAY) for path in (
             'sql/di/phase11_prospect.sql', 'sql/di/phase11_customer.sql'))
         out = mariadb(ctr, tabs=True, sql='START TRANSACTION;\n' + sql + """
             SELECT COUNT(*) FROM DimCustomer WHERE BatchID=2 AND IsCurrent=1;
@@ -107,7 +112,7 @@ class IncrementalFactTests(unittest.TestCase):
     def test_batch2_account_cascade_rollback(self):
         ctr = container(int(os.environ['TPCDI_PHASE11_STAGED_SCALE']))
         before = mariadb(ctr, tabs=True, sql='CHECKSUM TABLE Prospect, DimCustomer, DimAccount, DImessages')
-        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08') for path in (
+        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08', dobdate=BATCH2_DOB_DAY) for path in (
             'sql/di/phase11_prospect.sql', 'sql/di/phase11_customer.sql',
             'sql/di/phase11_account.sql'))
         out = mariadb(ctr, tabs=True, sql='START TRANSACTION;\n' + sql + """
@@ -127,7 +132,7 @@ class IncrementalFactTests(unittest.TestCase):
         ctr = container(int(os.environ['TPCDI_PHASE11_STAGED_SCALE']))
         tables = 'Prospect, DimCustomer, DimAccount, DimTrade, FactCashBalances, FactHoldings, DImessages'
         before = mariadb(ctr, tabs=True, sql='CHECKSUM TABLE ' + tables)
-        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08') for path in (
+        sql = ''.join(read_sql(path, batch='2', batchdate='2017-07-08', dobdate=BATCH2_DOB_DAY) for path in (
             'sql/di/phase11_prospect.sql', 'sql/di/phase11_customer.sql',
             'sql/di/phase11_account.sql', 'sql/di/phase11_trade.sql',
             'sql/di/phase11_cash_holdings.sql'))

@@ -20,7 +20,27 @@ TITLE = "warehouse schema"
 DESCRIPTION = "create the twenty warehouse tables"
 
 DDL = os.path.join(ROOT, "sql", "di", "01_schema.sql")
-BUFFER_POOL = "--innodb-buffer-pool-size=1G"
+# Measured at SF=15 on 2026-12-23. With the default join_cache_level=2,
+# MariaDB joins an unindexed equality by comparing every pair: DimAccount's
+# broker lookup took 74 s and grew with SF^1.9. Level 4 allows hashed join
+# buffers: 0.12 s, the same rows. join_buffer_size alone changed nothing
+# (256 KiB and 256 MiB both took 74 s); the space limit lets the larger hash
+# buffers exist at all. The warehouse is 8 GiB at SF=15 against a 1 GiB pool.
+# READ COMMITTED lets Phase 10 run independent phases concurrently. Under
+# REPEATABLE READ, one phase's DImessages DELETE takes gap locks that another
+# phase's alert INSERT waits on. Every load statement is a single writer, so
+# what it reads does not change.
+SERVER_OPTIONS = (
+    "--innodb-buffer-pool-size=4G",
+    "--innodb-log-file-size=1G",
+    "--innodb-lock-wait-timeout=300",
+    "--transaction-isolation=READ-COMMITTED",
+    "--join-cache-level=4",
+    "--join-buffer-size=16M",
+    "--join-buffer-space-limit=256M",
+    "--tmp-table-size=256M",
+    "--max-heap-table-size=256M",
+)
 
 # Clause 3.2, sections 3.2.1-3.2.19 plus DimTrade at 3.2.7.1.
 SPEC_TABLES = ("Audit DimAccount DimBroker DimCompany DimCustomer DimDate "
@@ -74,7 +94,7 @@ def run(scale, force=False, keep=False, port=None, **_opts):
     docker("run", "-d", "--name", ctr,
            "-e", f"MARIADB_ROOT_PASSWORD={DB_PASSWORD}",
            "-e", f"MARIADB_DATABASE={DB}",
-           *mounts, MARIADB_IMAGE, "--secure-file-priv=/staging", BUFFER_POOL)
+           *mounts, MARIADB_IMAGE, "--secure-file-priv=/staging", *SERVER_OPTIONS)
     print(f"  ready after {wait_for_server(ctr)}s")
 
     print("Applying sql/di/01_schema.sql ...")

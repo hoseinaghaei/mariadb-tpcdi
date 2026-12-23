@@ -136,7 +136,7 @@ def environment():
 def query(folder, ctr, key):
     p = subprocess.run(["docker", "exec", "-i", ctr, "mariadb", "-uroot",
                         "-p" + db.DB_PASSWORD, db.DB, "-N", "-B",
-                        "--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"],
+                        db.APPENDIX_INIT],
                        input=appendix_a() if key == "audit" else QUERIES[key], capture_output=True)
     (folder / f"{key}.tsv").write_bytes(p.stdout)
     return dict(exit_code=p.returncode, stderr=p.stderr.decode(errors="replace"))

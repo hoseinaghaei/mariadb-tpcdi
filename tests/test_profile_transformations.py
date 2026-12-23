@@ -31,7 +31,7 @@ class ProfileTests(unittest.TestCase):
         for counts, grouped in [('1\t10\t10', True), ('2\t10\t10', False),
                                 ('1\t10\t9', False), ('0\t0\t0', False)]:
             with self.subTest(counts=counts), patch.object(phase11, 'mariadb', return_value=counts):
-                steps = dict(phase11._prepare_sql_steps(2, '2017-07-07', ctr='trial'))
+                steps = dict(phase11._prepare_sql_steps(2, '2017-07-07', '2018-09-11', ctr='trial'))
                 self.assertEqual('JOIN (\n SELECT Symbol,' in steps['phase11_market.sql'], grouped)
                 self.assertEqual('OVER normal_window' in steps['phase11_market.sql'], not grouped)
 

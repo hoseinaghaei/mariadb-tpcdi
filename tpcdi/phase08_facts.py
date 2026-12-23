@@ -21,6 +21,7 @@ from .common import (
     may_replace,
     read_sql,
     run_audit_after_validation,
+    run_parallel,
     run_sql_text,
     scalar,
     staging_volume,
@@ -82,6 +83,12 @@ SQL_STEPS = [
     ("c", "FactHoldings", "14_factholdings.sql"),
     ("d", "FactWatches", "15_factwatches.sql"),
 ]
+
+# Table 4.3: FactHoldings reads DimTrade; the cash and watch facts read only
+# dimensions loaded by earlier phases. So three chains run side by side.
+STEP_CHAINS = [("a", "c"), ("b",), ("d",)]
+
+INDEX_SQL = os.path.join(ROOT, "sql", "di", "12_trade_fact_indexes.sql")
 
 
 def _source_row_count(scale, filename):
@@ -180,9 +187,13 @@ def load_staging(ctr, scale):
     for table in STAGE_TABLES:
         mariadb(ctr, sql=f"DELETE FROM tpcdi_stage.{table}")
 
+    # Five files into five tables: independent, so loaded at once. Each is
+    # still one streamed LOAD DATA, and its row count is checked on its own.
     print("\nLoading Phase 8 source files ...")
-    for filename, table, columns in SOURCE_FILES:
-        _load_one_file(ctr, scale, filename, table, columns)
+    run_parallel(
+        (filename, lambda f=filename, t=table, c=columns: _load_one_file(ctr, scale, f, t, c))
+        for filename, table, columns in SOURCE_FILES
+    )
 
     print("\nAll five Phase 8 staging tables loaded successfully.")
 
@@ -216,7 +227,8 @@ def _run_step(ctr, letter, label, filename):
     sql = read_sql(path)
     run_sql_text(ctr, sql)
 
-    print(f"  done in {time.time() - started:.1f}s")
+    # Steps run concurrently, so the line names its step.
+    print(f"  step {letter} ({label}) done in {time.time() - started:.1f}s")
 
 
 def run(scale, force=False, keep=False, **_opts):
@@ -256,8 +268,14 @@ def run(scale, force=False, keep=False, **_opts):
     load_staging(ctr, scale)
 
     print("\nPopulating Phase 8 warehouse tables ...")
-    for letter, label, filename in SQL_STEPS:
-        _run_step(ctr, letter, label, filename)
+    run_sql_text(ctr, read_sql(INDEX_SQL))
+    steps = {letter: (label, filename) for letter, label, filename in SQL_STEPS}
+
+    def chain(letters):
+        for letter in letters:
+            _run_step(ctr, letter, *steps[letter])
+
+    run_parallel(("step " + "+".join(c), lambda c=c: chain(c)) for c in STEP_CHAINS)
 
     print("\nPhase 8 warehouse loading completed.")
 

@@ -1,10 +1,7 @@
 -- Phase 9, Clauses 2.2.2.6 and 4.5.11. Auxiliary tables stay outside the DW.
 CREATE DATABASE IF NOT EXISTS tpcdi_stage;
--- Physical lookup indexes also keep the independent verifier set-based.
-CREATE INDEX IF NOT EXISTS ix_p9_dimsecurity_asof
-    ON DimSecurity(Symbol, EffectiveDate, EndDate);
-CREATE INDEX IF NOT EXISTS ix_p9_dimdate_value ON DimDate(DateValue);
-CREATE INDEX IF NOT EXISTS ix_p9_financial_company ON Financial(SK_CompanyID);
+-- Its lookup indexes, which also keep the independent verifier set-based,
+-- are built by Phase 6 (05_finwire_transform.sql) before this phase starts.
 DROP TABLE IF EXISTS tpcdi_stage.p9_market;
 CREATE TABLE tpcdi_stage.p9_market (
     DM_DATE DATE NOT NULL,

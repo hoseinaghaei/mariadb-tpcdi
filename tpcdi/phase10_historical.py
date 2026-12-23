@@ -25,6 +25,12 @@ TITLE = "historical load and audit"
 DESCRIPTION = "rebuild, load Batch1, publish PCR 1 and audit"
 LOADERS = (phase04_reference, phase05_broker, phase06_finwire,
            phase07_customer, phase08_facts, phase09_market_history)
+# What each loader reads that an earlier loader writes (Table 4.3). Phase 6
+# needs Industry and StatusType; Phase 7 needs DimBroker and TaxRate; Phase 8
+# needs the securities, companies, customers and accounts; Phase 9 needs only
+# FINWIRE. So FINWIRE runs beside DimBroker and the customers, and market
+# history beside the trade facts.
+DEPENDS = {4: (), 5: (4,), 6: (4,), 7: (5,), 8: (6, 7), 9: (6,)}
 RESULTS = Path(ROOT) / "results"
 
 # Only these specific global tests require all three batches. In particular,
@@ -207,6 +213,46 @@ def inspect(ctr, c):
                 deferred_audit=deferred)
 
 
+def _run_loaders(scale, seconds):
+    """Run Phases 4-9, each as soon as the phases it reads have finished.
+
+    After a failure nothing new starts, phases already running finish, and
+    the first failure is raised.
+    """
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+    modules = {mod.NUMBER: mod for mod in LOADERS}
+    done, running, failure = set(), {}, None
+
+    def load(mod):
+        banner(mod.NUMBER, mod.DESCRIPTION)
+        started = time.perf_counter()
+        mod.run(scale, force=True)
+        seconds[str(mod.NUMBER)] = time.perf_counter() - started
+        print(f"\nPhase {mod.NUMBER} finished in {seconds[str(mod.NUMBER)]:.1f}s", flush=True)
+
+    with ThreadPoolExecutor(max_workers=len(modules)) as pool:
+        while len(done) < len(modules):
+            if failure is None:
+                for number, mod in modules.items():
+                    if (number not in done and number not in running.values()
+                            and all(d in done for d in DEPENDS[number])):
+                        running[pool.submit(load, mod)] = number
+            if not running:
+                break
+            finished, _ = wait(running, return_when=FIRST_COMPLETED)
+            for future in finished:
+                number = running.pop(future)
+                if future.exception() is not None:
+                    failure = failure or (number, future.exception())
+                else:
+                    done.add(number)
+    if failure:
+        number, exc = failure
+        if isinstance(exc, Fail):
+            raise Fail(f'Phase {number}: {exc}') from exc
+        raise exc
+
+
 def run(scale, force=False, keep=False, port=None, defer_audit=False, report_path=None, **_opts):
     if force and keep:
         raise Fail('--force and --keep contradict each other.')
@@ -227,11 +273,7 @@ def run(scale, force=False, keep=False, port=None, defer_audit=False, report_pat
             # Initialization does not read source contents. PCR 0 is recorded
             # by Phase 3 on the genuinely empty schema, immediately before ETL.
             phase03_schema.run(scale, force=True, port=port)
-            for mod in LOADERS:
-                banner(mod.NUMBER, mod.DESCRIPTION)
-                started = time.perf_counter()
-                mod.run(scale, force=True)
-                report['phase_seconds'][str(mod.NUMBER)] = time.perf_counter() - started
+            _run_loaders(scale, report['phase_seconds'])
             ctr = container(scale)
 
             # Prepare Phase 11 indexes before publishing PCR1.

@@ -111,16 +111,22 @@ def _path(node, path):
 
 
 def _clean(value):
-    r"""Strip, and reject anything that would corrupt the TSV.
+    r"""Keep the value exactly, and reject anything that would corrupt the TSV.
+
+    Not stripped. The generator's name dictionary has both "Gale" and
+    "Gale ", and Prospect.csv carries the same padded name; stripping only
+    this side broke Appendix A's concatenated-key demographic match at
+    SF=10. CA_NAME also arrives with leading and trailing spaces, which
+    Account.txt keeps in Batch2/3. Every value read here is a leaf, so XML
+    indentation never reaches it.
 
     The generator does not produce tabs, newlines or backslashes in these
     fields; if one appears it is better to stop than to write a row that
     loads into the wrong columns.
     """
-    v = value.strip()
-    if "\t" in v or "\n" in v or "\\" in v:
-        raise ParseError(f"field contains a TSV metacharacter: {v!r}")
-    return v
+    if "\t" in value or "\n" in value or "\\" in value:
+        raise ParseError(f"field contains a TSV metacharacter: {value!r}")
+    return value
 
 
 class _Chunked:
@@ -202,7 +208,7 @@ _SAMPLE = """<?xml version="1.0" encoding="UTF-8"?>
 <TPCDI:Actions xmlns:TPCDI="http://www.tpc.org/tpc-di">
  <TPCDI:Action ActionType="NEW" ActionTS="2007-07-07T04:28:56">
   <Customer C_ID="7" C_TAX_ID="111" C_GNDR="F" C_TIER="3" C_DOB="1940-12-02">
-   <Name><C_L_NAME>Joannis</C_L_NAME><C_F_NAME>Adara</C_F_NAME><C_M_NAME/></Name>
+   <Name><C_L_NAME>Joannis</C_L_NAME><C_F_NAME>Adara </C_F_NAME><C_M_NAME/></Name>
    <Address><C_ADLINE1>4779 Weller Way</C_ADLINE1><C_ADLINE2/>
     <C_ZIPCODE>92624</C_ZIPCODE><C_CITY>Columbus</C_CITY>
     <C_STATE_PROV>Ontario</C_STATE_PROV><C_CTRY>Canada</C_CTRY></Address>
@@ -211,7 +217,7 @@ _SAMPLE = """<?xml version="1.0" encoding="UTF-8"?>
      <C_LOCAL>523-8928</C_LOCAL><C_EXT/></C_PHONE_1></ContactInfo>
    <TaxInfo><C_LCL_TX_ID>CA3</C_LCL_TX_ID><C_NAT_TX_ID>YT3</C_NAT_TX_ID></TaxInfo>
    <Account CA_ID="70" CA_TAX_ST="1"><CA_B_ID>15746</CA_B_ID>
-    <CA_NAME>Acct</CA_NAME></Account>
+    <CA_NAME> Acct</CA_NAME></Account>
   </Customer>
  </TPCDI:Action>
  <TPCDI:Action ActionType="UPDCUST" ActionTS="2007-07-17T07:33:48">
@@ -254,6 +260,8 @@ def _self_test():
     check("NEW: <C_ALT_EMAIL/> is empty", new[col["C_ALT_EMAIL"]], EMPTY)
     check("NEW: missing phone 2 is absent", new[col["C_PHONE_2_C_LOCAL"]], ABSENT)
     check("NEW: ActionTS has no T", new[col["ActionTS"]], "2007-07-07 04:28:56")
+    check("NEW: trailing space in C_F_NAME is kept", new[col["C_F_NAME"]], "Adara ")
+    check("NEW: leading space in CA_NAME is kept", arows[0][acol["CA_NAME"]], " Acct")
 
     # The whole point: inside one UPDCUST, three lines apart.
     check("UPDCUST: supplied field is the new value",

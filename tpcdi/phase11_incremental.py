@@ -5,7 +5,7 @@ Batch staging is separate from the warehouse and can be rebuilt safely.
 """
 from collections import Counter
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, timedelta
 from datetime import datetime, timezone
 import json
 import os
@@ -15,7 +15,7 @@ import tempfile
 import threading
 import time
 
-from .common import (APPENDIX_DIR, DB, DB_PASSWORD, ROOT, Checks, Fail,
+from .common import (APPENDIX_DIR, APPENDIX_INIT, APPENDIX_SQL_MODE, DB, DB_PASSWORD, ROOT, Checks, Fail,
                      container, container_running, docker, mariadb, read_sql,
                      run_appendix, run_sql_text, staging_dir)
 from .phase10_historical import _run_lock, audit_scope
@@ -37,6 +37,28 @@ def batch_date(ctr, scale, batch):
         return date.fromisoformat(raw).isoformat()
     except ValueError as exc:
         raise Fail(f'Batch{batch} has invalid BatchDate.txt: {raw!r}') from exc
+
+
+def customer_audit_day(scale, batch):
+    """The day DIGen's Customer_audit.csv judges C_DOB_TO and C_DOB_TY against.
+
+    Not BatchDate.txt. config/tpc-di-Audit/Customer-Audit.xml (lines 34-37)
+    dates an incremental batch FIRST_BATCH_DATE_START + updateID days, with
+    the historical CustomerMgmt offset zeroed, so Batch2 is judged about
+    430 days after 2017-07-08. Its century is DAYS_PER_CENTURY = 36525 days
+    (pdgf.util.Constants), not a calendar century. updateID is
+    CMUpdateLastID + batch - 1, and CMUpdateLastID comes from the sizing
+    properties of config/tpc-di-schema.xml lines 98-102, with PDGF's SF
+    being 1000 times DIGen's. Integer arithmetic gives the same result as
+    PDGF's doubles at every scale from 3 to 40.
+    """
+    sf = round(scale * 1000)
+    final_rows = 5 * sf                                   # CMScaling * SF
+    min_historical = 3 * sf // 1000                       # (1 - AInsertPct) * AScaling * SF
+    # longUp of (1 - CInsertPct) * CScaling * SF + AScaling * SF = 0.0115 * SF
+    rows_per_update = -(-115 * sf // 10000)
+    last_historical_update = (final_rows - min_historical) // rows_per_update
+    return (date(2017, 7, 7) + timedelta(days=last_historical_update + batch - 1)).isoformat()
 
 
 def _appendix(name):
@@ -74,7 +96,7 @@ class Visibility:
             # shared locks on source tables, blocking the loader's transaction.
             # READ COMMITTED supplies a committed snapshot without those locks.
             run_sql_text(self.ctr, "SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;\n"
-                         "SET SESSION sql_mode='PIPES_AS_CONCAT';\n" + _appendix(name))
+                         f"SET SESSION sql_mode='{APPENDIX_SQL_MODE}';\n" + _appendix(name))
         finally:
             self.timings.append({
                 'query': name,
@@ -130,9 +152,10 @@ def _checkpoint_state(ctr):
     """).strip().splitlines()
 
 
-def _prepare_sql(batch, day):
+def _prepare_sql(batch, day, dob_day):
     parts = ["SET SESSION sql_mode='PIPES_AS_CONCAT';", 'START TRANSACTION;']
-    parts += [read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day) for name in STEPS]
+    parts += [read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day, dobdate=dob_day)
+              for name in STEPS]
     # The Appendix derives its batch from max(DImessages.BatchID). All changes
     # and the checkpoint commit together; disconnect on error rolls them back.
     parts.append("INSERT INTO DImessages VALUES (NOW(3),%d,'Phase11','Updates applied','Status',NULL);" % batch)
@@ -154,7 +177,7 @@ JOIN (
     return query.replace('w.HighPair', 'extrema.HighPair').replace('w.LowPair', 'extrema.LowPair')
 
 
-def _prepare_sql_steps(batch, day, ctr=None):
+def _prepare_sql_steps(batch, day, dob_day, ctr=None):
     use_grouped_market = False
     if ctr is not None:
         table = stage_table(batch, 'DailyMarket.txt')
@@ -169,7 +192,7 @@ def _prepare_sql_steps(batch, day, ctr=None):
 
     steps = []
     for name in STEPS:
-        sql = read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day)
+        sql = read_sql(str(SQL_DIR / name), batch=str(batch), batchdate=day, dobdate=dob_day)
         if name == 'phase11_market.sql' and use_grouped_market:
             sql = grouped_market_sql(sql)
         steps.append((name, sql))
@@ -232,7 +255,7 @@ def apply_batch(ctr, scale, batch, visibility, counts=None):
     print(f'\nStaging Batch{batch} ({day}) ...', flush=True)
     staging_timings = {}
     stage_batch(ctr, scale, batch, timings=staging_timings, counts=counts)
-    steps = _prepare_sql_steps(batch, day, ctr=ctr)
+    steps = _prepare_sql_steps(batch, day, customer_audit_day(scale, batch), ctr=ctr)
     validation_part, pcr_part, guard = _finish_sql_parts(batch)
     transform_timings = {}
     validation_seconds = pcr_seconds = None
@@ -314,6 +337,58 @@ def apply_batch(ctr, scale, batch, visibility, counts=None):
     print(f'  PCR: {pcr_seconds:.3f}s', flush=True)
     print(f'  total Batch{batch}: {timings["total_seconds"]:.3f}s', flush=True)
     return timings
+
+
+class SnapshotAudit:
+    """Appendix A against the warehouse exactly as one batch left it.
+
+    The Batch2 audit is our check, not part of the benchmark, yet run in
+    sequence it sat between PCR 2 and PCR 3 and dominated Batch3's measured
+    time (about 965 s of 1070 s at SF=15). It now runs beside Batch3 in its own
+    session. A REPEATABLE READ consistent snapshot, taken before Batch3
+    starts, fixes what every statement in it reads, so Batch3 can load and
+    commit meanwhile. The audit only reads; it derives its batch from
+    MAX(DImessages.BatchID), which the snapshot holds at 2. Batch3 runs DDL
+    only on staging and temporary tables, which the audit never reads, so
+    the snapshot stays valid.
+    """
+    READY = 'P11_AUDIT_SNAPSHOT_READY'
+
+    def __init__(self, ctr):
+        self.proc = subprocess.Popen(
+            # --unbuffered, or the ready marker waits in the client's buffer.
+            ['docker', 'exec', '-i', ctr, 'mariadb', '-uroot', f'-p{DB_PASSWORD}', DB,
+             '-N', '-B', '--unbuffered', APPENDIX_INIT],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding='utf-8')
+        self.proc.stdin.write('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;\n'
+                              'START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY;\n'
+                              f"SELECT '{self.READY}';\n")
+        self.proc.stdin.flush()
+        line = self.proc.stdout.readline().strip()
+        if line != self.READY:
+            self.abandon()
+            raise Fail(f'The Batch2 audit snapshot was not established: {line!r}')
+        self.output = None
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        self.output = self.proc.communicate(_appendix('tpcdi_audit') + '\nCOMMIT;\n')
+
+    def result(self, _ctr=None):
+        """(rows, error), as common.run_appendix returns them."""
+        self.thread.join()
+        out, err = self.output
+        error = next((l for l in (err or '').splitlines() if l.startswith('ERROR')), None)
+        if self.proc.returncode and error is None:
+            error = (err or f'audit process exited {self.proc.returncode}').strip()
+        return [l.split('\t') for l in out.splitlines() if l.strip()], error
+
+    def abandon(self):
+        if self.proc.poll() is None:
+            self.proc.kill()
+            self.proc.wait()
 
 
 def _audit(ctr, c, completed, reader=None):
@@ -409,19 +484,15 @@ def run(scale, force=False, keep=False, report_path=None, preflight_counts=None,
                 visibility.start()
                 try:
                     batch_timings['batch2'] = apply_batch(ctr, scale, 2, visibility, counts.get(2))
-                    c2 = Checks()
-                    audit_started = time.monotonic()
+                    # The Batch2 audit reads a snapshot taken here, before
+                    # Batch3 starts, and runs while Batch3 loads.
+                    audit2_started = time.monotonic()
+                    audit2 = SnapshotAudit(ctr)
                     try:
-                        audit_reports['batch2'] = _audit(ctr, c2, 2)
-                    except Fail as exc:
-                        audit_reports['batch2'] = {
-                            'batch': 2, 'status': 'NOT RUN', 'total_checks': 0,
-                            'passed_checks': 0, 'failed_checks': 0, 'checks': [],
-                            'execution_error': str(exc),
-                        }
+                        batch_timings['batch3'] = apply_batch(ctr, scale, 3, visibility, counts.get(3))
+                    except BaseException:
+                        audit2.abandon()
                         raise
-                    batch_timings['batch2']['audit_seconds'] = time.monotonic() - audit_started
-                    batch_timings['batch3'] = apply_batch(ctr, scale, 3, visibility, counts.get(3))
                     # Stop visibility checks before the final full audit.
                     visibility_finished = True
                     visibility.finish()
@@ -435,8 +506,21 @@ def run(scale, force=False, keep=False, report_path=None, preflight_counts=None,
                             'passed_checks': 0, 'failed_checks': 0, 'checks': [],
                             'execution_error': str(exc),
                         }
+                        audit2.abandon()
                         raise
                     batch_timings['batch3']['audit_seconds'] = time.monotonic() - audit_started
+                    # The Batch2 audit has been running since before Batch3.
+                    c2 = Checks()
+                    try:
+                        audit_reports['batch2'] = _audit(ctr, c2, 2, audit2.result)
+                    except Fail as exc:
+                        audit_reports['batch2'] = {
+                            'batch': 2, 'status': 'NOT RUN', 'total_checks': 0,
+                            'passed_checks': 0, 'failed_checks': 0, 'checks': [],
+                            'execution_error': str(exc),
+                        }
+                        raise
+                    batch_timings['batch2']['audit_seconds'] = time.monotonic() - audit2_started
                 except BaseException as exc:
                     execution_error = exc
                     raise

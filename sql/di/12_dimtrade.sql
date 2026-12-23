@@ -1,11 +1,6 @@
 USE tpcdi;
 
--- Both creation and closing timestamps look up the 86,400-row time dimension.
-CREATE INDEX IF NOT EXISTS ix_p8_time_value ON tpcdi.DimTime (TimeValue);
-CREATE INDEX IF NOT EXISTS ix_p8_account_asof ON tpcdi.DimAccount (AccountID, EffectiveDate, EndDate);
--- Phase 8 runs before Phase 9 on a fresh warehouse; own these prerequisites.
-CREATE INDEX IF NOT EXISTS ix_p9_dimdate_value ON tpcdi.DimDate (DateValue);
-CREATE INDEX IF NOT EXISTS ix_p9_dimsecurity_asof ON tpcdi.DimSecurity (Symbol, EffectiveDate, EndDate);
+-- Its indexes are built first, by 12_trade_fact_indexes.sql.
 
 -- Phase 8: Populate DimTrade
 
