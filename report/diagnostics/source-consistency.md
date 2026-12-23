@@ -2,6 +2,8 @@
 
 **Decision.** Keep SF 6 and both SF 7 observations excluded. Preserve the watch guard and the calendar DOB predicate. No ETL, generator, audit or scoring change is justified by these discrepancies.
 
+> **Superseded for DOB, 23 December 2026.** The offset model below was confirmed at every scale factor from 3 to 20. Phase 11 now raises Batch2/3 DOB alerts on DIGen's clock; see [dob-audit-clock.md](dob-audit-clock.md).
+
 ## Evidence and reproduction
 
 The original staging volumes were unavailable in the active Docker context. We generated isolated copies with DIGen 1.1.0, image `tpcdi-digen:jre8` (ID `sha256:139ba899d78c76d133106bcb4f7be11af6485c3c5df48e25d8805fbb5130cc0e`). This was a file check without a warehouse or timed run. The three generation totals matched the original reports at SF 6 (9,443,149 / 40,317 / 40,283) and SF 7 (11,077,714 / 47,135 / 47,072). Byte identity is unknown.

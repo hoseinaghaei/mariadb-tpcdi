@@ -1,0 +1,28 @@
+{
+  "origin": "original final audit",
+  "original_available": true,
+  "exit_code": 0,
+  "stderr": "",
+  "rows": 258,
+  "ok": 258,
+  "failed": 0,
+  "expected": 258,
+  "missing": [],
+  "unexpected": [],
+  "coverage": "complete",
+  "status": "verified",
+  "verification_failures": [],
+  "batch2": {
+    "status": "PASS",
+    "rows": 201,
+    "failures": [],
+    "coverage": "complete"
+  },
+  "batch3": {
+    "status": "PASS",
+    "rows": 258,
+    "failures": [],
+    "coverage": "complete"
+  },
+  "outcome": "pass"
+}

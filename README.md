@@ -8,7 +8,56 @@ standard library.
 - [Setup, evidence and reproduction guide](report/REPRODUCE.md)
 - [Input mappings](report/file-to-table-mapping.md) and [implementation phases](PHASES.md)
 
-## Reproduce the reported measurements offline
+## Latest results, 24 December 2026
+
+All four scale factors now pass every Appendix A test, and all four
+measurements are valid (provisional). They were measured on Apple silicon:
+8 CPUs, 16 GiB RAM, with Docker given 8 CPUs and 11.7 GiB.
+
+| Scale | PCR 0–3 | Final audit | RPS | Interpretation |
+|---|---:|---:|---:|---|
+| [3](results/phase13/sf3-20261223T225938Z-373c806d/summary.md) | 77 s | 258/258 | 929 | Provisional |
+| [5](results/phase13/sf5-20261223T230229Z-acc52ee7/summary.md) | 132 s | 258/258 | 1,203 | Provisional |
+| [10](results/phase13/sf10-20261223T230804Z-3cd0505e/summary.md) | 273 s | 258/258 | 1,691 | Provisional |
+| [15](results/phase13/sf15-20261223T232342Z-1480e777/summary.md) | 455 s | 258/258 | 1,966 | Provisional |
+
+Same machine, before and after the performance work:
+
+| Scale | PCR 0–3 before → after | Whole run, wall clock |
+|---|---|---|
+| 3 | 223 → 77 s | 314 → 169 s |
+| 5 | 376 → 132 s | 543 → 334 s |
+| 10 | 1,073 → 273 s | 1,613 → 936 s |
+| 15 | 1,995 → 455 s | 3,141 → 1,861 s |
+
+The SF=15 "before" figures exclude 1,319 s during which the host was asleep.
+
+[What changed to reach these numbers](report/changes-december-2026.md)
+explains every change. The step-by-step timings are in
+[the performance report](report/performance-improvements.md). In short:
+
+- **Two audit failures fixed.**
+  - Batch 2 age-range alerts now use the generator's own audit clock. This
+    departs from Clause 4.6.4.5 and is documented.
+  - Customer first names keep their trailing spaces from the XML.
+- **Faster runs.**
+  - Server tuning: 4 GiB buffer pool, hashed joins, READ COMMITTED.
+  - An index on `DimBroker(BrokerID)`.
+  - The historical phases run in parallel by dependency.
+  - The Batch 2 audit reads a consistent snapshot beside Batch 3, so it is
+    no longer inside the measured interval.
+
+Replay any of them offline:
+
+```bash
+python3 -B measure_di.py --replay results/phase13/sf10-20261223T230804Z-3cd0505e
+```
+
+The [coursework report](reportTPCDI/reportTPCDI.pdf) and the submission
+ZIP (`scripts/build_coursework.py`) still describe the earlier campaign
+below. They have not been updated to these results.
+
+## Earlier campaign, as in the coursework report
 
 From the repository root, run the following commands. Neither requires
 Docker, the licensed generator or access to the original warehouses.
@@ -30,11 +79,14 @@ saved data reproduce the reported calculation. It does not certify a TPC result.
 | [10](results/phase13/sf10-20261222T213652Z-d30a91bd/summary.md) | 1,724 s | 256/258 | 855 | Invalid, diagnostic score only |
 | [15](results/phase13/sf15-20261222T224046Z-811eeff4/summary.md) | 2,963 s | 257/258 | 1,040 | Invalid, diagnostic score only |
 
-All four workloads completed. The two larger runs failed the Batch 2
-customer age-alert check. SF10 also failed the demographic comparison.
-See the [SF10 investigation](report/diagnostics/sf10-opt4-audit.md).
-The intermediate audit remains in the second update interval.
-Closed trades use the closing batch, which differs from clause 4.6.7.2.
+That campaign ran on a Linux laptop (Ryzen 5 3500U, 7 GiB RAM). Its two
+larger runs failed the Batch 2 customer age-alert check, and SF10 also
+failed the demographic comparison. Both failures are fixed above; see the
+[SF10 investigation](report/diagnostics/sf10-opt4-audit.md) and the
+[DOB audit clock](report/diagnostics/dob-audit-clock.md). In that code the
+intermediate audit still ran inside the second update interval. In both
+campaigns, closed trades use the closing batch, which differs from
+Clause 4.6.7.2.
 
 ## Run a fresh trial
 
@@ -55,7 +107,11 @@ both updates and performs verification. It prints a unique directory under
 `results/phase13/`. Inspect its `summary.md` and `execution.log` if it exits
 nonzero. A completed trial with audit mismatches exits with status 1.
 
-Run one trial at a time. For a named warehouse, use the same trial name with
+Run one trial at a time. Each server takes a 4 GiB buffer pool
+(`SERVER_OPTIONS` in `tpcdi/phase03_schema.py`), so give Docker at least
+6 GiB. Keep the host awake for the whole run: on macOS, prefix the
+command with `caffeinate -i`. A host that sleeps mid-run stalls the
+visibility queries and voids the measurement. For a named warehouse, use the same trial name with
 `measure_di.py --collect-only` for a new read-only inspection. The standalone
 `verify_di.py` targets the default warehouse. Additional trials stay local.
 

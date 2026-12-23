@@ -1,0 +1,91 @@
+{
+  "run_id": "sf15-20261223T190711Z-a60296f9",
+  "scale": 15,
+  "trial": "dobclock-15",
+  "source_suffix": null,
+  "started": "2026-12-23T19:07:11.819283+00:00",
+  "command": [
+    "python3",
+    "measure_di.py",
+    "--scale",
+    "15",
+    "--trial",
+    "dobclock-15"
+  ],
+  "collect_only": false,
+  "execution": "completed",
+  "errors": [],
+  "queries": {
+    "audit": {
+      "exit_code": 0,
+      "stderr": "",
+      "origin": "original final audit"
+    },
+    "pcr": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "validation": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "visibility": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "server": {
+      "exit_code": 0,
+      "stderr": ""
+    }
+  },
+  "etl_exit": 0,
+  "verify_exit": 1,
+  "source_exit": 0,
+  "phase11_report": true,
+  "limitations": [
+    "Audit data loaded early. Intermediate audit included in PCR 2\u20133.",
+    "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
+    "DimTrade uses closing batch. Historical watch date boundaries remain inclusive."
+  ],
+  "commit": "0378894589fb7de231826e1a34bae98d627e774f",
+  "git_status": "## master...origin/master\n M report/diagnostics/sf10-opt4-audit.md\n M report/diagnostics/source-consistency.md\n M sql/di/phase11_customer.sql\n M tests/test_phase11_facts.py\n M tests/test_profile_transformations.py\n M tpcdi/phase11_incremental.py\n?? report/diagnostics/dob-audit-clock.md\n?? tests/test_customer_audit_day.py",
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.8",
+  "cpu": "arm",
+  "logical_cpus": 8,
+  "ram_bytes": 17179869184,
+  "free_bytes": 213154660352,
+  "docker_version": "Docker version 29.8.1, build 4a63305",
+  "docker_server_cpu_ram": "29.8.1 8 12526637056",
+  "image": "sha256:08e0749c8c94a20a53adc32169e21430cdbea0befe2707f25555a89084a34212",
+  "mariadb": "11.4.13-MariaDB-ubu2404",
+  "digen": "1.1.0",
+  "source_kib": 1495928,
+  "warehouse_kib": 8618136,
+  "datetime_precision": 3,
+  "warehouse_volume": "tpcdi-dw-sf15-dobclock-15",
+  "container": "tpcdi-mariadb-sf15-dobclock-15",
+  "source_volume": "tpcdi-staging-sf15",
+  "resources": {
+    "interval_seconds": 15,
+    "samples": 201,
+    "container_samples": 200,
+    "errors": 0,
+    "min_project_free_bytes": 202332889088,
+    "max_memory_bytes": 1954242560,
+    "max_memory_peak_bytes": 2533044224,
+    "max_swap_bytes": 0,
+    "max_swap_peak_bytes": 0,
+    "max_warehouse_kib": 8618136,
+    "min_warehouse_free_kib": 144984884
+  },
+  "historical_seconds": {
+    "4": 1.5554034999804571,
+    "5": 0.7822368330089375,
+    "6": 11.502215667045675,
+    "7": 224.9749776669778,
+    "8": 313.6004783340031,
+    "9": 258.61067670804914
+  },
+  "ended": "2026-12-23T20:21:32.177655+00:00"
+}

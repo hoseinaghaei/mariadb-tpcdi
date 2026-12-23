@@ -17,7 +17,8 @@ All 50 dates parsed in both the mounted Batch2 Customer.txt and staging. The ear
 old and one was in the future. The warehouse recorded one alert.
 DIGen supplied C_DOB_TO = 1 and C_DOB_TY = 1, so Appendix A expected two.
 The disagreement is in the expected count. Its internal generator cause
-remains unconfirmed. Keep the calendar predicate and the original counters.
+was later traced to DIGen's audit clock, and Phase 11 now follows it; see
+[dob-audit-clock.md](dob-audit-clock.md). The original counters are unchanged.
 
 ## Demographic fields
 
@@ -36,6 +37,21 @@ This discrepancy depends on how trailing spaces are interpreted. Keep
 the reported mismatch visible and preserve the source strings. The loader
 and audit comparisons are in [09_dimcustomer.sql](../../sql/di/09_dimcustomer.sql#L179)
 and [Appendix A](../../sql/di/adapted/tpcdi_audit.sql#L493).
+
+**Root cause, found 23 December 2026.** The customer side had the padding
+too. All three customers are named `Gale ` in CustomerMgmt.xml
+(`<C_F_NAME>Gale </C_F_NAME>`), because DIGen's
+`dicts/Given-Names.dict` lists both `Gale` and `Gale ` (line 2928).
+The XML parser stripped every value (`_clean()` in
+`tpcdi/customermgmt.py`), so DimCustomer held `Gale` while Prospect kept
+`Gale `. The source strings now load unchanged, so both sides carry the
+same padding and the concatenated keys agree. The same stripping also
+removed leading and trailing spaces from 346–1,639 `CA_NAME` values per
+scale factor. Batch2/3 `Account.txt` loads had always kept them.
+SF=5 also has one `Gale ` customer and one `Gale ` prospect. The SF=5
+audit passed even with stripping, so that customer cannot be a current,
+agency-linked customer. This is inferred from the result and was not
+queried.
 
 ## Timing
 
