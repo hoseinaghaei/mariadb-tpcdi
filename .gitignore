@@ -13,9 +13,35 @@ staging/
 *.dat
 digen_report.txt
 
-# Run output
-results/
+# Keep only the four reported trials. Other experiments stay local.
+/results/*
+!/results/phase13/
+/results/phase13/*
+!/results/phase13/sf3-20261223T114705Z-7fdd472e/
+!/results/phase13/sf5-20261223T112307Z-217dd844/
+!/results/phase13/sf10-20261222T213652Z-d30a91bd/
+!/results/phase13/sf15-20261222T224046Z-811eeff4/
+/results/phase13/*/*
+!/results/phase13/*/metadata.json
+!/results/phase13/*/expected.json
+!/results/phase13/*/digen_report.txt
+!/results/phase13/*/pcr.tsv
+!/results/phase13/*/audit.tsv
+!/results/phase13/*/audit-status.json
+!/results/phase13/*/audit-client.json
+!/results/phase13/*/server.tsv
+!/results/phase13/*/validation.tsv
+!/results/phase13/*/visibility.tsv
+!/results/phase13/*/measurement.json
+!/results/phase13/*/summary.md
+!/results/phase13/*/resources.csv
+!/results/phase13/*/phase10-report.json
+!/results/phase13/*/phase11-report.json
 *.log
+/coursework*.zip
+/extracted/
+/report/build/
+/reportTPCDI/build/
 
 # Local
 .DS_Store
@@ -29,3 +55,19 @@ __pycache__/
 
 # Ad-hoc query scratchpad, not part of the pipeline
 scratch/
+
+# Local copies from the report handoff. Use report/ for supporting notes
+# and reportTPCDI/ for the submission PDF, LaTeX sources and figures.
+/report/archive/
+/reportTPCDI/archive/
+/reportTPCDI/diagnostics/
+/reportTPCDI/phases/
+/reportTPCDI/tpcdi-report.pdf
+/reportTPCDI/FINAL-CHECKLIST.md
+/reportTPCDI/REPRODUCE.md
+/reportTPCDI/00-what-we-have-to-do.md
+/reportTPCDI/01-steps-and-validation.md
+/reportTPCDI/dimcustomer-rules.md
+/reportTPCDI/file-to-table-mapping.md
+/reportTPCDI/implementation-traceability.md
+/reportTPCDI/sf7-age-check.txt

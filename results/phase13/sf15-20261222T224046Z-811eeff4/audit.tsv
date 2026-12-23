@@ -1,0 +1,258 @@
+Audit table batches	NULL	OK	There must be audit data for 3 batches
+Audit table sources	NULL	OK	There must be audit data for all data sets
+Batch joined row count: FactCashBalances	1	OK	Row counts match when joined to dimensions
+Batch joined row count: FactCashBalances	2	OK	Row counts match when joined to dimensions
+Batch joined row count: FactCashBalances	3	OK	Row counts match when joined to dimensions
+Batch joined row count: FactHoldings	1	OK	Row counts match when joined to dimensions
+Batch joined row count: FactHoldings	2	OK	Row counts match when joined to dimensions
+Batch joined row count: FactHoldings	3	OK	Row counts match when joined to dimensions
+Batch joined row count: FactMarketHistory	1	OK	Row counts match when joined to dimensions
+Batch joined row count: FactMarketHistory	2	OK	Row counts match when joined to dimensions
+Batch joined row count: FactMarketHistory	3	OK	Row counts match when joined to dimensions
+Batch joined row count: FactWatches	1	OK	Row counts match when joined to dimensions
+Batch joined row count: FactWatches	2	OK	Row counts match when joined to dimensions
+Batch joined row count: FactWatches	3	OK	Row counts match when joined to dimensions
+Batch row count: DimAccount	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimAccount	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimAccount	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimBroker	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimBroker	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimBroker	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimCompany	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimCompany	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimCompany	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimCustomer	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimCustomer	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimCustomer	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimDate	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimDate	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimDate	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimSecurity	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimSecurity	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimSecurity	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimTime	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimTime	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimTime	3	OK	Row counts do not decrease between successive batches
+Batch row count: DimTrade	1	OK	Row counts do not decrease between successive batches
+Batch row count: DimTrade	2	OK	Row counts do not decrease between successive batches
+Batch row count: DimTrade	3	OK	Row counts do not decrease between successive batches
+Batch row count: FactCashBalances	1	OK	Row counts do not decrease between successive batches
+Batch row count: FactCashBalances	2	OK	Row counts do not decrease between successive batches
+Batch row count: FactCashBalances	3	OK	Row counts do not decrease between successive batches
+Batch row count: FactHoldings	1	OK	Row counts do not decrease between successive batches
+Batch row count: FactHoldings	2	OK	Row counts do not decrease between successive batches
+Batch row count: FactHoldings	3	OK	Row counts do not decrease between successive batches
+Batch row count: FactMarketHistory	1	OK	Row counts do not decrease between successive batches
+Batch row count: FactMarketHistory	2	OK	Row counts do not decrease between successive batches
+Batch row count: FactMarketHistory	3	OK	Row counts do not decrease between successive batches
+Batch row count: FactWatches	1	OK	Row counts do not decrease between successive batches
+Batch row count: FactWatches	2	OK	Row counts do not decrease between successive batches
+Batch row count: FactWatches	3	OK	Row counts do not decrease between successive batches
+Batch row count: Financial	1	OK	Row counts do not decrease between successive batches
+Batch row count: Financial	2	OK	Row counts do not decrease between successive batches
+Batch row count: Financial	3	OK	Row counts do not decrease between successive batches
+Batch row count: Industry	1	OK	Row counts do not decrease between successive batches
+Batch row count: Industry	2	OK	Row counts do not decrease between successive batches
+Batch row count: Industry	3	OK	Row counts do not decrease between successive batches
+Batch row count: Prospect	1	OK	Row counts do not decrease between successive batches
+Batch row count: Prospect	2	OK	Row counts do not decrease between successive batches
+Batch row count: Prospect	3	OK	Row counts do not decrease between successive batches
+Batch row count: StatusType	1	OK	Row counts do not decrease between successive batches
+Batch row count: StatusType	2	OK	Row counts do not decrease between successive batches
+Batch row count: StatusType	3	OK	Row counts do not decrease between successive batches
+Batch row count: TaxRate	1	OK	Row counts do not decrease between successive batches
+Batch row count: TaxRate	2	OK	Row counts do not decrease between successive batches
+Batch row count: TaxRate	3	OK	Row counts do not decrease between successive batches
+Batch row count: TradeType	1	OK	Row counts do not decrease between successive batches
+Batch row count: TradeType	2	OK	Row counts do not decrease between successive batches
+Batch row count: TradeType	3	OK	Row counts do not decrease between successive batches
+Data visibility joined row counts: FactCashBalances	NULL	OK	Row counts match when joined to dimensions
+Data visibility joined row counts: FactHoldings	NULL	OK	Row counts match when joined to dimensions
+Data visibility joined row counts: FactMarketHistory	NULL	OK	Row counts match when joined to dimensions
+Data visibility joined row counts: FactWatches	NULL	OK	Row counts match when joined to dimensions
+Data visibility row counts: DimAccount	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimBroker	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimCompany	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimCustomer	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimDate	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimSecurity	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimTime	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: DimTrade	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: FactCashBalances	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: FactHoldings	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: FactMarketHistory	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: FactWatches	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: Financial	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: Industry	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: Prospect	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: StatusType	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: TaxRate	NULL	OK	Row counts must be non-decreasing over time
+Data visibility row counts: TradeType	NULL	OK	Row counts must be non-decreasing over time
+DimAccount batches	NULL	OK	BatchID values must match Audit table
+DimAccount consolidation	NULL	OK	No records become effective and end on the same day
+DimAccount distinct keys	NULL	OK	All SKs are distinct
+DimAccount EffectiveDate	1	OK	All records from a batch have an EffectiveDate in the batch time window
+DimAccount EffectiveDate	2	OK	All records from a batch have an EffectiveDate in the batch time window
+DimAccount EffectiveDate	3	OK	All records from a batch have an EffectiveDate in the batch time window
+DimAccount End of Time	NULL	OK	Every Account has one record with a date range reaching the end of time
+DimAccount EndDate	NULL	OK	EndDate of one record matches EffectiveDate of another, or the end of time
+DimAccount inactive customers	NULL	OK	If a customer is inactive, the corresponding accounts must also have been inactive
+DimAccount IsCurrent	NULL	OK	IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0
+DimAccount Overlap	NULL	OK	Date ranges do not overlap for a given Account
+DimAccount row count	1	OK	Actual row count matches or exceeds Audit table minimum
+DimAccount row count	2	OK	Actual row count matches or exceeds Audit table minimum
+DimAccount row count	3	OK	Actual row count matches or exceeds Audit table minimum
+DimAccount SK_BrokerID	NULL	OK	All SK_BrokerIDs match a broker record with a valid date range
+DimAccount SK_CustomerID	NULL	OK	All SK_CustomerIDs match a DimCustomer record with a valid date range
+DimAccount Status	NULL	OK	All Status values are valid
+DimAccount TaxStatus	NULL	OK	All TaxStatus values are valid
+DimBroker BatchID	1	OK	All rows report BatchID = 1
+DimBroker distinct keys	NULL	OK	All SKs are distinct
+DimBroker EffectiveDate	NULL	OK	All rows have Batch1 BatchDate as EffectiveDate
+DimBroker EndDate	NULL	OK	All rows have end of time as EndDate
+DimBroker IsCurrent	NULL	OK	All rows have IsCurrent = 1
+DimBroker row count	NULL	OK	Actual row count matches Audit table
+DimCompany batches	NULL	OK	BatchID values must match Audit table
+DimCompany consolidation	NULL	OK	No records become effective and end on the same day
+DimCompany Country	NULL	OK	All Country values are valid
+DimCompany distinct keys	NULL	OK	All SKs are distinct
+DimCompany distinct names	NULL	OK	Every company has a unique name
+DimCompany EffectiveDate	1	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCompany EffectiveDate	2	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCompany EffectiveDate	3	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCompany End of Time	NULL	OK	Every company has one record with a date range reaching the end of time
+DimCompany EndDate	NULL	OK	EndDate of one record matches EffectiveDate of another, or the end of time
+DimCompany Industry	NULL	OK	Industry values are from the Industry table
+DimCompany Overlap	NULL	OK	Date ranges do not overlap for a given company
+DimCompany row count	1	OK	Actual row count matches or exceeds Audit table minimum
+DimCompany row count	2	OK	Actual row count matches or exceeds Audit table minimum
+DimCompany row count	3	OK	Actual row count matches or exceeds Audit table minimum
+DimCompany SPrating	NULL	OK	All SPrating values are valid
+DimCompany Status	NULL	OK	All Status values are valid
+DimCustomer age range alerts	1	OK	Count of age range alerts matches audit table
+DimCustomer age range alerts	2	Mismatch	Count of age range alerts matches audit table
+DimCustomer age range alerts	3	OK	Count of age range alerts matches audit table
+DimCustomer batches	NULL	OK	BatchID values must match Audit table
+DimCustomer consolidation	NULL	OK	No records become effective and end on the same day
+DimCustomer customer tier alerts	1	OK	Count of customer tier alerts matches audit table
+DimCustomer customer tier alerts	2	OK	Count of customer tier alerts matches audit table
+DimCustomer customer tier alerts	3	OK	Count of customer tier alerts matches audit table
+DimCustomer demographic fields	NULL	OK	For current customer records that match Prospect records, the demographic fields also match
+DimCustomer distinct keys	NULL	OK	All SKs are distinct
+DimCustomer EffectiveDate	1	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCustomer EffectiveDate	2	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCustomer EffectiveDate	3	OK	All records from a batch have an EffectiveDate in the batch time window
+DimCustomer Email1	NULL	OK	Email1 values are properly formatted
+DimCustomer Email2	NULL	OK	Email2 values are properly formatted
+DimCustomer End of Time	NULL	OK	Every Customer has one record with a date range reaching the end of time
+DimCustomer EndDate	NULL	OK	EndDate of one record matches EffectiveDate of another, or the end of time
+DimCustomer Gender	NULL	OK	All Gender values are valid
+DimCustomer inactive customers	1	OK	Inactive customer count matches Audit table
+DimCustomer inactive customers	2	OK	Inactive customer count matches Audit table
+DimCustomer inactive customers	3	OK	Inactive customer count matches Audit table
+DimCustomer IsCurrent	NULL	OK	IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0
+DimCustomer LocalTaxRate	NULL	OK	LocalTaxRateDesc and LocalTaxRate values are from TaxRate table
+DimCustomer NationalTaxRate	NULL	OK	NationalTaxRateDesc and NationalTaxRate values are from TaxRate table
+DimCustomer Overlap	NULL	OK	Date ranges do not overlap for a given Customer
+DimCustomer Phone1	NULL	OK	Phone1 values are properly formatted
+DimCustomer Phone2	NULL	OK	Phone2 values are properly formatted
+DimCustomer Phone3	NULL	OK	Phone3 values are properly formatted
+DimCustomer row count	1	OK	Actual row count matches or exceeds Audit table minimum
+DimCustomer row count	2	OK	Actual row count matches or exceeds Audit table minimum
+DimCustomer row count	3	OK	Actual row count matches or exceeds Audit table minimum
+DimCustomer Status	NULL	OK	All Status values are valid
+DimCustomer TaxID	NULL	OK	TaxID values are properly formatted
+DImessages batches	NULL	OK	Must have 3 distinct batches reported in DImessages
+DImessages initial condition	NULL	OK	All DW tables must be empty before Batch1
+DImessages Phase complete records	NULL	OK	Must have 4 Phase Complete records
+DImessages sources	NULL	OK	Messages must be present for all tables/transforms
+DImessages validation reports	0	OK	Every batch must have a full set of validation reports
+DImessages validation reports	1	OK	Every batch must have a full set of validation reports
+DImessages validation reports	2	OK	Every batch must have a full set of validation reports
+DImessages validation reports	3	OK	Every batch must have a full set of validation reports
+DimSecurity batches	NULL	OK	BatchID values must match Audit table
+DimSecurity consolidation	NULL	OK	No records become effective and end on the same day
+DimSecurity distinct keys	NULL	OK	All SKs are distinct
+DimSecurity EffectiveDate	1	OK	All records from a batch have an EffectiveDate in the batch time window
+DimSecurity EffectiveDate	2	OK	All records from a batch have an EffectiveDate in the batch time window
+DimSecurity EffectiveDate	3	OK	All records from a batch have an EffectiveDate in the batch time window
+DimSecurity End of Time	NULL	OK	Every company has one record with a date range reaching the end of time
+DimSecurity EndDate	NULL	OK	EndDate of one record matches EffectiveDate of another, or the end of time
+DimSecurity ExchangeID	NULL	OK	All ExchangeID values are valid
+DimSecurity IsCurrent	NULL	OK	IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0
+DimSecurity Issue	NULL	OK	All Issue values are valid
+DimSecurity Overlap	NULL	OK	Date ranges do not overlap for a given company
+DimSecurity row count	1	OK	Actual row count matches or exceeds Audit table minimum
+DimSecurity SK_CompanyID	NULL	OK	All SK_CompanyIDs match a DimCompany record with a valid date range
+DimSecurity Status	NULL	OK	All Status values are valid
+DimTrade batches	NULL	OK	BatchID values must match Audit table
+DimTrade canceled trades	NULL	OK	Actual row counts matches Audit table
+DimTrade charge alerts	NULL	OK	Actual row counts matches Audit table
+DimTrade commission alerts	NULL	OK	Actual row counts matches Audit table
+DimTrade date check	1	OK	All SK_DateID values are in the correct batch time window
+DimTrade date check	2	OK	All SK_DateID values are in the correct batch time window
+DimTrade date check	3	OK	All SK_DateID values are in the correct batch time window
+DimTrade distinct keys	NULL	OK	All keys are distinct
+DimTrade row count	1	OK	Actual total matches Audit table
+DimTrade row count	2	OK	Actual total matches Audit table
+DimTrade row count	3	OK	Actual total matches Audit table
+DimTrade SK_AccountID	NULL	OK	All SK_AccountIDs match a DimAccount record with a valid date range
+DimTrade SK_BrokerID	NULL	OK	All SK_BrokerIDs match a DimBroker record with a valid date range
+DimTrade SK_CompanyID	NULL	OK	All SK_CompanyIDs match a DimCompany record with a valid date range
+DimTrade SK_CustomerID	NULL	OK	All SK_CustomerIDs match a DimCustomer record with a valid date range
+DimTrade SK_SecurityID	NULL	OK	All SK_SecurityIDs match a DimSecurity record with a valid date range
+DimTrade Status	NULL	OK	All Trade Status values are valid
+DimTrade Type	NULL	OK	All Trade Type values are valid
+FactCashBalances batches	NULL	OK	BatchID values must match Audit table
+FactCashBalances SK_AccountID	NULL	OK	All SK_AccountIDs match a DimAccount record with a valid date range
+FactCashBalances SK_CustomerID	NULL	OK	All SK_CustomerIDs match a DimCustomer record with a valid date range
+FactCashBalances SK_DateID	1	OK	All dates are within batch date range
+FactCashBalances SK_DateID	2	OK	All dates are within batch date range
+FactCashBalances SK_DateID	3	OK	All dates are within batch date range
+FactHoldings batches	NULL	OK	BatchID values must match Audit table
+FactHoldings CurrentTradeID	NULL	OK	CurrentTradeID matches a DimTrade record with and Close Date and Time are values are used as the holdings date and time
+FactHoldings row count	1	OK	Actual row count matches Audit table
+FactHoldings row count	2	OK	Actual row count matches Audit table
+FactHoldings row count	3	OK	Actual row count matches Audit table
+FactHoldings SK_AccountID	NULL	OK	All SK_AccountIDs match a DimAccount record with a valid date range
+FactHoldings SK_CompanyID	NULL	OK	All SK_CompanyIDs match a DimCompany record with a valid date range
+FactHoldings SK_CustomerID	NULL	OK	All SK_CustomerIDs match a DimCustomer record with a valid date range
+FactHoldings SK_DateID	1	OK	All dates are within batch date range
+FactHoldings SK_DateID	2	OK	All dates are within batch date range
+FactHoldings SK_DateID	3	OK	All dates are within batch date range
+FactHoldings SK_SecurityID	NULL	OK	All SK_SecurityIDs match a DimSecurity record with a valid date range
+FactMarketHistory batches	NULL	OK	BatchID values must match Audit table
+FactMarketHistory relative dates	NULL	OK	52-week-low <= day_low <= close_price <= day_high <= 52-week-high
+FactMarketHistory row count	1	OK	Actual row count matches Audit table
+FactMarketHistory row count	2	OK	Actual row count matches Audit table
+FactMarketHistory row count	3	OK	Actual row count matches Audit table
+FactMarketHistory SK_CompanyID	NULL	OK	All SK_CompanyIDs match a DimCompany record with a valid date range
+FactMarketHistory SK_DateID	1	OK	All dates are within batch date range
+FactMarketHistory SK_DateID	2	OK	All dates are within batch date range
+FactMarketHistory SK_DateID	3	OK	All dates are within batch date range
+FactMarketHistory SK_SecurityID	NULL	OK	All SK_SecurityIDs match a DimSecurity record with a valid date range
+FactWatches active watches	1	OK	Actual total matches Audit table
+FactWatches active watches	2	OK	Actual total matches Audit table
+FactWatches active watches	3	OK	Actual total matches Audit table
+FactWatches batches	NULL	OK	BatchID values must match Audit table
+FactWatches date check	1	OK	All SK_DateID_ values are in the correct batch time window
+FactWatches date check	2	OK	All SK_DateID_ values are in the correct batch time window
+FactWatches date check	3	OK	All SK_DateID_ values are in the correct batch time window
+FactWatches row count	1	OK	Actual row count matches Audit table
+FactWatches row count	2	OK	Actual row count matches Audit table
+FactWatches row count	3	OK	Actual row count matches Audit table
+FactWatches SK_CustomerID	NULL	OK	All SK_CustomerIDs match a DimCustomer record with a valid date range
+FactWatches SK_SecurityID	NULL	OK	All SK_SecurityIDs match a DimSecurity record with a valid date range
+Financial EPS	NULL	OK	Earnings calculations are valid
+Financial FI_QTR	NULL	OK	All quarters are in ( 1, 2, 3, 4 )
+Financial FI_QTR_START_DATE	NULL	OK	All quarters start on correct date
+Financial FI_YEAR	NULL	OK	All Years are within Batch1 range
+Financial row count	NULL	OK	Actual row count matches Audit table
+Financial SK_CompanyID	NULL	OK	All SK_CompanyIDs match a DimCompany record
+Prospect batches	NULL	OK	BatchID values must match Audit table
+Prospect Country	NULL	OK	All Country values are valid
+Prospect MarketingNameplate	NULL	OK	All MarketingNameplate values match the data
+Prospect SK_RecordDateID	1	OK	All records from batch have SK_RecordDateID in or after the batch time window
+Prospect SK_RecordDateID	2	OK	All records from batch have SK_RecordDateID in or after the batch time window
+Prospect SK_RecordDateID	3	OK	All records from batch have SK_RecordDateID in or after the batch time window
+Prospect SK_UpdateDateID	NULL	OK	SK_RecordDateID must be newer or same as SK_UpdateDateID

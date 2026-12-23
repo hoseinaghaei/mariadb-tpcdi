@@ -1,0 +1,5144 @@
+{
+  "scale": 15,
+  "status": "audit_mismatches",
+  "execution_error": null,
+  "timings": {
+    "batches": {
+      "batch2": {
+        "staging": {
+          "Account.txt": 0.31169262499315664,
+          "Customer.txt": 0.3029091110220179,
+          "Trade.txt": 0.47638894701958634,
+          "CashTransaction.txt": 0.32562544400570914,
+          "HoldingHistory.txt": 0.350508056988474,
+          "WatchHistory.txt": 0.6269599010120146,
+          "DailyMarket.txt": 0.6306849500106182,
+          "Prospect.csv": 1.6593678829958662
+        },
+        "transformations": {
+          "phase11_prospect.sql": 3.376291616994422,
+          "phase11_customer.sql": 0.27657095398171805,
+          "phase11_account.sql": 1.3270398220047355,
+          "phase11_trade.sql": 0.17625954799586907,
+          "phase11_cash_holdings.sql": 0.4697923380008433,
+          "phase11_watches.sql": 1.059470603999216,
+          "phase11_market.sql": 68.21607325700461,
+          "11_prospect_iscustomer.sql": 0.5956318080134224
+        },
+        "validation_seconds": 84.7527778299991,
+        "pcr_seconds": 0.0027865619922522455,
+        "total_seconds": 176.54445051398943,
+        "audit_seconds": 1366.9553965679952
+      },
+      "batch3": {
+        "staging": {
+          "Account.txt": 0.27538341298350133,
+          "Customer.txt": 0.2831242599932011,
+          "Trade.txt": 0.4074389519810211,
+          "CashTransaction.txt": 0.29222146299434826,
+          "HoldingHistory.txt": 0.28852614597417414,
+          "WatchHistory.txt": 0.4794823609990999,
+          "DailyMarket.txt": 0.5085044690058567,
+          "Prospect.csv": 1.2986564229940996
+        },
+        "transformations": {
+          "phase11_prospect.sql": 3.2980787100095768,
+          "phase11_customer.sql": 0.2665448860207107,
+          "phase11_account.sql": 1.3752708369866014,
+          "phase11_trade.sql": 0.16109993500867859,
+          "phase11_cash_holdings.sql": 0.33212140199611895,
+          "phase11_watches.sql": 1.4256757840048522,
+          "phase11_market.sql": 59.42317687900504,
+          "11_prospect_iscustomer.sql": 0.5670329589920584
+        },
+        "validation_seconds": 85.86506428697612,
+        "pcr_seconds": 0.0008152519876603037,
+        "total_seconds": 156.9663024749898,
+        "audit_seconds": 1374.4011749479978
+      }
+    },
+    "visibility": [
+      {
+        "query": "tpcdi_visibility_1",
+        "started_at_monotonic": 196138.000666653,
+        "seconds": 68.5534413229907
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196206.554114208,
+        "seconds": 23.19852858100785
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196289.752775866,
+        "seconds": 19.217084331990918
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196368.970039363,
+        "seconds": 7.267121267999755
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196436.237298735,
+        "seconds": 7.01475907798158
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196503.252203155,
+        "seconds": 6.88090437502251
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196570.133254369,
+        "seconds": 6.766761814011261
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196636.900150955,
+        "seconds": 6.789784481981769
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196703.690088453,
+        "seconds": 6.925140624982305
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196770.615372845,
+        "seconds": 6.823805544001516
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196837.439316787,
+        "seconds": 6.808244548999937
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196904.247665023,
+        "seconds": 6.805728210019879
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 196971.053529734,
+        "seconds": 6.78921906100004
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197037.842890042,
+        "seconds": 6.674553468998056
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197104.517553344,
+        "seconds": 6.763437151006656
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197171.281156505,
+        "seconds": 6.728328572004102
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197238.009635992,
+        "seconds": 6.8248898049932905
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197304.834661453,
+        "seconds": 6.647874360991409
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197371.482675592,
+        "seconds": 6.76015679698321
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197438.242979977,
+        "seconds": 6.715786751010455
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197504.958879686,
+        "seconds": 8.187181708024582
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197573.14618757,
+        "seconds": 5.669012783997459
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197638.815344935,
+        "seconds": 7.337008353002602
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197706.152473903,
+        "seconds": 12.997320255002705
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 197779.149910392,
+        "seconds": 21.080643132998375
+      },
+      {
+        "query": "tpcdi_visibility_1",
+        "started_at_monotonic": 197838.467694188,
+        "seconds": 56.53823062599986
+      }
+    ],
+    "total_phase11_seconds": 3131.7194332049985
+  },
+  "audits": {
+    "batch2": {
+      "batch": 2,
+      "status": "FAIL",
+      "total_checks": 201,
+      "passed_checks": 200,
+      "failed_checks": 1,
+      "checks": [
+        {
+          "name": "Audit table batches",
+          "dataset": "Audit table batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "There must be audit data for 3 batches",
+          "applicable": true
+        },
+        {
+          "name": "Audit table sources",
+          "dataset": "Audit table sources",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "There must be audit data for all data sets",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactCashBalances",
+          "dataset": "Batch joined row count: FactCashBalances",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactCashBalances",
+          "dataset": "Batch joined row count: FactCashBalances",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactHoldings",
+          "dataset": "Batch joined row count: FactHoldings",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactHoldings",
+          "dataset": "Batch joined row count: FactHoldings",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactMarketHistory",
+          "dataset": "Batch joined row count: FactMarketHistory",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactMarketHistory",
+          "dataset": "Batch joined row count: FactMarketHistory",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactWatches",
+          "dataset": "Batch joined row count: FactWatches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactWatches",
+          "dataset": "Batch joined row count: FactWatches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimAccount",
+          "dataset": "Batch row count: DimAccount",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimAccount",
+          "dataset": "Batch row count: DimAccount",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimBroker",
+          "dataset": "Batch row count: DimBroker",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimBroker",
+          "dataset": "Batch row count: DimBroker",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCompany",
+          "dataset": "Batch row count: DimCompany",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCompany",
+          "dataset": "Batch row count: DimCompany",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCustomer",
+          "dataset": "Batch row count: DimCustomer",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCustomer",
+          "dataset": "Batch row count: DimCustomer",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimDate",
+          "dataset": "Batch row count: DimDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimDate",
+          "dataset": "Batch row count: DimDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimSecurity",
+          "dataset": "Batch row count: DimSecurity",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimSecurity",
+          "dataset": "Batch row count: DimSecurity",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTime",
+          "dataset": "Batch row count: DimTime",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTime",
+          "dataset": "Batch row count: DimTime",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTrade",
+          "dataset": "Batch row count: DimTrade",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTrade",
+          "dataset": "Batch row count: DimTrade",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactCashBalances",
+          "dataset": "Batch row count: FactCashBalances",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactCashBalances",
+          "dataset": "Batch row count: FactCashBalances",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactHoldings",
+          "dataset": "Batch row count: FactHoldings",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactHoldings",
+          "dataset": "Batch row count: FactHoldings",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactMarketHistory",
+          "dataset": "Batch row count: FactMarketHistory",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactMarketHistory",
+          "dataset": "Batch row count: FactMarketHistory",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactWatches",
+          "dataset": "Batch row count: FactWatches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactWatches",
+          "dataset": "Batch row count: FactWatches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Financial",
+          "dataset": "Batch row count: Financial",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Financial",
+          "dataset": "Batch row count: Financial",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Industry",
+          "dataset": "Batch row count: Industry",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Industry",
+          "dataset": "Batch row count: Industry",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Prospect",
+          "dataset": "Batch row count: Prospect",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Prospect",
+          "dataset": "Batch row count: Prospect",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: StatusType",
+          "dataset": "Batch row count: StatusType",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: StatusType",
+          "dataset": "Batch row count: StatusType",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TaxRate",
+          "dataset": "Batch row count: TaxRate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TaxRate",
+          "dataset": "Batch row count: TaxRate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TradeType",
+          "dataset": "Batch row count: TradeType",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TradeType",
+          "dataset": "Batch row count: TradeType",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactCashBalances",
+          "dataset": "Data visibility joined row counts: FactCashBalances",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactHoldings",
+          "dataset": "Data visibility joined row counts: FactHoldings",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactMarketHistory",
+          "dataset": "Data visibility joined row counts: FactMarketHistory",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactWatches",
+          "dataset": "Data visibility joined row counts: FactWatches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimAccount",
+          "dataset": "Data visibility row counts: DimAccount",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimBroker",
+          "dataset": "Data visibility row counts: DimBroker",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimCompany",
+          "dataset": "Data visibility row counts: DimCompany",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimCustomer",
+          "dataset": "Data visibility row counts: DimCustomer",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimDate",
+          "dataset": "Data visibility row counts: DimDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimSecurity",
+          "dataset": "Data visibility row counts: DimSecurity",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimTime",
+          "dataset": "Data visibility row counts: DimTime",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimTrade",
+          "dataset": "Data visibility row counts: DimTrade",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactCashBalances",
+          "dataset": "Data visibility row counts: FactCashBalances",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactHoldings",
+          "dataset": "Data visibility row counts: FactHoldings",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactMarketHistory",
+          "dataset": "Data visibility row counts: FactMarketHistory",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactWatches",
+          "dataset": "Data visibility row counts: FactWatches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Financial",
+          "dataset": "Data visibility row counts: Financial",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Industry",
+          "dataset": "Data visibility row counts: Industry",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Prospect",
+          "dataset": "Data visibility row counts: Prospect",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: StatusType",
+          "dataset": "Data visibility row counts: StatusType",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: TaxRate",
+          "dataset": "Data visibility row counts: TaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: TradeType",
+          "dataset": "Data visibility row counts: TradeType",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount batches",
+          "dataset": "DimAccount batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimAccount consolidation",
+          "dataset": "DimAccount consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount distinct keys",
+          "dataset": "DimAccount distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": false
+        },
+        {
+          "name": "DimAccount End of Time",
+          "dataset": "DimAccount End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every Account has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EndDate",
+          "dataset": "DimAccount EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount inactive customers",
+          "dataset": "DimAccount inactive customers",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "If a customer is inactive, the corresponding accounts must also have been inactive",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount IsCurrent",
+          "dataset": "DimAccount IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount Overlap",
+          "dataset": "DimAccount Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given Account",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Too few rows",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": false
+        },
+        {
+          "name": "DimAccount SK_BrokerID",
+          "dataset": "DimAccount SK_BrokerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_BrokerIDs match a broker record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount SK_CustomerID",
+          "dataset": "DimAccount SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount Status",
+          "dataset": "DimAccount Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount TaxStatus",
+          "dataset": "DimAccount TaxStatus",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All TaxStatus values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker BatchID",
+          "dataset": "DimBroker BatchID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows report BatchID = 1",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker distinct keys",
+          "dataset": "DimBroker distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker EffectiveDate",
+          "dataset": "DimBroker EffectiveDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have Batch1 BatchDate as EffectiveDate",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker EndDate",
+          "dataset": "DimBroker EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have end of time as EndDate",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker IsCurrent",
+          "dataset": "DimBroker IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have IsCurrent = 1",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker row count",
+          "dataset": "DimBroker row count",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany batches",
+          "dataset": "DimCompany batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany consolidation",
+          "dataset": "DimCompany consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Country",
+          "dataset": "DimCompany Country",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Country values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany distinct keys",
+          "dataset": "DimCompany distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany distinct names",
+          "dataset": "DimCompany distinct names",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has a unique name",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": false
+        },
+        {
+          "name": "DimCompany End of Time",
+          "dataset": "DimCompany End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EndDate",
+          "dataset": "DimCompany EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Industry",
+          "dataset": "DimCompany Industry",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Industry values are from the Industry table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Overlap",
+          "dataset": "DimCompany Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given company",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Too few rows",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": false
+        },
+        {
+          "name": "DimCompany SPrating",
+          "dataset": "DimCompany SPrating",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SPrating values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Status",
+          "dataset": "DimCompany Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "2",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer batches",
+          "dataset": "DimCustomer batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer consolidation",
+          "dataset": "DimCustomer consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer demographic fields",
+          "dataset": "DimCustomer demographic fields",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "For current customer records that match Prospect records, the demographic fields also match",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer distinct keys",
+          "dataset": "DimCustomer distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer Email1",
+          "dataset": "DimCustomer Email1",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Email1 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Email2",
+          "dataset": "DimCustomer Email2",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Email2 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer End of Time",
+          "dataset": "DimCustomer End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every Customer has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EndDate",
+          "dataset": "DimCustomer EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Gender",
+          "dataset": "DimCustomer Gender",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Gender values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer IsCurrent",
+          "dataset": "DimCustomer IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer LocalTaxRate",
+          "dataset": "DimCustomer LocalTaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "LocalTaxRateDesc and LocalTaxRate values are from TaxRate table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer NationalTaxRate",
+          "dataset": "DimCustomer NationalTaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "NationalTaxRateDesc and NationalTaxRate values are from TaxRate table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Overlap",
+          "dataset": "DimCustomer Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given Customer",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone1",
+          "dataset": "DimCustomer Phone1",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone1 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone2",
+          "dataset": "DimCustomer Phone2",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone2 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone3",
+          "dataset": "DimCustomer Phone3",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone3 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Too few rows",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": false
+        },
+        {
+          "name": "DimCustomer Status",
+          "dataset": "DimCustomer Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer TaxID",
+          "dataset": "DimCustomer TaxID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "TaxID values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DImessages batches",
+          "dataset": "DImessages batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Not 3 batches plus batch 0",
+          "description": "Must have 3 distinct batches reported in DImessages",
+          "applicable": false
+        },
+        {
+          "name": "DImessages initial condition",
+          "dataset": "DImessages initial condition",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All DW tables must be empty before Batch1",
+          "applicable": true
+        },
+        {
+          "name": "DImessages Phase complete records",
+          "dataset": "DImessages Phase complete records",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Not 4 Phase Complete Records",
+          "description": "Must have 4 Phase Complete records",
+          "applicable": false
+        },
+        {
+          "name": "DImessages sources",
+          "dataset": "DImessages sources",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Messages must be present for all tables/transforms",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "0",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity batches",
+          "dataset": "DimSecurity batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity consolidation",
+          "dataset": "DimSecurity consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity distinct keys",
+          "dataset": "DimSecurity distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": false
+        },
+        {
+          "name": "DimSecurity End of Time",
+          "dataset": "DimSecurity End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EndDate",
+          "dataset": "DimSecurity EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity ExchangeID",
+          "dataset": "DimSecurity ExchangeID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All ExchangeID values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity IsCurrent",
+          "dataset": "DimSecurity IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Issue",
+          "dataset": "DimSecurity Issue",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Issue values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Overlap",
+          "dataset": "DimSecurity Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given company",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity row count",
+          "dataset": "DimSecurity row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity SK_CompanyID",
+          "dataset": "DimSecurity SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Status",
+          "dataset": "DimSecurity Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade batches",
+          "dataset": "DimTrade batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade canceled trades",
+          "dataset": "DimTrade canceled trades",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual row counts matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade charge alerts",
+          "dataset": "DimTrade charge alerts",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual row counts matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade commission alerts",
+          "dataset": "DimTrade commission alerts",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row counts matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade distinct keys",
+          "dataset": "DimTrade distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All keys are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual total matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "DimTrade SK_AccountID",
+          "dataset": "DimTrade SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_BrokerID",
+          "dataset": "DimTrade SK_BrokerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_BrokerIDs match a DimBroker record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_CompanyID",
+          "dataset": "DimTrade SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_CustomerID",
+          "dataset": "DimTrade SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_SecurityID",
+          "dataset": "DimTrade SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade Status",
+          "dataset": "DimTrade Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Trade Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade Type",
+          "dataset": "DimTrade Type",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Trade Type values are valid",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances batches",
+          "dataset": "FactCashBalances batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactCashBalances SK_AccountID",
+          "dataset": "FactCashBalances SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_CustomerID",
+          "dataset": "FactCashBalances SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": false
+        },
+        {
+          "name": "FactHoldings batches",
+          "dataset": "FactHoldings batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactHoldings CurrentTradeID",
+          "dataset": "FactHoldings CurrentTradeID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "CurrentTradeID matches a DimTrade record with and Close Date and Time are values are used as the holdings date and time",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual row count matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactHoldings SK_AccountID",
+          "dataset": "FactHoldings SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_CompanyID",
+          "dataset": "FactHoldings SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_CustomerID",
+          "dataset": "FactHoldings SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": false
+        },
+        {
+          "name": "FactHoldings SK_SecurityID",
+          "dataset": "FactHoldings SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory batches",
+          "dataset": "FactMarketHistory batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactMarketHistory relative dates",
+          "dataset": "FactMarketHistory relative dates",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "52-week-low <= day_low <= close_price <= day_high <= 52-week-high",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual row count matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactMarketHistory SK_CompanyID",
+          "dataset": "FactMarketHistory SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": false
+        },
+        {
+          "name": "FactMarketHistory SK_SecurityID",
+          "dataset": "FactMarketHistory SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual total matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactWatches batches",
+          "dataset": "FactWatches batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": false
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "3",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Actual row count matches Audit table",
+          "applicable": false
+        },
+        {
+          "name": "FactWatches SK_CustomerID",
+          "dataset": "FactWatches SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches SK_SecurityID",
+          "dataset": "FactWatches SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "Financial EPS",
+          "dataset": "Financial EPS",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Earnings calculations are valid",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_QTR",
+          "dataset": "Financial FI_QTR",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All quarters are in ( 1, 2, 3, 4 )",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_QTR_START_DATE",
+          "dataset": "Financial FI_QTR_START_DATE",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All quarters start on correct date",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_YEAR",
+          "dataset": "Financial FI_YEAR",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Years are within Batch1 range",
+          "applicable": true
+        },
+        {
+          "name": "Financial row count",
+          "dataset": "Financial row count",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "Financial SK_CompanyID",
+          "dataset": "Financial SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record",
+          "applicable": true
+        },
+        {
+          "name": "Prospect batches",
+          "dataset": "Prospect batches",
+          "batch": "NULL",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "BatchID values must match Audit table",
+          "applicable": false
+        },
+        {
+          "name": "Prospect Country",
+          "dataset": "Prospect Country",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Country values are valid",
+          "applicable": true
+        },
+        {
+          "name": "Prospect MarketingNameplate",
+          "dataset": "Prospect MarketingNameplate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All MarketingNameplate values match the data",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": false
+        },
+        {
+          "name": "Prospect SK_UpdateDateID",
+          "dataset": "Prospect SK_UpdateDateID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "SK_RecordDateID must be newer or same as SK_UpdateDateID",
+          "applicable": true
+        }
+      ]
+    },
+    "batch3": {
+      "batch": 3,
+      "status": "FAIL",
+      "total_checks": 258,
+      "passed_checks": 257,
+      "failed_checks": 1,
+      "checks": [
+        {
+          "name": "Audit table batches",
+          "dataset": "Audit table batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "There must be audit data for 3 batches",
+          "applicable": true
+        },
+        {
+          "name": "Audit table sources",
+          "dataset": "Audit table sources",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "There must be audit data for all data sets",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactCashBalances",
+          "dataset": "Batch joined row count: FactCashBalances",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactCashBalances",
+          "dataset": "Batch joined row count: FactCashBalances",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactCashBalances",
+          "dataset": "Batch joined row count: FactCashBalances",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactHoldings",
+          "dataset": "Batch joined row count: FactHoldings",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactHoldings",
+          "dataset": "Batch joined row count: FactHoldings",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactHoldings",
+          "dataset": "Batch joined row count: FactHoldings",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactMarketHistory",
+          "dataset": "Batch joined row count: FactMarketHistory",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactMarketHistory",
+          "dataset": "Batch joined row count: FactMarketHistory",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactMarketHistory",
+          "dataset": "Batch joined row count: FactMarketHistory",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactWatches",
+          "dataset": "Batch joined row count: FactWatches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactWatches",
+          "dataset": "Batch joined row count: FactWatches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch joined row count: FactWatches",
+          "dataset": "Batch joined row count: FactWatches",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimAccount",
+          "dataset": "Batch row count: DimAccount",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimAccount",
+          "dataset": "Batch row count: DimAccount",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimAccount",
+          "dataset": "Batch row count: DimAccount",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimBroker",
+          "dataset": "Batch row count: DimBroker",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimBroker",
+          "dataset": "Batch row count: DimBroker",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimBroker",
+          "dataset": "Batch row count: DimBroker",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCompany",
+          "dataset": "Batch row count: DimCompany",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCompany",
+          "dataset": "Batch row count: DimCompany",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCompany",
+          "dataset": "Batch row count: DimCompany",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCustomer",
+          "dataset": "Batch row count: DimCustomer",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCustomer",
+          "dataset": "Batch row count: DimCustomer",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimCustomer",
+          "dataset": "Batch row count: DimCustomer",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimDate",
+          "dataset": "Batch row count: DimDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimDate",
+          "dataset": "Batch row count: DimDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimDate",
+          "dataset": "Batch row count: DimDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimSecurity",
+          "dataset": "Batch row count: DimSecurity",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimSecurity",
+          "dataset": "Batch row count: DimSecurity",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimSecurity",
+          "dataset": "Batch row count: DimSecurity",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTime",
+          "dataset": "Batch row count: DimTime",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTime",
+          "dataset": "Batch row count: DimTime",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTime",
+          "dataset": "Batch row count: DimTime",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTrade",
+          "dataset": "Batch row count: DimTrade",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTrade",
+          "dataset": "Batch row count: DimTrade",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: DimTrade",
+          "dataset": "Batch row count: DimTrade",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactCashBalances",
+          "dataset": "Batch row count: FactCashBalances",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactCashBalances",
+          "dataset": "Batch row count: FactCashBalances",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactCashBalances",
+          "dataset": "Batch row count: FactCashBalances",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactHoldings",
+          "dataset": "Batch row count: FactHoldings",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactHoldings",
+          "dataset": "Batch row count: FactHoldings",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactHoldings",
+          "dataset": "Batch row count: FactHoldings",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactMarketHistory",
+          "dataset": "Batch row count: FactMarketHistory",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactMarketHistory",
+          "dataset": "Batch row count: FactMarketHistory",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactMarketHistory",
+          "dataset": "Batch row count: FactMarketHistory",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactWatches",
+          "dataset": "Batch row count: FactWatches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactWatches",
+          "dataset": "Batch row count: FactWatches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: FactWatches",
+          "dataset": "Batch row count: FactWatches",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Financial",
+          "dataset": "Batch row count: Financial",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Financial",
+          "dataset": "Batch row count: Financial",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Financial",
+          "dataset": "Batch row count: Financial",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Industry",
+          "dataset": "Batch row count: Industry",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Industry",
+          "dataset": "Batch row count: Industry",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Industry",
+          "dataset": "Batch row count: Industry",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Prospect",
+          "dataset": "Batch row count: Prospect",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Prospect",
+          "dataset": "Batch row count: Prospect",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: Prospect",
+          "dataset": "Batch row count: Prospect",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: StatusType",
+          "dataset": "Batch row count: StatusType",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: StatusType",
+          "dataset": "Batch row count: StatusType",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: StatusType",
+          "dataset": "Batch row count: StatusType",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TaxRate",
+          "dataset": "Batch row count: TaxRate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TaxRate",
+          "dataset": "Batch row count: TaxRate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TaxRate",
+          "dataset": "Batch row count: TaxRate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TradeType",
+          "dataset": "Batch row count: TradeType",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TradeType",
+          "dataset": "Batch row count: TradeType",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Batch row count: TradeType",
+          "dataset": "Batch row count: TradeType",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts do not decrease between successive batches",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactCashBalances",
+          "dataset": "Data visibility joined row counts: FactCashBalances",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactHoldings",
+          "dataset": "Data visibility joined row counts: FactHoldings",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactMarketHistory",
+          "dataset": "Data visibility joined row counts: FactMarketHistory",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility joined row counts: FactWatches",
+          "dataset": "Data visibility joined row counts: FactWatches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts match when joined to dimensions",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimAccount",
+          "dataset": "Data visibility row counts: DimAccount",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimBroker",
+          "dataset": "Data visibility row counts: DimBroker",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimCompany",
+          "dataset": "Data visibility row counts: DimCompany",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimCustomer",
+          "dataset": "Data visibility row counts: DimCustomer",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimDate",
+          "dataset": "Data visibility row counts: DimDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimSecurity",
+          "dataset": "Data visibility row counts: DimSecurity",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimTime",
+          "dataset": "Data visibility row counts: DimTime",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: DimTrade",
+          "dataset": "Data visibility row counts: DimTrade",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactCashBalances",
+          "dataset": "Data visibility row counts: FactCashBalances",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactHoldings",
+          "dataset": "Data visibility row counts: FactHoldings",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactMarketHistory",
+          "dataset": "Data visibility row counts: FactMarketHistory",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: FactWatches",
+          "dataset": "Data visibility row counts: FactWatches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Financial",
+          "dataset": "Data visibility row counts: Financial",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Industry",
+          "dataset": "Data visibility row counts: Industry",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: Prospect",
+          "dataset": "Data visibility row counts: Prospect",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: StatusType",
+          "dataset": "Data visibility row counts: StatusType",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: TaxRate",
+          "dataset": "Data visibility row counts: TaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "Data visibility row counts: TradeType",
+          "dataset": "Data visibility row counts: TradeType",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Row counts must be non-decreasing over time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount batches",
+          "dataset": "DimAccount batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount consolidation",
+          "dataset": "DimAccount consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount distinct keys",
+          "dataset": "DimAccount distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EffectiveDate",
+          "dataset": "DimAccount EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount End of Time",
+          "dataset": "DimAccount End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every Account has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount EndDate",
+          "dataset": "DimAccount EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount inactive customers",
+          "dataset": "DimAccount inactive customers",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "If a customer is inactive, the corresponding accounts must also have been inactive",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount IsCurrent",
+          "dataset": "DimAccount IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount Overlap",
+          "dataset": "DimAccount Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given Account",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount row count",
+          "dataset": "DimAccount row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount SK_BrokerID",
+          "dataset": "DimAccount SK_BrokerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_BrokerIDs match a broker record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount SK_CustomerID",
+          "dataset": "DimAccount SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount Status",
+          "dataset": "DimAccount Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimAccount TaxStatus",
+          "dataset": "DimAccount TaxStatus",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All TaxStatus values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker BatchID",
+          "dataset": "DimBroker BatchID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows report BatchID = 1",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker distinct keys",
+          "dataset": "DimBroker distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker EffectiveDate",
+          "dataset": "DimBroker EffectiveDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have Batch1 BatchDate as EffectiveDate",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker EndDate",
+          "dataset": "DimBroker EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have end of time as EndDate",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker IsCurrent",
+          "dataset": "DimBroker IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All rows have IsCurrent = 1",
+          "applicable": true
+        },
+        {
+          "name": "DimBroker row count",
+          "dataset": "DimBroker row count",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany batches",
+          "dataset": "DimCompany batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany consolidation",
+          "dataset": "DimCompany consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Country",
+          "dataset": "DimCompany Country",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Country values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany distinct keys",
+          "dataset": "DimCompany distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany distinct names",
+          "dataset": "DimCompany distinct names",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has a unique name",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EffectiveDate",
+          "dataset": "DimCompany EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany End of Time",
+          "dataset": "DimCompany End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany EndDate",
+          "dataset": "DimCompany EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Industry",
+          "dataset": "DimCompany Industry",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Industry values are from the Industry table",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Overlap",
+          "dataset": "DimCompany Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given company",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany row count",
+          "dataset": "DimCompany row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany SPrating",
+          "dataset": "DimCompany SPrating",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SPrating values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCompany Status",
+          "dataset": "DimCompany Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "2",
+          "status": "FAIL",
+          "expected": "OK",
+          "actual": "Mismatch",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer age range alerts",
+          "dataset": "DimCustomer age range alerts",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of age range alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer batches",
+          "dataset": "DimCustomer batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer consolidation",
+          "dataset": "DimCustomer consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer customer tier alerts",
+          "dataset": "DimCustomer customer tier alerts",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Count of customer tier alerts matches audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer demographic fields",
+          "dataset": "DimCustomer demographic fields",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "For current customer records that match Prospect records, the demographic fields also match",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer distinct keys",
+          "dataset": "DimCustomer distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EffectiveDate",
+          "dataset": "DimCustomer EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Email1",
+          "dataset": "DimCustomer Email1",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Email1 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Email2",
+          "dataset": "DimCustomer Email2",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Email2 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer End of Time",
+          "dataset": "DimCustomer End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every Customer has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer EndDate",
+          "dataset": "DimCustomer EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Gender",
+          "dataset": "DimCustomer Gender",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Gender values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer inactive customers",
+          "dataset": "DimCustomer inactive customers",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Inactive customer count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer IsCurrent",
+          "dataset": "DimCustomer IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer LocalTaxRate",
+          "dataset": "DimCustomer LocalTaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "LocalTaxRateDesc and LocalTaxRate values are from TaxRate table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer NationalTaxRate",
+          "dataset": "DimCustomer NationalTaxRate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "NationalTaxRateDesc and NationalTaxRate values are from TaxRate table",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Overlap",
+          "dataset": "DimCustomer Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given Customer",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone1",
+          "dataset": "DimCustomer Phone1",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone1 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone2",
+          "dataset": "DimCustomer Phone2",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone2 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Phone3",
+          "dataset": "DimCustomer Phone3",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Phone3 values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer row count",
+          "dataset": "DimCustomer row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer Status",
+          "dataset": "DimCustomer Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimCustomer TaxID",
+          "dataset": "DimCustomer TaxID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "TaxID values are properly formatted",
+          "applicable": true
+        },
+        {
+          "name": "DImessages batches",
+          "dataset": "DImessages batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Must have 3 distinct batches reported in DImessages",
+          "applicable": true
+        },
+        {
+          "name": "DImessages initial condition",
+          "dataset": "DImessages initial condition",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All DW tables must be empty before Batch1",
+          "applicable": true
+        },
+        {
+          "name": "DImessages Phase complete records",
+          "dataset": "DImessages Phase complete records",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Must have 4 Phase Complete records",
+          "applicable": true
+        },
+        {
+          "name": "DImessages sources",
+          "dataset": "DImessages sources",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Messages must be present for all tables/transforms",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "0",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DImessages validation reports",
+          "dataset": "DImessages validation reports",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every batch must have a full set of validation reports",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity batches",
+          "dataset": "DimSecurity batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity consolidation",
+          "dataset": "DimSecurity consolidation",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "No records become effective and end on the same day",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity distinct keys",
+          "dataset": "DimSecurity distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SKs are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EffectiveDate",
+          "dataset": "DimSecurity EffectiveDate",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from a batch have an EffectiveDate in the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity End of Time",
+          "dataset": "DimSecurity End of Time",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Every company has one record with a date range reaching the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity EndDate",
+          "dataset": "DimSecurity EndDate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "EndDate of one record matches EffectiveDate of another, or the end of time",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity ExchangeID",
+          "dataset": "DimSecurity ExchangeID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All ExchangeID values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity IsCurrent",
+          "dataset": "DimSecurity IsCurrent",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "IsCurrent is 1 if EndDate is the end of time, else Iscurrent is 0",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Issue",
+          "dataset": "DimSecurity Issue",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Issue values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Overlap",
+          "dataset": "DimSecurity Overlap",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Date ranges do not overlap for a given company",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity row count",
+          "dataset": "DimSecurity row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches or exceeds Audit table minimum",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity SK_CompanyID",
+          "dataset": "DimSecurity SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimSecurity Status",
+          "dataset": "DimSecurity Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade batches",
+          "dataset": "DimTrade batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade canceled trades",
+          "dataset": "DimTrade canceled trades",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row counts matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade charge alerts",
+          "dataset": "DimTrade charge alerts",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row counts matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade commission alerts",
+          "dataset": "DimTrade commission alerts",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row counts matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade date check",
+          "dataset": "DimTrade date check",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade distinct keys",
+          "dataset": "DimTrade distinct keys",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All keys are distinct",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade row count",
+          "dataset": "DimTrade row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_AccountID",
+          "dataset": "DimTrade SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_BrokerID",
+          "dataset": "DimTrade SK_BrokerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_BrokerIDs match a DimBroker record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_CompanyID",
+          "dataset": "DimTrade SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_CustomerID",
+          "dataset": "DimTrade SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade SK_SecurityID",
+          "dataset": "DimTrade SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade Status",
+          "dataset": "DimTrade Status",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Trade Status values are valid",
+          "applicable": true
+        },
+        {
+          "name": "DimTrade Type",
+          "dataset": "DimTrade Type",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Trade Type values are valid",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances batches",
+          "dataset": "FactCashBalances batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_AccountID",
+          "dataset": "FactCashBalances SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_CustomerID",
+          "dataset": "FactCashBalances SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactCashBalances SK_DateID",
+          "dataset": "FactCashBalances SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings batches",
+          "dataset": "FactHoldings batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings CurrentTradeID",
+          "dataset": "FactHoldings CurrentTradeID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "CurrentTradeID matches a DimTrade record with and Close Date and Time are values are used as the holdings date and time",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings row count",
+          "dataset": "FactHoldings row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_AccountID",
+          "dataset": "FactHoldings SK_AccountID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_AccountIDs match a DimAccount record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_CompanyID",
+          "dataset": "FactHoldings SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_CustomerID",
+          "dataset": "FactHoldings SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_DateID",
+          "dataset": "FactHoldings SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactHoldings SK_SecurityID",
+          "dataset": "FactHoldings SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory batches",
+          "dataset": "FactMarketHistory batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory relative dates",
+          "dataset": "FactMarketHistory relative dates",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "52-week-low <= day_low <= close_price <= day_high <= 52-week-high",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory row count",
+          "dataset": "FactMarketHistory row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_CompanyID",
+          "dataset": "FactMarketHistory SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_DateID",
+          "dataset": "FactMarketHistory SK_DateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All dates are within batch date range",
+          "applicable": true
+        },
+        {
+          "name": "FactMarketHistory SK_SecurityID",
+          "dataset": "FactMarketHistory SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches active watches",
+          "dataset": "FactWatches active watches",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual total matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches batches",
+          "dataset": "FactWatches batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches date check",
+          "dataset": "FactWatches date check",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_DateID_ values are in the correct batch time window",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches row count",
+          "dataset": "FactWatches row count",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches SK_CustomerID",
+          "dataset": "FactWatches SK_CustomerID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CustomerIDs match a DimCustomer record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "FactWatches SK_SecurityID",
+          "dataset": "FactWatches SK_SecurityID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_SecurityIDs match a DimSecurity record with a valid date range",
+          "applicable": true
+        },
+        {
+          "name": "Financial EPS",
+          "dataset": "Financial EPS",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Earnings calculations are valid",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_QTR",
+          "dataset": "Financial FI_QTR",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All quarters are in ( 1, 2, 3, 4 )",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_QTR_START_DATE",
+          "dataset": "Financial FI_QTR_START_DATE",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All quarters start on correct date",
+          "applicable": true
+        },
+        {
+          "name": "Financial FI_YEAR",
+          "dataset": "Financial FI_YEAR",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Years are within Batch1 range",
+          "applicable": true
+        },
+        {
+          "name": "Financial row count",
+          "dataset": "Financial row count",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "Actual row count matches Audit table",
+          "applicable": true
+        },
+        {
+          "name": "Financial SK_CompanyID",
+          "dataset": "Financial SK_CompanyID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All SK_CompanyIDs match a DimCompany record",
+          "applicable": true
+        },
+        {
+          "name": "Prospect batches",
+          "dataset": "Prospect batches",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "BatchID values must match Audit table",
+          "applicable": true
+        },
+        {
+          "name": "Prospect Country",
+          "dataset": "Prospect Country",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All Country values are valid",
+          "applicable": true
+        },
+        {
+          "name": "Prospect MarketingNameplate",
+          "dataset": "Prospect MarketingNameplate",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All MarketingNameplate values match the data",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "1",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "2",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_RecordDateID",
+          "dataset": "Prospect SK_RecordDateID",
+          "batch": "3",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "All records from batch have SK_RecordDateID in or after the batch time window",
+          "applicable": true
+        },
+        {
+          "name": "Prospect SK_UpdateDateID",
+          "dataset": "Prospect SK_UpdateDateID",
+          "batch": "NULL",
+          "status": "PASS",
+          "expected": "OK",
+          "actual": "OK",
+          "description": "SK_RecordDateID must be newer or same as SK_UpdateDateID",
+          "applicable": true
+        }
+      ]
+    }
+  }
+}

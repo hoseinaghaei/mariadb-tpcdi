@@ -1,0 +1,93 @@
+{
+  "run_id": "sf15-20261222T224046Z-811eeff4",
+  "scale": 15,
+  "trial": "opt4-20261222-224046",
+  "source_suffix": null,
+  "started": "2026-12-22T22:40:46.450396+00:00",
+  "command": [
+    "python3",
+    "measure_di.py",
+    "--scale",
+    "15",
+    "--trial",
+    "opt4-20261222-224046"
+  ],
+  "collect_only": false,
+  "execution": "completed",
+  "errors": [],
+  "queries": {
+    "audit": {
+      "exit_code": 0,
+      "stderr": "",
+      "origin": "original final audit"
+    },
+    "pcr": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "validation": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "visibility": {
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "server": {
+      "exit_code": 0,
+      "stderr": ""
+    }
+  },
+  "etl_exit": 0,
+  "verify_exit": 0,
+  "source_exit": 0,
+  "phase11_report": true,
+  "limitations": [
+    "Audit data loaded early. Intermediate audit included in PCR 2\u20133.",
+    "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
+    "DimTrade uses closing batch. Historical watch date boundaries remain inclusive."
+  ],
+  "commit": "5c86d8e799ebcf868d1462b881710e9c6a03eecb",
+  "git_status": "## experiment/performance...origin/experiment/performance\n M report/main.tex\n M report/sections/01-scope.tex\n M report/sections/02-architecture.tex\n M report/sections/03-warehouse.tex\n M report/sections/04-historical.tex\n M report/sections/05-incremental.tex\n M report/sections/06-validation.tex\n M report/sections/07-methodology.tex\n M report/sections/appendix-reproduction.tex\n M report/sections/front-matter.tex\n M report/tpcdi-report.pdf\n?? report/archive/\n?? report/diagnostics/phase-e-handoff.md\n?? report/diagnostics/sf10-opt4-audit.md\n?? report/evaluation.tex\n?? report/walkthrough.md",
+  "os": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu": "AMD Ryzen 5 3500U with Radeon Vega Mobile Gfx",
+  "logical_cpus": 8,
+  "ram_bytes": 7201341440,
+  "free_bytes": 33035681792,
+  "docker_version": "Docker version 27.1.1, build 6312585",
+  "docker_server_cpu_ram": "27.1.1 8 7201341440",
+  "image": "sha256:db5bdb1c703d42e53c6e6310e961281627d93a94df5e6dd4f72da66bf3480191",
+  "mariadb": "11.4.14-MariaDB-ubu2404",
+  "digen": "1.1.0",
+  "source_kib": 1495940,
+  "warehouse_kib": 8606172,
+  "datetime_precision": 3,
+  "warehouse_volume": "tpcdi-dw-sf15-opt4-20261222-224046",
+  "container": "tpcdi-mariadb-sf15-opt4-20261222-224046",
+  "source_volume": "tpcdi-staging-sf15",
+  "resources": {
+    "interval_seconds": 15,
+    "samples": 293,
+    "container_samples": 292,
+    "errors": 0,
+    "min_host_available_kib": 1872920,
+    "max_host_swap_kib": 720764,
+    "min_project_free_bytes": 24049717248,
+    "max_memory_bytes": 2338537472,
+    "max_memory_peak_bytes": 2524717056,
+    "max_swap_bytes": 1081344,
+    "max_swap_peak_bytes": 1081344,
+    "max_warehouse_kib": 8606172,
+    "min_warehouse_free_kib": 23486052
+  },
+  "historical_seconds": {
+    "4": 3.5549377930001356,
+    "5": 1.6893068710051011,
+    "6": 20.964017149002757,
+    "7": 310.1704140889924,
+    "8": 501.1263366600033,
+    "9": 353.1305880820146
+  },
+  "ended": "2026-12-22T23:57:00.228152+00:00"
+}
