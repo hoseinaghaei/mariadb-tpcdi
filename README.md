@@ -1,102 +1,79 @@
-# mariadb-tpcdi
+# MariaDB TPC-DI
 
-TPC-DI (Data Integration) implemented as Python + SQL against MariaDB, in Docker.
+ULB INFO-H419 Data Warehouses, Part II. Python 3.12 orchestrates a historical
+load and two daily updates in MariaDB 11.4. The Python code uses only the
+standard library.
 
-Part II of the ULB INFO-H419 Data Warehouses project. Part I — TPC-DS on the same
-engine — lives in a separate repository; this one is self-contained.
+- [Coursework report](reportTPCDI/reportTPCDI.pdf) and [LaTeX source](reportTPCDI/main.tex)
+- [Setup, evidence and reproduction guide](report/REPRODUCE.md)
+- [Input mappings](report/file-to-table-mapping.md) and [implementation phases](PHASES.md)
 
-Due **24 December 2026**.
+## Reproduce the reported measurements offline
 
-## Where things are
+From the repository root, run the following commands. Neither requires
+Docker, the licensed generator or access to the original warehouses.
 
-| Path | What |
-|---|---|
-| `PHASES.md` | **Start here if you are joining.** What each phase is, what finishes it, and the conventions |
-| `report/00-what-we-have-to-do.md` | What TPC-DI requires, read out of the specification with clause references |
-| `report/file-to-table-mapping.md` | Which source file becomes which table: field layouts, byte offsets, filters, and why each phase reads its data in one pass or in pieces |
-| `report/01-steps-and-validation.md` | The ordered plan, and the oracle that validates each step |
-| `spec/tpc-di_v1.1.0.pdf` | TPC-DI Standard Specification v1.1.0 (November 2014) |
-| `tools/` | `TPC-DI_Tools_v1.1.0.zip` and its contents — not committed, see `tools/MANIFEST.md` |
-| `benchmark_di.py` | The driver: one command, any OS |
-| `verify_di.py` | Runs the checks |
-| `tpcdi/phaseNN_*.py` | One module per phase, holding both its loading and its checks |
-| `tpcdi/common.py` | Docker, MariaDB and prompting plumbing shared by every phase |
-| `sql/di/` | Schema DDL, load SQL, and TPC's appendix queries adapted to MariaDB |
-| `scripts/adapt-appendix.py` | Generates `sql/di/adapted/` from the pristine appendix files |
-| `docker/` | MariaDB image, and the Java 8 layer DIGen needs |
-
-## Running it
-
-For measured trials, offline replay and packaging, follow
-[report/REPRODUCE.md](report/REPRODUCE.md). The commands below use the default warehouse.
-
-Python 3.12+ and a running Docker engine are required. MariaDB, DIGen and
-Java 8 live in containers; no Python packages need to be installed.
-
-```
-python benchmark_di.py --scale 5          generate, create, load
-python verify_di.py    --scale 5          check every phase
+```bash
+python3 -B scripts/check_coursework.py --final
+python3 -B -m unittest discover -s tests -v
 ```
 
-Both are standard-library Python and work on Windows, macOS and Linux. Add
-`--phase N` to run or verify one phase, `--force` to replace existing data
-without being asked, `--keep` never to replace anything.
+The first command recalculates the four archived measurements and checks
+them against the saved JSON. In an extracted submission it also verifies
+the ZIP contents against `SHA256SUMS`. A successful replay confirms that the
+saved data reproduce the reported calculation. It does not certify a TPC result.
 
-Each phase lives in its own module under `tpcdi/`, holding both how it loads
-and how it is checked, so everything about a phase is in one place. A new phase
-is a new `tpcdi/phaseNN_name.py` exporting `NUMBER`, `TITLE`, `DESCRIPTION`,
-`run()` and `verify()`, listed in `tpcdi/__init__.py`.
+| Scale | PCR 0–3 | Final audit | RPS | Interpretation |
+|---|---:|---:|---:|---|
+| [3](results/phase13/sf3-20261223T114705Z-7fdd472e/summary.md) | 337 s | 258/258 | 502 | Provisional |
+| [5](results/phase13/sf5-20261223T112307Z-217dd844/summary.md) | 606 s | 258/258 | 670 | Provisional |
+| [10](results/phase13/sf10-20261222T213652Z-d30a91bd/summary.md) | 1,724 s | 256/258 | 855 | Invalid, diagnostic score only |
+| [15](results/phase13/sf15-20261222T224046Z-811eeff4/summary.md) | 2,963 s | 257/258 | 1,040 | Invalid, diagnostic score only |
 
-The TPC tools are not redistributed: download `TPC-DI_Tools_v1.1.0.zip` from
-tpc.org and unpack it into `tools/` so that `tools/Tools/DIGen.jar` exists.
-`tools/MANIFEST.md` records the SHA-256.
+All four workloads completed. The two larger runs failed the Batch 2
+customer age-alert check. SF10 also failed the demographic comparison.
+See the [SF10 investigation](report/diagnostics/sf10-opt4-audit.md).
+The intermediate audit remains in the second update interval.
+Closed trades use the closing batch, which differs from clause 4.6.7.2.
 
-## Status
+## Run a fresh trial
 
-| Phase | What | State |
-|---|---|---|
-| 1 | Obtain and inventory the TPC tools | done |
-| 2 | Generate the source data | done |
-| 3 | Create the warehouse schema | done |
-| 4 | Load the Audit and reference tables | done |
-| 5 | DimBroker from HR.csv | done |
-| 6 | FINWIRE: DimCompany, DimSecurity, Financial | done |
-| 7 | Prospect, DimCustomer, DimAccount | done |
-| 8 | DimTrade and the other fact tables | integrated with Phase 9 |
-| 9 | FactMarketHistory | done |
-| 10 | Historical load orchestration and audit | implemented; see report |
-| 11 | Incremental updates and full audit | implemented; see report |
-| 12–14 | Scale factors, measurements and final package | runner and packaging ready for experiments |
+Install Docker with Linux containers. Obtain the [TPC-DI 1.1.0 toolkit](tools/MANIFEST.md)
+separately, review its licence terms and extract it so that
+`tools/Tools/DIGen.jar` exists. The driver answers the generator prompts
+automatically. Docker provides Java and MariaDB.
 
-Phases 8 and 9 are registered together. Phase 8 includes the required trade
-alerts, historical audit checks and an independent daily cash-balance check.
-See `report/phases/phase-08-facts.md` for integration results and
-`report/phases/phase-09-market-history.md` for Phase 9's independent market
-oracle and measurements.
+```bash
+docker info
+python3 -B benchmark_di.py --scale 3 --phase 2 --keep
+python3 -B measure_di.py --scale 3 --trial reproduce1
+```
 
-Integrated verification passed 208 checks with zero failures at both SF=3
-and SF=5. The additional cash-delta check and its rollback corruption test
-passed separately at both scales; the final verifier contains 209 checks.
-All 10 Phase 9 regression tests passed. Fresh three-batch runs at SF=3 and
-SF=5 now return 258/258 OK in the unmodified TPC audit. Phase 11's independent
-verifier passes nine checks at each scale, including visibility timing and
-every incremental market window.
+Use a new trial name for each run. Phase 2 preserves existing inputs with
+`--keep`. Measurement verifies the input, creates a separate warehouse, runs
+both updates and performs verification. It prints a unique directory under
+`results/phase13/`. Inspect its `summary.md` and `execution.log` if it exits
+nonzero. A completed trial with audit mismatches exits with status 1.
 
-Generate source volumes locally before measuring.
-No additional host database or Java installation is needed. Read
-[`report/phases/phase-10-readiness.md`](report/phases/phase-10-readiness.md)
-before implementing Phase 10: it covers measured-run initialization, PCR
-records, audit variants and verification after a persisted checkpoint.
-Phase 10 is implemented; see `report/phases/phase-10-audit.md`. Phase 11 and
-its validation are described in `report/phases/phase-11-incremental.md`.
-The team chose the audit's closing-batch interpretation for closed trades;
-this intentionally differs from specification clause 4.6.7.2, so an audit
-pass alone must not be presented as proof of full specification compliance.
+Run one trial at a time. For a named warehouse, use the same trial name with
+`measure_di.py --collect-only` for a new read-only inspection. The standalone
+`verify_di.py` targets the default warehouse. Additional trials stay local.
 
-## The one thing to know before reading anything else
+## Prepare the submission
 
-TPC-DI ships an audit query that is a pass/fail oracle. "It loaded" is not the
-success condition — the run is invalid unless every audit test reports OK
-(Clause 7.2.6.7). Correctness comes first here; performance is what we measure
-once the audit is green. `report/01-steps-and-validation.md` is organised around
-that.
+After the report is finalized, run from the project root using a new ZIP
+filename and an empty extraction directory.
+
+```bash
+python3 -B scripts/build_coursework.py coursework.zip
+python3 -m zipfile -e coursework.zip extracted
+cd extracted
+python3 -B scripts/check_coursework.py --final
+python3 -B -m unittest discover -s tests -v
+python3 -B measure_di.py --export comparison.csv
+```
+
+The default build includes the four reported trials. The extracted ZIP has
+its own README. Export from the clean extraction to avoid mixing development
+attempts into the comparison. The package excludes the toolkit, raw inputs,
+Docker volumes and local logs. The builder refuses to replace an existing ZIP.

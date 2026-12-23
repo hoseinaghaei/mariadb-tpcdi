@@ -8,12 +8,8 @@ described below. Run one trial at a time.
 
 ```bash
 docker info
-python3 benchmark_di.py --scale 10 --phase 2 --keep
-python3 measure_di.py --scale 10 --trial final1
-python3 measure_di.py --scale 10 --trial final2
-python3 measure_di.py --scale 15 --phase 2 --keep
-python3 measure_di.py --scale 15 --trial final1
-python3 measure_di.py --export results/comparison.csv
+python3 -B benchmark_di.py --scale 3 --phase 2 --keep
+python3 -B measure_di.py --scale 3 --trial reproduce1
 ```
 
 ## Setup and execution
@@ -73,7 +69,9 @@ Use `python3 verify_di.py --scale 10 --phase 11` for the default warehouse.
 
 ## Offline verification
 
-No Docker or generator is required. In an extracted submission run
+No Docker or generator is required. In a checkout, run
+`python3 -B scripts/check_coursework.py --final` for the four reported trials.
+In an extracted submission run
 `python3 -B scripts/check_coursework.py` to check hashes and replay every
 included measurement. Older trials retain their saved classification and
 may lack original audit evidence. The checker accepts an invalid trial
@@ -83,24 +81,28 @@ when replay matches the saved result exactly.
 unset TPCDI_INTEGRATION TPCDI_LOADED_SCALE TPCDI_PHASE11_STAGED_SCALE TPCDI_DIAGNOSTIC_CONTAINER
 python3 -B -m unittest discover -s tests -v
 python3 -B measure_di.py --export comparison.csv
-python3 -B measure_di.py --replay results/phase13/<run-id>
+python3 -B measure_di.py --replay results/phase13/sf3-20261223T114705Z-7fdd472e
 ```
 
-Replace `<run-id>` with a directory name printed by the runner or checker.
+Use any included directory name in place of the SF3 example.
+An invalid measurement returns exit status 1 from single-run replay even
+when its diagnostic score reproduces exactly.
 Replay prints the recalculation and leaves saved files untouched.
 
 ## Build and check the submission
 
-Update `report/tpcdi-report.pdf` first. The optional report build
-`bash report/build.sh` uses latexmk and XeLaTeX and produces
-`report/build/main.pdf`. Supply one or more run directory names without
-their parent path. Choose a new ZIP filename and an empty destination.
+The submission report is `reportTPCDI/reportTPCDI.pdf`. From the repository
+root, build it with XeLaTeX and latexmk. The ZIP builder selects the four
+reported trials by default. Choose a new ZIP filename and an empty
+extraction directory.
 
 ```bash
-python3 -B scripts/build_coursework.py coursework.zip <run-id> <another-run-id>
+bash reportTPCDI/build.sh
+cp reportTPCDI/build/main.pdf reportTPCDI/reportTPCDI.pdf
+python3 -B scripts/build_coursework.py coursework.zip
 python3 -m zipfile -e coursework.zip extracted
 cd extracted
-python3 -B scripts/check_coursework.py
+python3 -B scripts/check_coursework.py --final
 python3 -B -m unittest discover -s tests -v
 python3 -B measure_di.py --export comparison.csv
 ```

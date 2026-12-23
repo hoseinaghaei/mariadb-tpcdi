@@ -1,21 +1,33 @@
-"""Build a local coursework archive from explicitly selected evidence directories."""
+"""Package the four reported trials, or supply run IDs for a custom archive."""
 import argparse
 import hashlib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+FINAL_RUNS = (
+    "sf3-20261223T114705Z-7fdd472e",
+    "sf5-20261223T112307Z-217dd844",
+    "sf10-20261222T213652Z-d30a91bd",
+    "sf15-20261222T224046Z-811eeff4",
+)
 CODE = ("benchmark_di.py", "verify_di.py", "measure_di.py", "pyproject.toml",
         "diagnose_di.py", "scripts/check_inputs.py", "scripts/check_customer_days.py",
         "scripts/phase_e_series.py", "scripts/check_customer_age.py",
         "scripts/check_customer_demographics.py", "sql/diagnostics/*.sql",
-        "report/diagnostics/dimcustomer-*.md", "report/diagnostics/dimcustomer-handoff.txt",
+        "report/diagnostics/dimcustomer-*.md", "report/diagnostics/final-campaign-cross-checks.md",
         "docker/digen/Dockerfile", "tools/MANIFEST.md", "tpcdi/*.py", "tests/test*.py",
         "sql/di/*.sql", "sql/di/adapted/*.sql", "scripts/build_coursework.py",
         "scripts/check_coursework.py", "scripts/check_source_consistency.py",
         "scripts/check_transformations.py", "scripts/probe_transform_sql.py", "scripts/profile_transformations.py",
-        "report/main.tex", "report/sections/*.tex", "report/figures/*.tex", "report/figures/ulb-seal.png",
-        "report/references.bib", "report/build.sh", "report/tpcdi-report.pdf",
+        "reportTPCDI/main.tex", "reportTPCDI/sections/*.tex", "reportTPCDI/experiment-values.tex",
+        "reportTPCDI/figures/architecture.tex", "reportTPCDI/figures/schema.tex",
+        "reportTPCDI/figures/scd.tex", "reportTPCDI/figures/historical.tex",
+        "reportTPCDI/figures/incremental.tex", "reportTPCDI/figures/timeline.tex",
+        "reportTPCDI/figures/elapsed.tex", "reportTPCDI/figures/audit-wall.tex",
+        "reportTPCDI/figures/ulb-seal.png",
+        "reportTPCDI/references.bib", "reportTPCDI/build.sh", "reportTPCDI/reportTPCDI.pdf",
+        "report/diagnostics/sf10-opt4-audit.md",
         "report/diagnostics/phase-d.md", "report/diagnostics/phase-d.sha256",
         "report/diagnostics/phase-d-probe.json",
         "report/diagnostics/phase-c.md", "report/diagnostics/check4.json",
@@ -28,7 +40,12 @@ EVIDENCE = ("metadata.json", "expected.json", "digen_report.txt", "pcr.tsv", "au
             "measurement.json", "summary.md")
 
 
-def build(output, runs):
+TRIAL_DETAILS = ("resources.csv", "phase10-report.json", "phase11-report.json", "audit-client.json")
+
+
+def build(output, runs=FINAL_RUNS):
+    if not runs or len(set(runs)) != len(runs):
+        raise ValueError("Select one or more distinct trial IDs")
     files = {}
     for pattern in CODE:
         paths = list(ROOT.glob(pattern))
@@ -42,9 +59,9 @@ def build(output, runs):
         if not run.startswith("sf") or Path(run).name != run:
             raise ValueError(f"Expected a run ID, got {run!r}")
         folder = ROOT / "results" / "phase13" / run
-        for name in (*EVIDENCE, "resources.csv", "phase10-report.json", "phase11-report.json"):
+        for name in (*EVIDENCE, *TRIAL_DETAILS):
             path = folder / name
-            if name not in EVIDENCE and not path.exists():
+            if run not in FINAL_RUNS and name in TRIAL_DETAILS and not path.exists():
                 continue
             files[f"results/phase13/{run}/{name}"] = path
     payload = {}
@@ -57,12 +74,15 @@ def build(output, runs):
     ).encode()
     with ZipFile(output, "x") as archive:
         for name, data in payload.items():
-            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+            info = ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("run_ids", nargs="+")
+    parser.add_argument("run_ids", nargs="*", help="default: the four reported trials")
     args = parser.parse_args()
-    build(args.output, args.run_ids)
+    build(args.output, args.run_ids or FINAL_RUNS)
