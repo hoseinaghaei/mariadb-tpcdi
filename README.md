@@ -1,27 +1,23 @@
-# MariaDB TPC-DI
+# TPC-DI with MariaDB · ULB INFO-H419
 
-ULB INFO-H419 Data Warehouses, Part II. Python 3.12 orchestrates a historical
-load and two daily updates in MariaDB 11.4. The Python code uses only the
-standard library.
+[Read the report](reportTPCDI/reportTPCDI.pdf) · [Run a fresh benchmark](report/REPRODUCE.md) · [Inspect the audit findings](report/diagnostics/final-campaign-cross-checks.md)
 
-- [Coursework report](reportTPCDI/reportTPCDI.pdf) and [LaTeX source](reportTPCDI/main.tex)
-- [Setup, evidence and reproduction guide](report/REPRODUCE.md)
-- [Input mappings](report/file-to-table-mapping.md) and [implementation phases](PHASES.md)
+The project loads a brokerage warehouse and applies two daily updates.
+The four reported runs include source counts, database timestamps, audit
+output, timings and resource measurements.
 
-## Reproduce the reported measurements offline
+## Verify the submitted results
 
-From the repository root, run the following commands. Neither requires
-Docker, the licensed generator or access to the original warehouses.
+From the project root, use Python 3.12. No package installation, Docker or
+generator is needed for this step.
 
 ```bash
 python3 -B scripts/check_coursework.py --final
-python3 -B -m unittest discover -s tests -v
 ```
 
-The first command recalculates the four archived measurements and checks
-them against the saved JSON. In an extracted submission it also verifies
-the ZIP contents against `SHA256SUMS`. A successful replay confirms that the
-saved data reproduce the reported calculation. It does not certify a TPC result.
+Expect `Reproduced 4 measurements.` The checker recalculates the saved
+scores and classifications. In an extracted ZIP it also verifies the
+file checksums.
 
 | Scale | PCR 0–3 | Final audit | RPS | Interpretation |
 |---|---:|---:|---:|---|
@@ -36,44 +32,29 @@ See the [SF10 investigation](report/diagnostics/sf10-opt4-audit.md).
 The intermediate audit remains in the second update interval.
 Closed trades use the closing batch, which differs from clause 4.6.7.2.
 
-## Run a fresh trial
-
-Install Docker with Linux containers. Obtain the [TPC-DI 1.1.0 toolkit](tools/MANIFEST.md)
-separately, review its licence terms and extract it so that
-`tools/Tools/DIGen.jar` exists. The driver answers the generator prompts
-automatically. Docker provides Java and MariaDB.
+## Optional checks
 
 ```bash
-docker info
-python3 -B benchmark_di.py --scale 3 --phase 2 --keep
-python3 -B measure_di.py --scale 3 --trial reproduce1
-```
-
-Use a new trial name for each run. Phase 2 preserves existing inputs with
-`--keep`. Measurement verifies the input, creates a separate warehouse, runs
-both updates and performs verification. It prints a unique directory under
-`results/phase13/`. Inspect its `summary.md` and `execution.log` if it exits
-nonzero. A completed trial with audit mismatches exits with status 1.
-
-Run one trial at a time. For a named warehouse, use the same trial name with
-`measure_di.py --collect-only` for a new read-only inspection. The standalone
-`verify_di.py` targets the default warehouse. Additional trials stay local.
-
-## Prepare the submission
-
-After the report is finalized, run from the project root using a new ZIP
-filename and an empty extraction directory.
-
-```bash
-python3 -B scripts/build_coursework.py coursework.zip
-python3 -m zipfile -e coursework.zip extracted
-cd extracted
-python3 -B scripts/check_coursework.py --final
 python3 -B -m unittest discover -s tests -v
-python3 -B measure_di.py --export comparison.csv
+python3 -B measure_di.py --export results/comparison.csv
 ```
 
-The default build includes the four reported trials. The extracted ZIP has
-its own README. Export from the clean extraction to avoid mixing development
-attempts into the comparison. The package excludes the toolkit, raw inputs,
-Docker volumes and local logs. The builder refuses to replace an existing ZIP.
+Database integration tests are skipped unless enabled. Export includes all
+local attempts, so use a fresh extraction for the four reported rows.
+Choose a new CSV path if the file already exists.
+
+## Create the submission ZIP
+
+```bash
+python3 -B scripts/build_coursework.py
+```
+
+This creates **`coursework.zip`** in the current directory and verifies a
+temporary extraction. Wait for the final `Created` message. The ZIP contains
+the report PDF and LaTeX sources, code, tests, instructions and four runs.
+The licensed toolkit, generated data, local logs and other experiments stay
+outside the archive. To keep an existing ZIP, supply a new name, for example
+`python3 -B scripts/build_coursework.py coursework-v2.zip`.
+
+The builder uses the existing [PDF](reportTPCDI/reportTPCDI.pdf).
+[Rebuild it](report/REPRODUCE.md#rebuild-the-report) only after editing the LaTeX.

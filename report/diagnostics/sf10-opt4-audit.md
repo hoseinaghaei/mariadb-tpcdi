@@ -6,9 +6,8 @@ passed 256 of 258 with client exit 0. Both returned the same two mismatches.
 Clause 7.2.6.7 requires every test to pass, so 855 RPS is diagnostic only.
 
 The read-only investigation used the trial's own warehouse. All four PCRs
-matched the archived timestamps. The checks below corroborate the earlier
-[DimCustomer investigation](dimcustomer-sf10-sf15-investigation.md) on this
-specific run. They do not establish what happened on another machine.
+matched the archived timestamps. The [campaign cross-checks](final-campaign-cross-checks.md)
+summarize the corresponding source comparisons across scales.
 
 ## Batch 2 DOB alerts
 
@@ -17,7 +16,7 @@ All 50 dates parsed in both the mounted Batch2 Customer.txt and staging. The ear
 old and one was in the future. The warehouse recorded one alert.
 DIGen supplied C_DOB_TO = 1 and C_DOB_TY = 1, so Appendix A expected two.
 The disagreement is in the expected count. Its internal generator cause
-remains unconfirmed. Keep the calendar predicate and the original counters.
+remains unconfirmed.
 
 ## Demographic fields
 
@@ -32,9 +31,8 @@ the comparison. Removing only trailing first-name spaces in a diagnostic
 comparison recovered all three matches.
 
 The field-by-field comparison follows the structure of Clause 4.5.4.3.
-This discrepancy depends on how trailing spaces are interpreted. Keep
-the reported mismatch visible and preserve the source strings. The loader
-and audit comparisons are in [09_dimcustomer.sql](../../sql/di/09_dimcustomer.sql#L179)
+The XML parser strips trailing spaces that the prospect loader preserves.
+The loader and audit comparisons are in [09_dimcustomer.sql](../../sql/di/09_dimcustomer.sql#L179)
 and [Appendix A](../../sql/di/adapted/tpcdi_audit.sql#L493).
 
 ## Timing
@@ -69,13 +67,7 @@ validate each fact's effective date against its dimension.
 
 Subtracting that standalone total from 661.05 s gives a second rough estimate
 of 486 s for the demographic comparison. Separate statements and the full
-UNION can have different execution plans, cache states and overhead. Report
-the original audit durations and describe the dominant check as roughly
-eight minutes. Do not adjust PCR times or replace official checks with probes.
+UNION can have different execution plans, cache states and overhead.
 
-Local evidence is under `results/performance/opt4-review/`. The file
-`audit-times.csv` distinguishes projected and measured values. The first
-pass in `timing.tsv` capped each branch at five seconds. The longer probes
-in `hotspots.tsv` supersede the interrupted timings. The original run is
-`results/phase13/sf10-20261222T213652Z-d30a91bd/`. The recorded Git SHA
-predates the local optimizations later committed through `5c86d8e`.
+The original run is [archived here](../../results/phase13/sf10-20261222T213652Z-d30a91bd/summary.md).
+The recorded Git SHA predates the local optimizations later committed through `5c86d8e`.

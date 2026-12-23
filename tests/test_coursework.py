@@ -22,7 +22,14 @@ class CourseworkTests(unittest.TestCase):
             self.skipTest("Custom archive does not include the full campaign")
         package.build(self.archive)
         with ZipFile(self.archive) as z:
-            self.assertIn("reportTPCDI/reportTPCDI.pdf", z.namelist())
+            self.assertEqual([name for name in z.namelist() if name.endswith(".pdf")],
+                             ["reportTPCDI/reportTPCDI.pdf"])
+            self.assertEqual(z.read("README.md"), (package.ROOT / "README.md").read_bytes())
+            self.assertEqual({name for name in z.namelist() if name.startswith("report/")}, {
+                "report/REPRODUCE.md",
+                "report/diagnostics/final-campaign-cross-checks.md",
+                "report/diagnostics/sf10-opt4-audit.md",
+            })
             self.assertIn("reportTPCDI/main.tex", z.namelist())
             self.assertFalse(any(name.startswith("tools/Tools/") or name.endswith(".log")
                                  for name in z.namelist()))

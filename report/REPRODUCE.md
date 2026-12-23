@@ -1,10 +1,23 @@
-# INFO-H419 · MariaDB TPC-DI
+# Run the three-batch benchmark
 
-## Quick start
+To check the four saved runs without a database, follow the
+[offline instructions](../README.md). The steps below create a new warehouse.
 
-Run from the project root with Python 3.12+ (standard library only). For a
-live run, start Docker with Linux containers and install the generator as
-described below. Run one trial at a time.
+## Prepare the machine
+
+Use Python 3.12 and Docker with Linux containers. Install the
+[licensed DIGen 1.1.0 toolkit](../tools/MANIFEST.md) so that
+`tools/Tools/DIGen.jar` exists. Docker supplies Java 8 and MariaDB 11.4.
+The first run needs access to the Docker image registry.
+
+Allow space for images, generated input and a separate warehouse per trial.
+The reported SF3 run used 0.26 GiB for input and 1.91 GiB for the warehouse.
+SF15 used 1.43 and 8.21 GiB respectively. Leave extra space for temporary
+files. Run one trial at a time.
+
+## Run SF3
+
+From the directory containing `measure_di.py`, run each command in order.
 
 ```bash
 docker info
@@ -12,100 +25,48 @@ python3 -B benchmark_di.py --scale 3 --phase 2 --keep
 python3 -B measure_di.py --scale 3 --trial reproduce1
 ```
 
-## Setup and execution
+The first Python command generates the input or preserves an existing SF3
+dataset. The second verifies it, loads history, applies both updates and
+checks the warehouse. It prints a run directory under `results/phase13/`.
+For another scale, change **both** scale arguments to 5, 10 or 15.
+Use a fresh trial name each time, for example `reproduce2`. Names must
+start with a lowercase letter or digit and contain 1–32 lowercase letters,
+digits or hyphens. An existing warehouse is protected from replacement.
 
-Download TPC-DI tools v1.1.0 from TPC using the link in
-`tools/MANIFEST.md`.
-Read the TPC and PDGF licence terms before generating data. The driver
-answers the generator prompts automatically. Extract the toolkit so that
-`tools/Tools/DIGen.jar` exists. Docker supplies Java 8 and MariaDB 11.4.
-Allow disk space for the images, sources and a new warehouse per trial.
-Use a Git checkout to record the revision automatically.
+## Inspect the outcome
 
-Phase 2 creates a staging volume for the scale (minimum 3). `--keep`
-preserves existing input. Skip generation when the source is ready.
-The manual command without `--phase` also loads the default warehouse.
-Use `measure_di.py` for experiments.
+Open `summary.md` in the printed directory. For a failed run, inspect the
+local `execution.log` and `metadata.json`. A completed run can exit with
+status 1 if audit checks fail. The [reported mismatches](diagnostics/final-campaign-cross-checks.md)
+at SF10 and SF15 leave their scores diagnostic only.
 
-Measurement verifies the existing dataset, creates an isolated warehouse,
-loads history and applies both updates with visibility queries. It then
-checks the warehouse and saves evidence. Reusing an occupied scale and
-trial fails safely. Use a fresh name of 1–32 lowercase letters, digits or
-hyphens beginning with a letter or digit. Keep Docker running. For example,
-`--scale 10 --trial final1` uses `tpcdi-dw-sf10-final1`.
+- `phase11-report.json` contains both audits and timings.
+- `audit.tsv` and `audit-client.json` contain the final audit and client status.
+- `measurement.json` uses source counts and four database timestamps.
+  The intermediate audit is included in the second update interval.
 
-## Reading results
+To inspect the running example warehouse again without loading data, use
+`python3 -B measure_di.py --scale 3 --trial reproduce1 --collect-only`.
+This writes a separate retrospective capture. The default `verify_di.py`
+warehouse checks target the unnamed warehouse.
 
-Open `results/phase13/<run-id>/summary.md`. Follow `execution.log` locally
-for progress. The CSV includes all attempts and requires a new filename.
-
-- Execution records whether the workload finished. A SQL failure stops it.
-- Original Batch 2 and Batch 3 checks and detailed timings are in
-  `phase11-report.json`. Batch 2 defers future checks. A mismatch allows
-  execution to continue and remains visible even if Batch 3 passes.
-  Measured runs save the original final output in `audit.tsv` and client
-  status in `audit-client.json` and `metadata.json`. Check the origin in
-  `audit-status.json` for older runs, early failures and collect-only runs,
-  which can contain a subsequent verification instead.
-- Phase 9 uses four concurrent MariaDB clients for disjoint groups of up
-  to 32 symbols. Publication waits for every group and a row-count check.
-- A provisional score requires complete passing evidence for new measured
-  runs. An invalid run exits with code 1. When only applicable checks
-  failed, use the separate diagnostic score for analysis only. Incomplete
-  evidence, failed execution or invalid times can leave scores blank.
-  No result establishes official TPC-DI compliance.
-- `measurement.json` uses DIGen source counts and successive PCR timestamps.
-  Total seconds span PCR 0 to 3. Scoring rounds each interval up to a tenth,
-  uses at least 1,800 seconds per update and rejects updates over 3,600
-  seconds. The intermediate audit stays in the second update. Wall times
-  in the phase reports help explain costs. Visibility overlaps the updates.
-- `metadata.json` describes the host, Docker, versions and sizes.
-  Named runs also record samples in `resources.csv`.
-
-For a fresh read-only check of a running trial, use
-`python3 measure_di.py --scale 10 --trial final1 --collect-only`.
-This creates a separate retrospective folder without original audit proof.
-Use `python3 verify_di.py --scale 10 --phase 11` for the default warehouse.
-
-## Offline verification
-
-No Docker or generator is required. In a checkout, run
-`python3 -B scripts/check_coursework.py --final` for the four reported trials.
-In an extracted submission run
-`python3 -B scripts/check_coursework.py` to check hashes and replay every
-included measurement. Older trials retain their saved classification and
-may lack original audit evidence. The checker accepts an invalid trial
-when replay matches the saved result exactly.
+When finished, release memory while retaining the named warehouse and input.
 
 ```bash
-unset TPCDI_INTEGRATION TPCDI_LOADED_SCALE TPCDI_PHASE11_STAGED_SCALE TPCDI_DIAGNOSTIC_CONTAINER
-python3 -B -m unittest discover -s tests -v
-python3 -B measure_di.py --export comparison.csv
-python3 -B measure_di.py --replay results/phase13/sf3-20261223T114705Z-7fdd472e
+docker stop tpcdi-mariadb-sf3-reproduce1
 ```
 
-Use any included directory name in place of the SF3 example.
-An invalid measurement returns exit status 1 from single-run replay even
-when its diagnostic score reproduces exactly.
-Replay prints the recalculation and leaves saved files untouched.
+Use the matching scale and trial in the container name. To resume inspection,
+run `docker start tpcdi-mariadb-sf3-reproduce1`.
 
-## Build and check the submission
+## Rebuild the report
 
-The submission report is `reportTPCDI/reportTPCDI.pdf`. From the repository
-root, build it with XeLaTeX and latexmk. The ZIP builder selects the four
-reported trials by default. Choose a new ZIP filename and an empty
-extraction directory.
+The [PDF](../reportTPCDI/reportTPCDI.pdf) is included. Only authors editing
+the LaTeX need XeLaTeX, BibTeX and latexmk. From the project root, run
 
 ```bash
 bash reportTPCDI/build.sh
 cp reportTPCDI/build/main.pdf reportTPCDI/reportTPCDI.pdf
-python3 -B scripts/build_coursework.py coursework.zip
-python3 -m zipfile -e coursework.zip extracted
-cd extracted
-python3 -B scripts/check_coursework.py --final
-python3 -B -m unittest discover -s tests -v
-python3 -B measure_di.py --export comparison.csv
 ```
 
-The archive excludes the toolkit, generated tables, databases and local
-execution logs. It includes the selected measurements and generator reports.
+Then [build a new submission ZIP](../README.md#create-the-submission-zip).
