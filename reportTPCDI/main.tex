@@ -50,13 +50,14 @@
 \input{sections/07-evaluation}
 \input{sections/08-conclusion}
 
-\clearpage
+\begingroup
+\renewcommand{\chapter}{\section}
 \phantomsection
 \addcontentsline{toc}{chapter}{References}
 \renewcommand{\bibname}{References}
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 
-\appendix
 \input{sections/appendix-reproduction}
 \end{document}

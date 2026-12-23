@@ -8,16 +8,14 @@ lookups before resolving individual trades. We use \code{STRAIGHT\_JOIN} to
 scan staged trades first. Each trade looks up its creation event, then uses
 the account identifier, security symbol and creation date to resolve the
 dimension versions. The close event and its date and time remain optional.
-The join predicates and output fields are unchanged. The optimization changes
-the order in which MariaDB accesses the rows.
+
 
 \paragraph{Buffer pool.}
 We start each MariaDB warehouse with a 1~GiB InnoDB buffer pool. The ETL
 repeatedly accesses data and index pages for the same dimensions and facts.
 Keeping more of that working set in memory can reduce disk reads. The
 larger pool also leaves less memory for sorts, concurrent queries and the
-host. This setting changes MariaDB's physical configuration and preserves
-the warehouse schema and transformation rules.
+host.
 
 \paragraph{Annual market extrema.}
 The historical load calculates the high and low over the preceding year

@@ -1,7 +1,11 @@
 \section{Experimental methodology}
 \label{sec:evaluation}
-Each observation uses a fresh named warehouse and one verified DIGen dataset.
-Repetitions at the same scale can reuse the read-only source volume. We record
+We ran each scale once using a fresh warehouse and verified DIGen files.
+All trials used the optimizations described in Section~\ref{sec:optimizations}.
+The comparison measures how this configuration scales. It cannot separate
+the contribution of each optimization.
+
+We record
 the implementation revision, software versions, source and warehouse sizes and
 sampled host and container resources. Phase~10 records elapsed time per
 historical loader. Phase~11 measures staging, transformations, validation,

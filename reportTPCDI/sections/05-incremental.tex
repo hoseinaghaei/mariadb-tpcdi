@@ -38,17 +38,12 @@ and cancelled trades receive close date and time keys. Clause~4.6.7.2 assigns
 \code{DimTrade.BatchID} to the batch of first encounter, while the shipped
 Appendix~A trade-date audit compares a closed trade's batch to its close date.
 The implementation retags closed trades with their closing batch to satisfy
-this check. This choice reconciles the implemented audit at the cost of the
-creation-batch interpretation.
+this check.
 
-An illustrative extension of Figure~\ref{fig:scd} is a trade opened on 30 June
-during the historical period that closes in the first update on 1 July. The
-historical load records its opening context, including account key 301 and
-customer key 101. If the update changes the address and closes the trade, the
-account and customer gain the new keys shown in the figure while the trade
-retains 301 and 101. Its closure fields change and its batch tag becomes 2,
-following the implemented audit interpretation. A new trade first seen after
-the change acquires the new account and customer keys.
+In Figure~\ref{fig:scd}, suppose the trade opened on 30 June closes in
+Batch~2 after the customer moves. Its batch tag becomes 2, but the trade
+keeps account key 301 and customer key 101. This preserves the address at
+the time of the trade.
 
 Cash processing adds movements to the most recent prior balance for the
 natural account and accumulates the new activity days. Holding changes obtain
@@ -73,7 +68,7 @@ versions. A separate check sums financial rows for each fact using calendar
 bounds and independently rounds the ratio to two decimals in Python.
 
 \subsection{Transaction lifecycle}
-\diagram[Incremental batch transaction]{incremental}{Publication of one incremental batch. The no-commit branch discards transactional changes; persistent staged input remains available for diagnosis.}{fig:incremental}
+\diagram[Incremental batch transaction]{incremental}{Publication of one incremental batch. The no-commit branch discards transactional changes. The persistent staged input remains available for diagnosis.}{fig:incremental}
 
 Phase~11 checks that the preceding PCRs exist exactly once and requires a
 recent historical checkpoint before starting visibility. Measured runs reuse

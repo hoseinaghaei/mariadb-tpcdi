@@ -41,26 +41,28 @@ Aysha Hashmi & Riccardo Zamuner
 \hypersetup{pageanchor=true}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-We implement the TPC-DI v1.1.0 retail brokerage workload in MariaDB using
-Python orchestration, bulk ingestion and set-based SQL. The pipeline builds a
-twenty-table warehouse from a historical extract and applies two daily change
-batches. The implementation uses versioned dimensions, event-time key
-resolution, transactional publication of incremental batches and separate
-database sessions for visibility observations.
+We used MariaDB and Python to build a brokerage warehouse from a historical
+extract and apply two daily updates. We ran the TPC-DI workload once at
+each of four scale factors (3, 5, 10 and 15), measuring both the time between
+database checkpoints and the time to complete all checks.
 
-All three batches completed at scale factors 3, 5, 10 and 15.
-Historical throughput ranged from about 19,100 to 24,200 source
-records per second. The two audits consumed an increasing share of
-runner time, from 37.4\% at SF~3 to 59.9\% at SF~15. SF~3 and SF~5
-passed all expected audit checks. SF~10 and SF~15 retained customer
-mismatches and yielded diagnostic scores. Independent warehouse
-verification passed at all four scales.
+The historical load processed 4.54 million records in 198 seconds at SF~3
+and 24.16 million in 1,262 seconds at SF~15. Over the same range, the two
+audits grew from 37\% to 60\% of total runtime. All eight updates finished
+within the benchmark's 30-minute minimum scoring interval. Consequently,
+the number of records in each update determined its scored throughput.
+
+SF~3 and SF~5 passed all 258 final audit checks and earned provisional
+scores of 502 and 670 records per second. At SF~10 and SF~15 the recorded
+birth-date alerts differed from the generator's expectations. At SF~10
+inconsistent handling of spaces in names also affected customer matching.
+We report the two larger runs for diagnosis only.
 
 \textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
 incremental loading, experimental evaluation.
 
-\chapter*{Abbreviations}
-\addcontentsline{toc}{chapter}{Abbreviations}
+
+\section*{Abbreviations}
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 Abbreviation & Meaning\\
@@ -82,13 +84,5 @@ TPC-DI & TPC Benchmark DI (Data Integration)\\
 \end{tabularx}
 
 \tableofcontents
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{List of Figures}
-\listoffigures
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{List of Tables}
-\listoftables
 \clearpage
 \pagenumbering{arabic}

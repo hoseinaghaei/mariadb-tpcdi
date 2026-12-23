@@ -3,8 +3,7 @@
 \subsection{Recorded observations and benchmark checks}
 The \code{Audit} table stores expectations supplied by DIGen. \code{DImessages}
 stores observations from the implementation, including alerts, status messages,
-validation counts, visibility counts and PCRs. These carry different kinds of
-evidence. A business-rule alert can be expected and correct. For example, an
+validation counts, visibility counts and PCRs. A business-rule alert can be expected and correct. For example, an
 invalid-tier test compares the number of such alerts with the source audit
 expectation. A process that silently discards alerts can populate every
 warehouse table and still fail the audit.
@@ -46,25 +45,17 @@ database timestamps.
 \diagram[Checkpoint and audit sequence]{timeline}{Measured checkpoint sequence and audit placement in the implementation. Distances are schematic. Validation precedes each PCR. Visibility observations span both updates, and the intermediate audit contributes to the second update interval.}{fig:timeline}
 
 \subsection{Independent verification and evidence}
-The phase modules provide verification queries beyond the execution checks.
-\code{verify\_di.py} runs the applicable source, historical or complete-run
-checks and returns nonzero on failures. Queries that would append verification
-messages can be run in a transaction and rolled back. Historical verification
-also compares the saved validation snapshot with a recomputation and checks
-that \code{DImessages} is unchanged. For a completed warehouse, Phase~11
-checks checkpoints, visibility, dimension history, trade closure and
-incremental market values. The measured path runs these independently of the
-Appendix~A query and records their exit status.
+For a completed warehouse, the verifier checks the checkpoints, visibility,
+dimension histories, trade closures and incremental market values. These
+checks complement Appendix~A. For example, an incorrect rolling high can
+leave both the market row count and its dimension references intact.
+The verifier recomputes the high and its date from the price history.
 
-Table~\ref{tab:evidence} summarizes the archived checks. In a normal measured run, Phase~11 captures the original final Appendix~A
-rows and the MariaDB client's exit status and error output. Phase~13 reuses
-that result for replay and does not rerun the final audit during independent
-warehouse verification. The structured Phase~11 report preserves the original
-checks at both checkpoints. Replay compares the observed test and batch pairs
-with the pairs derived independently from the adapted Appendices~A and B.
-Missing, duplicate or unexpected pairs make the audit evidence incomplete.
-Older or retrospective captures can contain a subsequent audit, documented
-by the origin recorded in \code{audit-status.json}.
+Phase~11 saves both audits, including the original final query output and
+client status. The measurement runner (Phase~13) checks coverage against
+the test and batch pairs derived from Appendices~A and~B. Missing, duplicate
+or unexpected pairs make the evidence incomplete. Table~\ref{tab:evidence}
+lists the files used for offline replay.
 
 \begin{table}[htbp]
 \centering\small
@@ -78,7 +69,7 @@ Archived output & Observation & What the observation can establish\\
 \code{phase11-report.json} & Original Batch~2 and final checks, with phase timings & Retains applicable mismatches and records where execution failed\\
 \code{audit.tsv}\newline\code{audit-client.json} & Original final audit rows and client outcome & Separates query failure from a successfully reported mismatch\\
 \code{expected.json}\newline\code{audit-status.json} & Expected test and batch pairs, coverage and origin & Establishes which checks were observed and when\\
-\code{execution.log}\newline\code{metadata.json} & Process diagnostics and collection context & Identifies where a run stopped and whether a capture was retrospective\\
+\code{metadata.json} & Run configuration and process outcomes & Identifies the environment and the independent verifier's exit status\\
 \bottomrule
 \end{tabularx}
 \caption{Evidence used to distinguish publication, visibility and audit outcomes.}

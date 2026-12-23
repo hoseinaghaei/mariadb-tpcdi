@@ -1,7 +1,16 @@
-\chapter{Reproduction and Evidence Index}
-The guide \code{report/REPRODUCE.md} describes generator installation and
-Docker setup. From the repository root, generate a source dataset and measure
-a new named warehouse. Use a fresh trial name for each repetition.
+\chapter*{Reproduction and Evidence Index}
+\addcontentsline{toc}{chapter}{Reproduction and Evidence Index}
+Check the four archived runs offline with the first command below.
+The second exports the measurements to a fresh CSV file.
+
+\begin{verbatim}
+python3 -B scripts/check_coursework.py --final
+python3 measure_di.py --export results/comparison.csv
+\end{verbatim}
+
+For a new experiment, follow \code{report/REPRODUCE.md} to install the
+licensed generator and set up Docker. From the project root, run the
+following commands with a unique trial name.
 
 \begin{verbatim}
 python3 benchmark_di.py --scale 3 --phase 2 --keep
@@ -9,27 +18,19 @@ python3 verify_di.py --scale 3 --phase 2
 python3 measure_di.py --scale 3 --trial submission1
 \end{verbatim}
 
-Use the run identifier printed by the runner to replay an archived
-measurement. Export to a fresh CSV path, run the database-independent
-suite with the integration variables unset, and build the report with
-XeLaTeX and latexmk.
+Replace \code{RUN-ID} with the printed identifier or an entry from
+Table~\ref{tab:ids}. The remaining commands run the tests and rebuild the
+PDF with XeLaTeX and latexmk.
 
 \begin{verbatim}
 python3 measure_di.py --replay results/phase13/RUN-ID
-python3 measure_di.py --export results/comparison.csv
 python3 -B -m unittest discover -s tests -v
 bash reportTPCDI/build.sh
 \end{verbatim}
 
-The evidence folders in Table~\ref{tab:ids} contain original DIGen counts,
-checkpoint timestamps, validation and visibility messages, and the audit
-records described in Table~\ref{tab:evidence}. The phase reports record
-loader timings. The metadata and resource CSV describe the runtime
-environment and sampled resource use. A replay of an invalid measurement can
-reproduce the saved diagnostic score and still return exit status~1.
-The archive checker treats exact reproduction as success. The diagnostic notes in \path{report/diagnostics/} document the customer
-and audit-cost investigations. The aggregate campaign note records the
-market checks from the execution logs.
+Replay returns status~1 for the invalid SF~10 and SF~15 measurements.
+The archive checker treats exact reproduction of these outcomes as success.
+See \path{report/diagnostics/} for the customer checks and audit timings.
 
 \begin{table}[htbp]
 \centering\small

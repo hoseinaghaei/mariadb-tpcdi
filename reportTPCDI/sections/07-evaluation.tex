@@ -58,19 +58,134 @@ memory includes file cache. Host measurements cover the whole machine.}
 \label{tab:resources}
 \end{table}
 
-The recorded database footprint grew from 1.91 to 8.21~GiB while peak
-container memory rose from 1.53 to 2.35~GiB. The largest observed swap use was
-at SF~10, which also had the lowest available host memory
-(Table~\ref{tab:resources}). Cache state and background container activity
-were uncontrolled, so memory pressure varied across runs.
+Peak container memory rose from 1.53 to 2.35~GiB. Host swap use peaked
+at SF~10, when available host memory was lowest (Table~\ref{tab:resources}).
 
 \FloatBarrier
-\section{Execution times and throughput}
-Table~\ref{tab:elapsed} and Figure~\ref{fig:elapsed} use the saved PCRs. Wall
-time spans the runner from source verification through final evidence
-collection, excluding data generation. The Batch~2 audit is inside the second
-update interval and the final audit is outside it. Both audit times are
-already included in wall time.
+\section{ETL performance and scalability}
+We measure ETL work directly from the loader timings. For the historical
+batch we sum the six loaders in Table~\ref{tab:historical-times}, including
+their internal checks. For each update we sum file staging and the SQL
+steps that transform and write the data. We report the separate
+Appendix~B validation queries alongside these steps. The ETL totals
+exclude those queries and both Appendix~A audits.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Historical loader & SF~3 & SF~5 & SF~10 & SF~15\\
+\midrule
+Reference tables & \trial{3}{phase-4} & \trial{5}{phase-4} & \trial{10}{phase-4} & \trial{15}{phase-4}\\
+Broker dimension & \trial{3}{phase-5} & \trial{5}{phase-5} & \trial{10}{phase-5} & \trial{15}{phase-5}\\
+FINWIRE & \trial{3}{phase-6} & \trial{5}{phase-6} & \trial{10}{phase-6} & \trial{15}{phase-6}\\
+Prospects, customers and accounts & \trial{3}{phase-7} & \trial{5}{phase-7} & \trial{10}{phase-7} & \trial{15}{phase-7}\\
+Trades and fact tables & \trial{3}{phase-8} & \trial{5}{phase-8} & \trial{10}{phase-8} & \trial{15}{phase-8}\\
+Market history & \trial{3}{phase-9} & \trial{5}{phase-9} & \trial{10}{phase-9} & \trial{15}{phase-9}\\
+\midrule
+All historical loaders & \trial{3}{loaders} & \trial{5}{loaders} & \trial{10}{loaders} & \trial{15}{loaders}\\
+\bottomrule
+\end{tabular}
+\caption[Historical loader timings]{Historical loader timings in seconds
+from Phase~10. The PCR interval also covers work outside these loaders.}
+\label{tab:historical-times}
+\end{table}
+
+Reference loading took about 3.5 seconds at each scale. Trades and facts
+were the largest historical component at every scale
+(Table~\ref{tab:historical-times}). Market history grew from 61.13 to
+353.13 seconds. Its time increased by about 30\% from SF~10 to SF~15,
+less than the increase in source rows. Over that step, the prospect,
+customer and account loader more than doubled, from 148.86 to 310.17
+seconds. That loader includes matching prospects and reconstructing
+dimension histories. The timings locate the growth in this stage
+without isolating an individual query.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Batch 2} & \multicolumn{3}{c}{Batch 3}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Scale & Staging & SQL & Validation & Staging & SQL & Validation\\
+\midrule
+3 & \trial{3}{stage-a} & \trial{3}{sql-a} & \trial{3}{validation-a} & \trial{3}{stage-b} & \trial{3}{sql-b} & \trial{3}{validation-b}\\
+5 & \trial{5}{stage-a} & \trial{5}{sql-a} & \trial{5}{validation-a} & \trial{5}{stage-b} & \trial{5}{sql-b} & \trial{5}{validation-b}\\
+10 & \trial{10}{stage-a} & \trial{10}{sql-a} & \trial{10}{validation-a} & \trial{10}{stage-b} & \trial{10}{sql-b} & \trial{10}{validation-b}\\
+15 & \trial{15}{stage-a} & \trial{15}{sql-a} & \trial{15}{validation-a} & \trial{15}{stage-b} & \trial{15}{sql-b} & \trial{15}{validation-b}\\
+\bottomrule
+\end{tabular}
+\caption{Incremental timings in seconds. Only staging and transformation
+SQL contribute to the ETL totals in Table~\ref{tab:audit-time}.}
+\label{tab:updates}
+\end{table}
+
+The transformation SQL took less time in Batch~3 than in Batch~2 at
+every scale (Table~\ref{tab:updates}). At SF~15 it took 66.85 seconds
+in Batch~3, including 59.42 seconds for market history. At that scale
+each update spent more time validating the warehouse than applying the
+changes. These timings explain why faster transformations alone have
+a limited effect on the time needed to complete a run.
+
+\FloatBarrier
+\section{Audit overhead}
+Wall time covers source verification through final evidence collection,
+excluding data generation. Table~\ref{tab:audit-time} compares the measured
+ETL steps with the two audit queries. The remaining time includes setup,
+index creation, validation, checkpoint publication and independent
+verification. Visibility queries run concurrently.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Appendix A audits} & & \\
+\cmidrule(lr){3-5}
+Scale & ETL & Intermediate & Final & Combined & Wall time & Audit share\\
+\midrule
+3 & \trial{3}{etl} & \trial{3}{audit-a} & \trial{3}{audit-b} & \trial{3}{audit-total} & \trial{3}{wall} & \trial{3}{audit-pct}\%\\
+5 & \trial{5}{etl} & \trial{5}{audit-a} & \trial{5}{audit-b} & \trial{5}{audit-total} & \trial{5}{wall} & \trial{5}{audit-pct}\%\\
+10 & \trial{10}{etl} & \trial{10}{audit-a} & \trial{10}{audit-b} & \trial{10}{audit-total} & \trial{10}{wall} & \trial{10}{audit-pct}\%\\
+15 & \trial{15}{etl} & \trial{15}{audit-a} & \trial{15}{audit-b} & \trial{15}{audit-total} & \trial{15}{wall} & \trial{15}{audit-pct}\%\\
+\bottomrule
+\end{tabular}
+\caption{Measured ETL and audit times in seconds. Audit share is the
+combined audit time divided by wall time. Totals use unrounded timings.}
+\label{tab:audit-time}
+\end{table}
+
+\diagram[ETL, audits and other work]{audit-wall}{Wall time by activity.
+End labels show the share spent on audits.}{fig:audit-wall}
+
+From SF~10 to SF~15, historical input grew by 51\% and the measured
+ETL steps took 54\% longer. Audit time grew by 106\%. Of the extra
+33.9 minutes spent completing the larger run, 23.5 minutes (69\%)
+went to the two audits.
+
+The demographic audit compares upper-cased, concatenated customer and
+prospect attributes. The SF~10 plan used a block nested-loop join.
+This plan compares blocks of customers with prospects using an expression
+over several columns. An index on an individual name cannot directly
+resolve that comparison. Multiplying the two populations gives an upper
+bound of 768 million possible pairs at SF~10 and 1.74 billion at SF~15.
+The number of possible pairs grew by a factor of 2.26, close to the
+2.06-fold increase in combined audit time.
+
+Timed samples of the SF~10 demographic comparison and a separate timing
+of the other audit branches put its cost at about 486--512 seconds of
+the 661-second final audit. These estimates come from isolated probes.
+The observed growth is consistent with the expensive SF~10 plan. The
+SF~15 result measures the whole audit, so it cannot establish a
+branch-level runtime or a scaling law.
+
+\FloatBarrier
+\section{TPC-DI performance metric}
+The benchmark uses the original checkpoint intervals in
+Table~\ref{tab:elapsed}. The intermediate audit starts after PCR~2
+and finishes before Batch~3 begins. It therefore occupies 1,367 of the
+1,524 seconds in the second update at SF~15 (Figure~\ref{fig:elapsed}).
+This explains why the interval is longer even though Batch~3 required
+less transformation time. The final audit runs after PCR~3.
 
 \begin{table}[htbp]
 \centering\small
@@ -96,15 +211,6 @@ interval. The second update includes the intermediate audit.}
 \label{fig:elapsed}
 \end{figure}
 
-Historical throughput stayed between about 19,100 and 24,200 source
-records/s. SF~5 had the highest observed rate. Fixed startup and
-reference-loading work is spread across more records at SF~5 than at SF~3,
-and SF~5 had more host memory available than the larger runs. Fixed costs
-and page reuse could contribute to the difference. One observation per scale
-cannot isolate their effects. From SF~10 to SF~15 the number of source records
-grew by about 51\% and historical time by 54\%. Historical throughput fell by
-about 2\%, consistent with nearly proportional scaling over those two workloads.
-
 \begin{table}[htbp]
 \centering\small
 \begin{tabular}{@{}rrrrrl@{}}
@@ -123,99 +229,26 @@ runs with audit mismatches and are invalid as benchmark results.}
 \label{tab:rates}
 \end{table}
 
-\FloatBarrier
-All eight update intervals were below 1,800 seconds, so the scoring
-denominator was identical for every update. The lower of the two update rates
-rose with the batch counts. This increase outweighed the modest decline in
-historical throughput at SF~10 and SF~15. Consequently the calculated values
-in Table~\ref{tab:rates} rise with scale even as wall time increases.
-
-\section{Performance bottlenecks and scalability}
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Historical loader & SF~3 & SF~5 & SF~10 & SF~15\\
-\midrule
-Reference tables & \trial{3}{phase-4} & \trial{5}{phase-4} & \trial{10}{phase-4} & \trial{15}{phase-4}\\
-Broker dimension & \trial{3}{phase-5} & \trial{5}{phase-5} & \trial{10}{phase-5} & \trial{15}{phase-5}\\
-FINWIRE & \trial{3}{phase-6} & \trial{5}{phase-6} & \trial{10}{phase-6} & \trial{15}{phase-6}\\
-Prospects, customers and accounts & \trial{3}{phase-7} & \trial{5}{phase-7} & \trial{10}{phase-7} & \trial{15}{phase-7}\\
-Trades and fact tables & \trial{3}{phase-8} & \trial{5}{phase-8} & \trial{10}{phase-8} & \trial{15}{phase-8}\\
-Market history & \trial{3}{phase-9} & \trial{5}{phase-9} & \trial{10}{phase-9} & \trial{15}{phase-9}\\
-\bottomrule
-\end{tabular}
-\caption[Historical loader timings]{Historical loader timings in seconds
-from Phase~10. The PCR interval also covers work outside these loaders.}
-\label{tab:historical-times}
-\end{table}
-
-Reference loading took about 3.5 seconds at each scale. Trades and facts
-were the largest historical component at every scale
-(Table~\ref{tab:historical-times}). Market history grew from 61.13 to
-353.13 seconds. Its time increased by about 30\% from SF~10 to SF~15,
-less than the increase in source rows. Over that step, the prospect,
-customer and account loader more than doubled, from 148.86 to 310.17
-seconds. That loader includes matching prospects and reconstructing
-dimension histories. The timings locate the growth in this stage
-without isolating an individual query.
-
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{@{}rrrr@{}}
-\toprule
-Scale & Intermediate audit (s) & Final audit (s) & Share of wall time\\
-\midrule
-3  & \trial{3}{audit-a} & \trial{3}{audit-b} & \trial{3}{audit-pct}\%\\
-5  & \trial{5}{audit-a} & \trial{5}{audit-b} & \trial{5}{audit-pct}\%\\
-10 & \trial{10}{audit-a} & \trial{10}{audit-b} & \trial{10}{audit-pct}\%\\
-15 & \trial{15}{audit-a} & \trial{15}{audit-b} & \trial{15}{audit-pct}\%\\
-\bottomrule
-\end{tabular}
-\caption[Audit duration and wall-time share]{Recorded audit durations.
-The share divides the sum of both audit durations by total runner wall time.}
-\label{tab:audit-time}
-\end{table}
-
-\diagram[Audit overhead and wall time]{audit-wall}{Runner wall time split
-into the two audits combined and all other runner time. End labels show
-the audit share.}{fig:audit-wall}
-
-Figure~\ref{fig:audit-wall} and Table~\ref{tab:audit-time} show that the
-combined audit share rose from 37.4\% at SF~3 to 59.9\% at SF~15.
-The intermediate audit occurs between PCR~2 and PCR~3 and alone accounts
-for about 89.7\% of the SF~15 second update interval. This explains much of
-the gap between update times without requiring a corresponding slowdown
-in transformation work. The final audit runs after PCR~3. The PCR-based
-scores retain the original second update interval, and both audits are
-already included in runner wall time.
-
-The demographic audit compares upper-cased, concatenated customer and
-prospect attributes. The SF~10 plan used a block nested-loop join.
-The final warehouse populations of 15,350 current customers and 50,059
-prospects imply 768,405,650 candidate pairs. At SF~15, 23,146 customers and
-75,089 prospects imply 1,738,009,994 pairs. The candidate space grew
-by a factor of about 2.26, while the combined audit duration grew by a
-factor of about 2.06. A product of two populations that both grow with
-scale can grow approximately with the square of scale.
-
-Timed samples of the SF~10 demographic comparison and a separate timing
-of the other audit branches put its cost at about 486--512 seconds of
-the 661-second final audit. These estimates come from isolated probes.
-The observed growth is consistent with the expensive SF~10 plan. The
-SF~15 result measures the whole audit, so it cannot establish a
-branch-level runtime or a scaling law.
+Historical throughput peaked at SF~5. Between SF~10 and SF~15, historical
+input grew by 51\% and the historical interval by 54\%, reducing throughput
+by about 2\%.
 
 \FloatBarrier
-\section{Correctness investigations and audit outcomes}
+At SF~15 the daily updates took 177 and 1,524 seconds. Their inputs
+differed by just two records and both rates round to 56.50 records/s.
+All eight updates used the 1,800-second denominator. Larger daily batches
+therefore raised the score even as historical throughput declined.
+
+\FloatBarrier
+\section{Correctness and limitations}
 \label{sec:correctness}
-Every run saved four PCRs, complete validation and audit coverage, and
-passing recorded visibility timing checks. Both the original final audit
-client and the separate warehouse verifier exited successfully at all
-four scales. The independent market check examined 47,736 incremental
-fact rows across the four runs and found zero discrepancies in the checks
-it performed. A successfully executed audit can return failed checks,
-as Table~\ref{tab:audit-results} shows.
+Each run recorded four PCRs and 24 validation messages per checkpoint.
+Visibility~1 ran twice per trial. Visibility~2 ran 3, 5, 13 and 24 times
+in order of increasing scale. All recorded gaps met the five-minute limit.
+
+Independent verification passed at every scale, including checks on
+47,736 incremental market rows. All audit failures concerned customers
+(Table~\ref{tab:audit-results}).
 
 \begin{table}[htbp]
 \centering\small
@@ -238,52 +271,22 @@ at its scale.}
 \end{table}
 
 \paragraph{Customer birth-date alerts.}
-Clause~4.6.4.5 flags a birth date strictly before the batch date minus 100
-calendar years or strictly after the batch date. The date for Batch~2
-was 8 July 2017, giving a cutoff of 8 July 1917. Direct checks of the
-original input and staging covered 50 SF~10 and 75 SF~15 customer records.
-At each scale none preceded the cutoff and one followed the batch date.
-Each warehouse recorded one alert. DIGen's counters expected one of each
-type, so the audit expected two alerts. The observed dates support the
-implemented calendar rule. The mechanism behind these DIGen counters
-remains unconfirmed.
+For Batch~2, Clause~4.6.4.5 requires alerts for births before 8 July
+1917 or after 8 July 2017. We checked all 50 customer records at SF~10
+and 75 at SF~15 in the input and staging tables. Each scale had one
+future date and none before the cutoff. Each warehouse recorded one
+alert. DIGen expected one of each type. The dates support our calendar
+rule, but the reason for the extra expected alert remains unknown.
 
 \paragraph{SF~10 customer demographics.}
-In the final warehouse, 12,060 current customers had an \code{AgencyID}
-and Appendix~A found 12,057 matching pairs. The three affected customer
-versions came from Batch~1. Each assigned prospect existed, and credit
-rating, net worth and marketing nameplate agreed under the audit's NULL
-handling.
+Appendix~A matched 12,057 of 12,060 customers with an assigned prospect.
+Three historical first names had matching trailing spaces in both sources.
+The XML parser strips them while the CSV loader preserves them. The
+loader's field comparisons ignore trailing spaces, but the audit concatenates
+fields, making the spaces internal. Preserving the XML spaces in a separate
+source comparison restored all three matches. The original audit still fails.
 
-The original XML and prospect CSV both contained matching trailing spaces
-in the three first names. The historical XML parser strips those spaces
-in \code{\_clean()}, while prospect loading preserves them. MariaDB's
-field-by-field comparison can still match the fields under the loader's
-collation. In Appendix~A, concatenation turns the remaining trailing
-padding into internal spaces and the resulting strings differ.
-
-A subsequent in-memory source comparison found 12,007 matching
-concatenated keys among 12,010 historical candidate pairs with the
-current parser. Preserving first-name whitespace changed three current
-first names and produced 12,010 matches. The totals refer to the
-historical baseline, while 12,057 of 12,060 describes the final warehouse.
-The source checks at SF~3, SF~5 and SF~15 did not exhibit these three
-discrepancies. The submitted parser still strips whitespace. The focused
-comparison identifies a possible correction. SF~10's original final audit
-remains 256/258, and SF~15 passed the final demographic check.
-
-\paragraph{Resolved transformation defects.}
-A two-episode watch fixture exposed a pairing error when a customer watched
-the same symbol more than once. The historical loader now pairs each
-activation with the next cancellation in event order. The fixture checks the
-two episodes and their placement keys. A separate incremental market fixture
-exposed duplicated earnings when several securities shared an issuer.
-The loader now aggregates EPS once per natural issuer and market quarter
-across company versions. An independent calculation sums the preceding four
-quarters for each fact and checks the rounded ratio against the stored value.
-The fixtures also cover absent earnings and a company version change. All four optimized measurements passed independent incremental market verification.
-
-\section{Remaining limitations}
+\subsection{Limits of the comparison}
 \label{sec:limitations}
 We import audit expectations during the historical load, while
 Clause~7.2.6.2 places the import in the automated audit phase. The intermediate
@@ -293,10 +296,9 @@ audit remains inside PCR~2--3. Appendix~B records whole seconds using
 The trade-date audit uses the closing batch for closed trades. Our loader
 follows that convention, while Clause~4.6.7.2 specifies the batch of first
 encounter. Historical watch lookups rank versions at inclusive boundaries.
-The DOB counter disagreements and SF~10 XML normalization discrepancy remain
-in the original audit evidence.
+The recorded visibility messages provide only an estimate of query
+start times during offline replay.
 
-Each scale has one optimized observation. Cache state, host swap and
-background activity varied, and SF~10 has different revision provenance.
-Offline replay verifies the arithmetic and classifications from saved evidence.
-Repeatability of elapsed times requires independent executions.
+One trial per scale cannot establish timing repeatability. Cache state,
+swap use and background activity varied. SF~10 also used uncommitted
+changes. Offline replay verifies the calculation and classification only.
