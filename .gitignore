@@ -31,6 +31,7 @@ digen_report.txt
 !/results/phase13/sf5-20261223T230229Z-acc52ee7/
 !/results/phase13/sf10-20261223T230804Z-3cd0505e/
 !/results/phase13/sf15-20261223T232342Z-1480e777/
+!/results/phase13/sf20-20261224T010333Z-f89ed453/
 /results/phase13/*/*
 !/results/phase13/*/metadata.json
 !/results/phase13/*/expected.json

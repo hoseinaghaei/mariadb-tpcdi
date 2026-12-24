@@ -1,8 +1,8 @@
 # What changed to reach the 24 December 2026 results
 
-At every scale factor (3, 5, 10 and 15) the warehouse now passes all 258
-Appendix A tests, and all four measurements are valid. Two audit bugs were
-fixed. Then the build was made 2.8–4.4 times faster on the measured
+At every scale factor (3, 5, 10, 15 and 20) the warehouse now passes all
+258 Appendix A tests, and all five measurements are valid. Three audit
+failures were fixed; the third appeared only at SF=20. Then the build was made 2.8–4.4 times faster on the measured
 interval, and 1.6–1.9 times faster on the wall clock, without changing the
 audit SQL.
 
@@ -12,10 +12,12 @@ audit SQL.
 | 5 | 258/258 → 258/258 | 1,203 | 376 → 132 s | 543 → 334 s |
 | 10 | 256/258 → 258/258 | 1,691 | 1,073 → 273 s | 1,613 → 936 s |
 | 15 | 257/258 → 258/258 | 1,966 | 1,995 → 455 s | 3,141 → 1,861 s |
+| 20 | 254/258 → 258/258 | 2,189 | 692 s, after only | 3,066 s, after only |
 
 All times come from the same Mac, one trial at a time:
 
-- "Before" audit results are the archived Linux campaign.
+- "Before" audit results are the archived Linux campaign. SF=20's is its
+  first run here (section 1.3).
 - "Before" times are trials run on this Mac with the two audit fixes in place
   and none of the performance work. The SF=15 "before" times exclude
   1,319 s during which the host was asleep.
@@ -28,8 +30,9 @@ The evidence is committed under `results/phase13/`:
 | 5 | `sf5-20261223T183115Z-3a2ecbe0` | `sf5-20261223T230229Z-acc52ee7` |
 | 10 | `sf10-20261223T184018Z-71585ca5` | `sf10-20261223T230804Z-3cd0505e` |
 | 15 | `sf15-20261223T190711Z-a60296f9` | `sf15-20261223T232342Z-1480e777` |
+| 20 | — | `sf20-20261224T010333Z-f89ed453` |
 
-## 1. Correctness: the two audit failures
+## 1. Correctness: the three audit failures
 
 ### 1.1 Batch 2 age-range alerts (failed at SF=10 and SF=15)
 
@@ -70,6 +73,40 @@ DIGen's name dictionary has both `Gale` and `Gale `.
   346–1,639 rows per scale factor. Batch 2/3 already kept them.
 - **Details:** [sf10-opt4-audit.md](diagnostics/sf10-opt4-audit.md).
 
+### 1.3 Watches placed before their security exists (failed at SF=20)
+
+The first SF=20 run failed four FactWatches tests, all from the same 22
+missing rows:
+
+- `FactWatches row count` (Batch 1);
+- `FactWatches active watches` (Batches 1–3), which counts cumulatively.
+
+Batch 1 held 4,803,396 watches, but the generator's `WH_ACTIVE` is
+4,803,418. The 22 missing activations were placed 1–9 days before their
+security's first FINWIRE record, which is dated 2017-06-29 or 2017-06-30.
+
+Clause 4.5.12.3 resolves the security "current at the time indicated by
+W_DTS", and for these watches there is none, so the join dropped them. Two
+audit tests then conflict:
+
+- the row count requires these watches;
+- `FactWatches SK_SecurityID` requires their security to be valid on
+  `DatePlaced`.
+
+- **Change.** A watch placed before its security's first record is dated
+  from that record, and its keys are resolved there
+  (`sql/di/15_factwatches.sql`). This departs from 4.5.12.3's
+  "SK_DateID_DatePlaced – set based on W_DTS", and it was chosen
+  explicitly. Every other watch keeps the date of `W_DTS`.
+- **Evidence.**
+  - Read-only on the failed SF=20 warehouse, the new rule resolves all
+    4,803,418 activations and moves exactly the 22.
+  - None of the 22 was ever cancelled, and every customer resolves on the
+    new date.
+  - At SF 3–15 every activation already resolved, so nothing moves there.
+- **Found by:** trial `sf20-20261224T000357Z-68ef1cf0`, which scored
+  254/258 and stays local.
+
 ## 2. Performance
 
 The full measurements, the scaling analysis and every step's time are in
@@ -103,7 +140,7 @@ Two ideas were tried and rejected:
 
 ## 4. How it was checked
 
-- **Audits.** Every final trial passes Appendix A 258/258, with the same 258
+- **Audits.** Every final trial, SF=20 included, passes Appendix A 258/258, with the same 258
   test/batch pairs as the baseline. Each passes the Batch 2 audit 201/201,
   read from its snapshot, and the independent warehouse checks.
 - **Replay.** Each trial replays to its saved `measurement.json`:

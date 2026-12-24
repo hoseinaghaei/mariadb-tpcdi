@@ -180,7 +180,7 @@ Unit tests cover:
 
 ## 6. Results
 
-All four final trials passed:
+All five final trials (SF 3, 5, 10, 15 and 20) passed:
 
 - every Appendix A test (258 of 258, complete coverage, the same 258
   test/batch pairs as the baseline);
@@ -195,12 +195,16 @@ All four final trials passed:
 | 5 | 376 → **132 s** | 2.8× | 206 → 100 s | 149 → 16 s | 543 → **334 s** | 1.6× |
 | 10 | 1,073 → **273 s** | 3.9× | 511 → 209 s | 504 → 31 s | 1,613 → **936 s** | 1.7× |
 | 15 | 1,995* → **455 s** | 4.4× | 847 → 353 s | 1,043* → 50 s | 3,141* → **1,861 s** | 1.7× |
+| 20 | **692 s**, final only | | 508 s | 83 s | **3,066 s** | |
 
 \* The SF=15 baseline trial ran while the Mac slept for 1,319 s
 (20:34:06–20:56:05, macOS power log) during PCR 2→3. Its raw figures were
 PCR 2→3 = 2,362 s, PCR 0→3 = 3,314 s and wall clock = 4,460 s. The starred
 values subtract the sleep. Step times use a monotonic clock that stops
 during sleep, so they need no adjustment.
+
+Before SF=20 was run, extrapolating SF 10–15 predicted about 650 s measured
+and 45–50 minutes wall clock. It took 692 s and 51 minutes.
 
 The measured interval now grows roughly linearly: from SF=3 to SF=15 its
 exponent fell from k ≈ 1.36 to k ≈ 1.10. The wall clock still grows with
@@ -456,3 +460,57 @@ To regenerate a step table:
 ```
 python3 -B scripts/step_timings.py baseline=results/phase13/<baseline trial> final=results/phase13/<final trial>
 ```
+
+#### SF=20
+
+The final code only; there is no baseline at this scale factor.
+
+| Step | final |
+|---|---:|
+| Whole run (wall clock) | 3065.7 |
+| PCR 0→1 (Batch 1) | 508.0 |
+| PCR 1→2 (Batch 2) | 101.0 |
+| PCR 2→3 (Batch 3) | 83.0 |
+| PCR 0→3 measured total | 692.0 |
+| Phase 4 reference tables | 1.7 |
+| Phase 5 DimBroker | 1.2 |
+| Phase 6 FINWIRE | 18.7 |
+| Phase 7 customers and accounts | 57.2 |
+| Phase 8 trades and facts | 353.2 |
+| Phase 9 market history | 442.1 |
+| · Phase 7 Prospect | 2.4 |
+| · Phase 7 DimCustomer | 42.4 |
+| · Phase 7 DimAccount | 3.3 |
+| · Phase 7 Prospect.IsCustomer | 0.4 |
+| · Phase 8 FactCashBalances | 43.3 |
+| · Phase 8 FactWatches | 192.1 |
+| · Phase 8 DimTrade | 229.2 |
+| · Phase 8 FactHoldings | 22.2 |
+| · Phase 9 stage | 65.7 |
+| · Phase 9 transform | 338.5 |
+| · Phase 9 publish | 37.1 |
+| Batch 2 staging | 2.9 |
+| · Batch 2 phase11_prospect.sql | 3.1 |
+| · Batch 2 phase11_customer.sql | 0.2 |
+| · Batch 2 phase11_account.sql | 0.2 |
+| · Batch 2 phase11_trade.sql | 4.1 |
+| · Batch 2 phase11_cash_holdings.sql | 2.2 |
+| · Batch 2 phase11_watches.sql | 2.2 |
+| · Batch 2 phase11_market.sql | 26.9 |
+| · Batch 2 11_prospect_iscustomer.sql | 0.7 |
+| Batch 2 validation | 38.5 |
+| Batch 2 total (to PCR) | 100.6 |
+| Batch 2 audit | 1726.8 |
+| Batch 3 staging | 2.7 |
+| · Batch 3 phase11_prospect.sql | 3.2 |
+| · Batch 3 phase11_customer.sql | 0.2 |
+| · Batch 3 phase11_account.sql | 0.1 |
+| · Batch 3 phase11_trade.sql | 2.8 |
+| · Batch 3 phase11_cash_holdings.sql | 1.8 |
+| · Batch 3 phase11_watches.sql | 1.8 |
+| · Batch 3 phase11_market.sql | 23.6 |
+| · Batch 3 11_prospect_iscustomer.sql | 0.6 |
+| Batch 3 validation | 45.8 |
+| Batch 3 total (to PCR) | 83.0 |
+| Batch 3 audit | 1611.5 |
+| Final audit OK | 258/258 |

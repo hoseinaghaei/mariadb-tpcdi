@@ -10,8 +10,8 @@ standard library.
 
 ## Latest results, 24 December 2026
 
-All four scale factors now pass every Appendix A test, and all four
-measurements are valid (provisional). They were measured on Apple silicon:
+All five scale factors (3, 5, 10, 15 and 20) now pass every Appendix A
+test, and all five measurements are valid (provisional). They were measured on Apple silicon:
 8 CPUs, 16 GiB RAM, with Docker given 8 CPUs and 11.7 GiB.
 
 | Scale | PCR 0–3 | Final audit | RPS | Interpretation |
@@ -20,6 +20,7 @@ measurements are valid (provisional). They were measured on Apple silicon:
 | [5](results/phase13/sf5-20261223T230229Z-acc52ee7/summary.md) | 132 s | 258/258 | 1,203 | Provisional |
 | [10](results/phase13/sf10-20261223T230804Z-3cd0505e/summary.md) | 273 s | 258/258 | 1,691 | Provisional |
 | [15](results/phase13/sf15-20261223T232342Z-1480e777/summary.md) | 455 s | 258/258 | 1,966 | Provisional |
+| [20](results/phase13/sf20-20261224T010333Z-f89ed453/summary.md) | 692 s | 258/258 | 2,189 | Provisional |
 
 Same machine, before and after the performance work:
 
@@ -31,15 +32,20 @@ Same machine, before and after the performance work:
 | 15 | 1,995 → 455 s | 3,141 → 1,861 s |
 
 The SF=15 "before" figures exclude 1,319 s during which the host was asleep.
+SF=20 was run only after the changes: 692 s measured and 3,066 s (51 min)
+wall clock.
 
 [What changed to reach these numbers](report/changes-december-2026.md)
 explains every change. The step-by-step timings are in
 [the performance report](report/performance-improvements.md). In short:
 
-- **Two audit failures fixed.**
+- **Three audit failures fixed.**
   - Batch 2 age-range alerts now use the generator's own audit clock. This
     departs from Clause 4.6.4.5 and is documented.
   - Customer first names keep their trailing spaces from the XML.
+  - At SF=20, 22 watches placed before their security's first FINWIRE
+    record are dated from that record. This departs from Clause 4.5.12.3
+    and is documented.
 - **Faster runs.**
   - Server tuning: 4 GiB buffer pool, hashed joins, READ COMMITTED.
   - An index on `DimBroker(BrokerID)`.

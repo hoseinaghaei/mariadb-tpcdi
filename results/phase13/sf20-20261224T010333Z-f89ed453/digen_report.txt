@@ -1,0 +1,15 @@
+TPC-DI Data Generation Report
+=============================
+
+Start Time: 2026-12-24T00:03:29+0000
+End Time: 2026-12-24T00:03:51+0000
+DIGen Version: 1.1.0
+Scale Factor: 20
+AuditTotalRecordsSummaryWriter - TotalRecords for Batch1: 32314854
+AuditTotalRecordsSummaryWriter - TotalRecords for Batch2: 135595
+AuditTotalRecordsSummaryWriter - TotalRecords for Batch3: 135594
+AuditTotalRecordsSummaryWriter - TotalRecords all Batches: 32586043 1676668.02 records/second
+
+Command options used: -o /staging/sf20 -sf 20 
+PDGF Version: PDGF v2.5_#1343_b4177
+Java version: Temurin 1.8.0_514
