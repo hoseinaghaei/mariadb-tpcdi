@@ -1,21 +1,23 @@
 \chapter{Conclusion}
-Our MariaDB and Python implementation completed the historical load and
-both incremental updates at all four selected scales. Versioned dimensions
-preserve the business context of trades, and each incremental transaction
-publishes the warehouse changes and its checkpoint together.
+The MariaDB and Python implementation completed the historical load and
+both incremental updates at SF~3, SF~5, SF~10 and SF~15. All four final runs
+passed complete Appendix~A audits and the independent warehouse checks.
+Their provisional combined throughput scores were 929, 1,203, 1,691 and
+1,966 records per second.
 
-Historical throughput ranged from about 19,100 to 24,200 source records/s.
-The audits consumed more of the runner's time as the workload grew, reaching
-about 60\% at SF~15. Larger datasets took longer to process but produced
-higher calculated throughput because the incremental denominator was fixed
-and the updates supplied more records.
+The final performance work reduced measured PCR 0--3 time by 2.8--4.4 times
+and wall-clock time by 1.6--1.9 times compared with the campaign baseline.
+The largest measured interval fell from 1,995 to 455 seconds at SF~15.
+Parallel historical phases, database configuration and indexing changes,
+and running the Batch~2 audit concurrently with Batch~3 contributed to the
+improvement. The audit durations and elapsed benchmark intervals are reported
+separately because the audit sessions overlap.
 
-SF~3 and SF~5 passed all expected audit checks and recorded provisional
-scores of 502 and 670. SF~10 and SF~15 completed with customer audit
-mismatches and recorded diagnostic scores of 855 and 1,040. The source
-and warehouse investigations traced the age-alert disagreements to a
-difference between observed dates and generator expectations, and the
-SF~10 demographic mismatch to inconsistent whitespace normalization.
-Independent verification passed on all four warehouses. The separate
-watch and market checks show the value of testing transformation details
-beyond the supplied audit.
+Two correctness changes resolved the earlier customer audit failures: the
+age-alert logic now follows the generator's audit clock, and the historical
+customer parser preserves source whitespace. Both choices and the existing
+closing-batch interpretation for closed trades differ from literal clauses
+in the TPC-DI specification and are disclosed in the report. The campaign
+has one optimized run per scale, so its timings do not establish
+repeatability. The quadratic demographic audit and slower concurrent steps
+remain opportunities for further investigation.

@@ -1,19 +1,16 @@
-\begin{tikzpicture}[x=1mm,y=1mm]
-\foreach \x in {0,20,40,60,80}{
-  \draw[lightgray] ({\x*1.4},0)--++(0,39);
-  \node[tag,below] at ({\x*1.4},0){\x};
+\begin{tikzpicture}[x=0.05mm,y=1mm]
+\foreach \x in {0,500,1000,1500,2000}{
+  \draw[lightgray] ({\x*0.05},0)--++(0,39);
+  \node[tag,below] at ({\x*0.05},0){\x};
 }
-\foreach \sf/\y in {3/33,5/24,10/15,15/6}{
-  \node[tag,anchor=east] at (-2,\y){SF \sf};
-  \pgfmathsetmacro{\auditend}{\trial{\sf}{audit-total}*1.4/60}
-  \pgfmathsetmacro{\wallend}{\trial{\sf}{wall}*1.4/60}
-  \fill[teal] (0,\y-2) rectangle (\auditend,\y+2);
-  \fill[lightgray] (\auditend,\y-2) rectangle (\wallend,\y+2);
-  \node[tag,anchor=west] at (\wallend+1,\y){\trial{\sf}{audit-pct}\%};
+\foreach \sf/\y/\auditduration/\walltime in {3/33/125.64/169.2,5/24/289.33/333.7,10/15/927.83/935.5,15/6/1958.18/1860.8}{
+  \node[tag,anchor=east] at (-120,\y){SF \sf};
+  \fill[teal] (0,\y-1) rectangle ({\auditduration*0.05},\y+1);
+  \fill[lightgray] (0,\y+2) rectangle ({\walltime*0.05},\y+4);
 }
-\node[tag] at (56,-8){Runner wall time (min)};
-\fill[teal] (0,44) rectangle ++(5,3);
-\node[tag,anchor=west] at (6,45.5){Both audits};
-\fill[lightgray] (50,44) rectangle ++(5,3);
-\node[tag,anchor=west] at (56,45.5){Other runner time};
+\node[tag] at (50,-8){Seconds (audit durations can overlap)};
+\fill[teal] (0,44) rectangle ++(5,2);
+\node[tag,anchor=west] at (6,45){Sum of audit session durations};
+\fill[lightgray] (50,44) rectangle ++(5,2);
+\node[tag,anchor=west] at (56,45){Whole-run wall time};
 \end{tikzpicture}

@@ -34,7 +34,7 @@ Aysha Hashmi & Riccardo Zamuner
 {\large Academic year 2026--2027\par}
 {\large 24 December 2026\par}
 \vspace{5mm}
-{\small\color{black!60} MariaDB 11.4.14 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
+{\small\color{black!60} MariaDB 11.4.13 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -48,13 +48,13 @@ batches. The implementation uses versioned dimensions, event-time key
 resolution, transactional publication of incremental batches and separate
 database sessions for visibility observations.
 
-All three batches completed at scale factors 3, 5, 10 and 15.
-Historical throughput ranged from about 19,100 to 24,200 source
-records per second. The two audits consumed an increasing share of
-runner time, from 37.4\% at SF~3 to 59.9\% at SF~15. SF~3 and SF~5
-passed all expected audit checks. SF~10 and SF~15 retained customer
-mismatches and yielded diagnostic scores. Independent warehouse
-verification passed at all four scales.
+All three batches completed at scale factors 3, 5, 10 and 15, and every
+final audit passed all 258 checks. The final provisional scores were 929,
+1,203, 1,691 and 1,966 records per second. Performance changes reduced the
+measured PCR 0--3 interval by 2.8--4.4 times and full-run wall time by
+1.6--1.9 times against the campaign baseline. The Batch~2 audit now runs
+beside Batch~3, separating its elapsed time from the measured update interval.
+Each optimized configuration was run once, so repeatability remains untested.
 
 \textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
 incremental loading, experimental evaluation.

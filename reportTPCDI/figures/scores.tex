@@ -1,12 +1,12 @@
 \begin{tikzpicture}[x=1mm,y=.86mm]
-\foreach \x in {0,100,200,300,400,500}{
- \draw[lightgray] ({.24*\x},1)--++(0,36);
- \node[tag,below] at ({.24*\x},1){\x};
+\foreach \x in {0,500,1000,1500,2000}{
+ \draw[lightgray] ({.055*\x},1)--++(0,36);
+ \node[tag,below] at ({.055*\x},1){\x};
 }
-\foreach \y/\name/\score in {32/{SF 3 / 1}/406,24/{SF 3 / 2}/396,16/{SF 5 / 1}/458,8/{SF 5 / 2}/386}{
- \node[tag,anchor=east] at (-2,\y){\name};
- \fill[teal] (0,\y-2) rectangle ({.24*\score},\y+2);
- \node[tag,anchor=west] at ({.24*\score},\y){\score};
+\foreach \y/\sf/\score in {32/3/929,24/5/1203,16/10/1691,8/15/1966}{
+ \node[tag,anchor=east] at (-2,\y){SF \sf};
+ \fill[teal] (0,\y-2) rectangle ({.055*\score},\y+2);
+ \node[tag,anchor=west] at ({.055*\score},\y){\score};
 }
-\node[tag] at (60,-8){TPC-DI records per second};
+\node[tag] at (55,-8){TPC-DI records per second};
 \end{tikzpicture}

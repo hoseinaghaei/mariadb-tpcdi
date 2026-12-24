@@ -12,12 +12,40 @@ The join predicates and output fields are unchanged. The optimization changes
 the order in which MariaDB accesses the rows.
 
 \paragraph{Buffer pool.}
-We start each MariaDB warehouse with a 1~GiB InnoDB buffer pool. The ETL
-repeatedly accesses data and index pages for the same dimensions and facts.
-Keeping more of that working set in memory can reduce disk reads. The
-larger pool also leaves less memory for sorts, concurrent queries and the
-host. This setting changes MariaDB's physical configuration and preserves
-the warehouse schema and transformation rules.
+The final campaign uses a 4~GiB InnoDB buffer pool, a 1~GiB redo log and
+256~MiB temporary tables. The ETL repeatedly accesses data and index pages
+for dimensions and facts; a larger pool can reduce disk reads. These settings
+also reserve more memory for MariaDB and leave less for the host. Validation
+per batch fell from roughly 60 to 23 seconds at SF~15, and incremental market
+SQL fell from roughly 34 to 17 seconds.
+
+\paragraph{Hashed joins and lookup indexes.}
+MariaDB's \code{join\_cache\_level=4} enables hashed joins for large
+equality lookups. Together with an index on \code{DimBroker(BrokerID)},
+this reduced the SF~15 Phase~7 broker lookup from 186 seconds to about
+2.3 seconds. A larger \code{join\_buffer\_size} alone made no meaningful
+difference. Since the join setting can produce a worse plan for some
+queries, the independent market verifier explicitly uses level 2.
+
+Shared lookup indexes are built before their consuming phases run in
+parallel. This avoids metadata-lock waits when a phase reads a table while
+another session builds an index on it.
+
+\paragraph{Parallel historical phases and fact loading.}
+Phase~10 now schedules historical loaders by dependency: Phases~5 and 6
+follow Phase~4; Phase~7 follows Phase~5; Phase~9 follows Phase~6; and
+Phase~8 starts after Phases~6 and 7. Inside Phase~8, five source files load
+concurrently and transformation work runs in three dependency-safe chains.
+At SF~15, the historical PCR interval fell from 847 to 353 seconds with the
+combined changes. Phase durations overlap and cannot be summed as total ETL
+time.
+
+\paragraph{Concurrent Batch~2 audit.}
+The Batch~2 audit now reads a consistent snapshot while Batch~3 runs. The
+runner takes the snapshot after PCR~2, starts the audit session, and then
+processes Batch~3. At SF~15, the PCR 2--3 interval fell from 1,043 to
+50 seconds. Audit work still appears in whole-run wall time; the audit and
+ETL elapsed durations overlap.
 
 \paragraph{Annual market extrema.}
 The historical load calculates the high and low over the preceding year

@@ -28,8 +28,10 @@ score is truncated to an integer.
 For an update shorter than 1,800 seconds, a shorter runtime leaves the rate
 unchanged at a fixed source count. Either update exceeding 3,600 seconds
 disqualifies the run (Clause~7.2.2). Generation, work before PCR~0 and the
-final audit after PCR~3 lie outside the three intervals. The Batch~2 audit
-occurs after PCR~2 and remains part of $E_3$.
+final audit after PCR~3 lie outside the three intervals. In the final
+campaign, the Batch~2 audit uses a consistent snapshot and runs concurrently
+with Batch~3. Its elapsed duration therefore does not add to $E_3$, although
+it contributes to full runner wall time.
 
 We record execution, audit and verification outcomes separately. A measured run
 with complete passing evidence and valid timings receives a provisional score.

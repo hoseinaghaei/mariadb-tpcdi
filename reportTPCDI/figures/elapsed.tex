@@ -1,6 +1,6 @@
 \begin{tikzpicture}[x=1mm,y=1mm]
-\def\axisMax{60}
-\foreach \x in {0,15,30,45,60}{
+\def\axisMax{8}
+\foreach \x in {0,2,4,6,8}{
   \draw[lightgray] ({\x/\axisMax*115},0)--++(0,39);
   \node[tag,below] at ({\x/\axisMax*115},0){\pgfmathprintnumber{\x}};
 }
