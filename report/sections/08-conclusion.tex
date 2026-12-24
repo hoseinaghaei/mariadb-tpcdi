@@ -1,19 +1,24 @@
 \chapter{Conclusion}
-\section{Summary and Main Findings}
-The implementation combines heterogeneous brokerage extracts into a
-versioned warehouse and applies daily updates with atomic publication.
-Temporal joins and account cascades preserve the event context of trades
-while independent visibility and audit queries characterize the published
-warehouse. The seven initial executions distinguish incomplete processing,
-complete processing with an audit mismatch and complete processing with all
-expected audit rows passing.
+The five MacBook trials completed all three batches and passed every
+applicable audit check. The largest trial loaded 32.3 million historical
+records and applied two updates of about 136,000 records each. Its
+provisional score was 2,189 records per second.
 
-The corrected SF~3 and SF~4 runs establish two provisional baselines.
-The SF~4 trial scored higher despite taking longer because the incremental
-denominator remained fixed.
-\section{Remaining Evaluation}
-The next comparison needs a fresh SF~5 run
-with the same corrections. Repetitions under comparable host conditions
-and a defensible reference scale with three smaller comparison points
-are still needed. The SF~6 and SF~7 discrepancies limit which generated
-inputs can support that comparison.
+Parallel execution changed where the system spent its time. At SF~10,
+the interval between the first and last checkpoints fell from 1,073 to
+273 seconds. The complete run fell from 1,613 to 935 seconds. Running the
+intermediate audit concurrently allowed the warehouse to reach its final
+state sooner, while the cost of verifying that state remained substantial.
+
+At SF~20, market history occupied most of the historical load, and the
+final audit alone took more than twice as long as all three checkpoint
+intervals combined. These measurements suggest different priorities
+depending on when the warehouse is needed. Faster market processing would
+help publish the historical data sooner. Faster audit queries would shorten
+the wait for a verified result.
+
+The scores rose with scale even as historical throughput declined. All
+updates used the same minimum scoring interval, so their larger source
+counts drove the increase. For estimating the time required to repeat a
+complete experiment, the wall times in Table~\ref{tab:elapsed} are the
+more informative measure.

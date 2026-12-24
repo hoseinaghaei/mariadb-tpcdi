@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import check_inputs
+from scripts.diagnostics import check_inputs
 
 
 class InputChecks(unittest.TestCase):

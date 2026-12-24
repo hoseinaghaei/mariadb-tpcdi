@@ -1,7 +1,6 @@
 """Phase 6 -- FINWIRE into DimCompany, DimSecurity and Financial.
 
-Plan step 6. Report: report/phases/phase-06-finwire.md
-Parsing: tpcdi/finwire.py       Layouts: report/file-to-table-mapping.md section 4
+Parsing: tpcdi/finwire.py       Layouts: docs/file-to-table-mapping.md section 4
 SQL: sql/di/04_finwire_stage.sql, sql/di/05_finwire_transform.sql
 
 Why all 203 files are read in one pass: not because 46 MB is large, but

@@ -1,6 +1,5 @@
 """Phase 7 -- CustomerMgmt.xml into DimCustomer and DimAccount.
 
-Plan step 7. Report: report/phases/phase-07-customer.md
 Parsing: tpcdi/customermgmt.py
 SQL: sql/di/06_customer_stage.sql, sql/di/07_customer_events.sql
 
@@ -181,7 +180,7 @@ def _derive_events(ctr):
     print(f"  {total} events ({derived} derived) in {time.time() - started:.1f}s")
     # While this is zero the statement fits in memory.  The moment it is not,
     # the single-statement approach needs revisiting -- see
-    # report/file-to-table-mapping.md section 5.
+    # docs/file-to-table-mapping.md section 5.
     print(f"  internal temp tables spilled to disk: {spilled}")
 
 

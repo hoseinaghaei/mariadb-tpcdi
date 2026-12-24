@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x in {0,10,20,30,40,50}{
+ \draw[lightgray] ({2.1*\x},0)--++(0,46);
+ \node[tag,below] at ({2.1*\x},0){\x};
+}
+\foreach \sf/\y in {3/42,5/33,10/24,15/15,20/6}{
+ \node[tag,anchor=east] at (-2,\y){SF \sf};
+ \foreach \k/\dy/\col in {wall/2.5/ink,audit-b/0/teal!70,pcr/-2.5/orange!80!black}{
+   \fill[\col] (0,\y+\dy-1) rectangle ({2.1*\trial{\sf}{\k}/60},\y+\dy+1);
+ }
+}
+\foreach \x/\col/\name in {0/ink/Whole run,40/teal!70/Final audit,80/orange!80!black/PCR 0--3}{
+ \fill[\col] (\x,50) rectangle ++(5,3);
+ \node[tag,anchor=west] at (\x+6,51.5){\name};
+}
+\node[tag] at (53,-8){Elapsed time (min)};
+\end{tikzpicture}

@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from scripts.check_source_consistency import (
+from scripts.diagnostics.check_source_consistency import (
     calendar_cutoff, check_dob, check_watches, dob_counts, inspect_source, securities,
 )
 

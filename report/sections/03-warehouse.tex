@@ -8,7 +8,7 @@ trades, market facts represent security-days, and watch facts represent watch
 episodes. Figure~\ref{fig:schema} emphasizes the relationships that retain the
 context of a business event. Table~\ref{tab:warehouse} gives the complete inventory.
 
-\diagram{schema}{Selected logical warehouse relationships. Arrows point to referenced entities. Holdings relate to two trade identifiers and also carry dimension keys. Date and time roles appear in Table~\ref{tab:warehouse}.}{fig:schema}
+\diagram[Warehouse relationships]{schema}{Selected logical warehouse relationships. Arrows point to referenced entities. Holdings relate to two trade identifiers and also carry dimension keys. Date and time roles appear in Table~\ref{tab:warehouse}.}{fig:schema}
 
 The DDL creates twenty InnoDB tables and maps benchmark types to MariaDB
 integer, decimal and variable-length character types. Identifiers that exceed
@@ -65,7 +65,7 @@ version's end date. The usual interval is $[\mathrm{EffectiveDate},
 \code{9999-12-31} sentinel. Date and time dimensions use source-supplied keys.
 The date on the fact determines the version used by an as-of join. The historical
 watch loader has a distinct boundary predicate discussed in
-Section~\ref{sec:implementation-limitations}.
+Section~\ref{sec:limitations}.
 
 \code{BatchID} identifies an integration batch, whereas effective dates
 describe business history. A historical batch can produce many dated versions
@@ -81,4 +81,4 @@ A trade opened on 30 June keeps keys 301 and 101. A trade opened on 1 July
 resolves to keys 302 and 102. Linking the old trade to the new account would
 change the business context of an already recorded event.
 
-\diagram{scd}{Illustrative SCD Type 2 cascade with fictional identifiers. Each segment includes its start date and excludes its end date. The new account version references the new customer surrogate key.}{fig:scd}
+\diagram[Customer and account version history]{scd}{Illustrative SCD Type 2 cascade with fictional identifiers. Each segment includes its start date and excludes its end date. The new account version references the new customer surrogate key.}{fig:scd}

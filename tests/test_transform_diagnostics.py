@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from decimal import Decimal
 
-from scripts.check_transformations import market, quarter, watch_patterns
+from scripts.diagnostics.check_transformations import market, quarter, watch_patterns
 
 
 class TransformationTests(unittest.TestCase):

@@ -1,6 +1,5 @@
 """Phase 2 -- generate the source data with DIGen.
 
-Plan step 2. Report: report/phases/phase-02-generate-source-data.md
 """
 import os
 import subprocess

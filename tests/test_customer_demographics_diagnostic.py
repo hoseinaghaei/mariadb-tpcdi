@@ -23,7 +23,7 @@ class DemographicsDiagnosticTests(unittest.TestCase):
     def test_aggregate_diagnostic_preserves_warehouse(self):
         ctr = os.environ['TPCDI_DIAGNOSTIC_CONTAINER']
         before = mariadb(ctr, tabs=True, sql='CHECKSUM TABLE Prospect, DimCustomer, DImessages')
-        proc = subprocess.run([sys.executable, 'scripts/check_customer_demographics.py', '--container', ctr],
+        proc = subprocess.run([sys.executable, 'scripts/diagnostics/check_customer_demographics.py', '--container', ctr],
                               text=True, capture_output=True, check=True)
         result = dict(line.split('\t') for line in proc.stdout.strip().splitlines())
         self.assertIn('audit_matching_pairs', result)

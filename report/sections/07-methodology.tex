@@ -1,19 +1,23 @@
-\section{Trial design}
+\section{Experimental methodology}
 \label{sec:evaluation}
-The measurement runner starts each trial with a fresh warehouse. Repetitions
-at a fixed scale reuse the same verified source files. A separate trial name
-gives each run its own warehouse and evidence. Record the software revision,
-database version, CPU, memory, Docker resources and source and warehouse sizes
-when comparing trials. Elapsed times can also reflect host cache state and
-concurrent activity. Named trials sample resource use during execution.
+For each scale we selected one optimized trial with a fresh warehouse
+and verified DIGen input. Four earlier trials on the same host provide
+a baseline for the combined changes described in Section~\ref{sec:optimizations}.
+The experiments do not isolate the effect of individual changes.
 
-\section{Elapsed time and throughput}
+We record
+the implementation revision, software versions, source and warehouse sizes and
+sampled host and container resources. Phase~10 records elapsed time per
+historical loader. Phase~11 measures staging, transformations, validation,
+checkpoint publication, visibility and audit work. These wall-clock
+measurements help explain bottlenecks. Visibility runs concurrently, so its
+durations must not be added to the measured load intervals.
+
 Let $C_j$ be the recorded timestamp for PCR~$j$ and $R_j$ the source count
 for batch~$j$ from the original DIGen report. The calculator takes differences
-between consecutive timestamps and rounds positive elapsed seconds up to the
-next tenth. Thus $E_j=\lceil10(C_j-C_{j-1})\rceil/10$ for $j=1,2,3$ with
-differences in seconds. The specification combines historical throughput with the slower incremental
-throughput \cite[Clauses 7.5--7.6]{tpcdi}.
+between consecutive timestamps and rounds elapsed seconds up to the nearest
+tenth, so $E_j=\lceil 10(C_j-C_{j-1})\rceil/10$ for $j=1,2,3$.
+We calculate throughput as specified in Clauses~7.5--7.6~\cite{tpcdi}.
 \begin{equation*}
 \begin{gathered}
   T_H = \frac{R_1}{E_1},\qquad
@@ -22,37 +26,21 @@ throughput \cite[Clauses 7.5--7.6]{tpcdi}.
   \mathrm{TPC\_DI\_RPS} = \left\lfloor\sqrt{T_H\min(T_1,T_2)}\right\rfloor.
 \end{gathered}
 \end{equation*}
-Either incremental duration over 3,600 seconds disqualifies a run. Generation,
-initialization before PCR~0 and the final audit after PCR~3 lie outside these
-intervals. The Batch~2 audit stays inside the second incremental interval.
-The runner computes a score for each trial individually. For updates below 1,800 seconds, the throughput calculation uses the same
-denominator at a fixed source count, even when elapsed times differ.
+The slower update rate and historical throughput enter the geometric mean. The final
+score is truncated to an integer.
+For an update shorter than 1,800 seconds, a shorter runtime leaves the rate
+unchanged at a fixed source count. Either update exceeding 3,600 seconds
+disqualifies the run (Clause~7.2.2). Generation, work before PCR~0 and the
+final audit after PCR~3 lie outside the three intervals. In the final
+campaign, the Batch~2 audit uses a consistent snapshot and runs concurrently
+with Batch~3. Its elapsed duration therefore does not add to $E_3$, although
+it contributes to full runner wall time.
 
-\section{Interpreting scores}
-A provisional score for a new measured trial requires completed execution,
-valid timings and complete, passing audit and verification evidence. When an
-applicable audit mismatch is the only issue and the calculation is valid, the
-runner reports the score as diagnostic. Missing checkpoints, invalid timestamps
-or an update above the duration limit prevent scoring. When the evidence supports a calculation, saved batch durations and
-throughputs can still describe a completed run with audit mismatches.
-
-\section{Implementation limitations}
-\label{sec:implementation-limitations}
-The implementation loads DIGen audit expectations during the historical
-stage. The specification places the import in the automated audit phase
-\cite[Clause 7.2.6]{tpcdi}. The intermediate audit between PCR~2 and PCR~3
-adds time to the second measured update. The implementation assigns closed
-trades to their closing batch, as discussed in Section~\ref{sec:incremental}.
-
-Although \code{DImessages} can store fractional seconds, Appendix~B uses
-\code{CURRENT\_TIMESTAMP} without a fractional precision argument for PCRs.
-Rounding the measured differences cannot recover fractions that the database
-did not record. The detailed phase reports use an application clock and
-describe loader costs. The score uses the recorded PCR timestamps.
-
-Customer history uses day-level validity, so several management actions on
-the same day can contribute to one stored version. Generator DOB counters
-and calendar-based age checks can disagree. Trailing spaces can also affect
-the concatenated demographic comparisons in Appendix~A. These discrepancies
-belong in the audit record for each trial. The historical watch lookup uses
-inclusive date boundaries and ranks candidate versions when both match.
+We record execution, audit and verification outcomes separately. A measured run
+with complete passing evidence and valid timings receives a provisional score.
+If applicable audit mismatches are the only disqualifying issue, the runner
+classifies the measurement as invalid and retains a separate diagnostic score.
+Incomplete execution, missing coverage or invalid timings can leave the score
+unavailable. The coursework classification does not establish official
+TPC-DI compliance. Clause~7.2.6.7 requires every audit test to return
+\code{OK} for a valid benchmark run.

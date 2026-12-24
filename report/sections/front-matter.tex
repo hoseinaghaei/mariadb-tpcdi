@@ -32,34 +32,37 @@ Aysha Hashmi & Riccardo Zamuner
 {\large Esteban Zimanyi\par}
 \vspace{4mm}
 {\large Academic year 2026--2027\par}
-{\large 20 December 2026\par}
+{\large 24 December 2026\par}
 \vspace{5mm}
-{\small\color{black!60} MariaDB 11.4.14 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
+{\small\color{black!60} MariaDB 11.4.13 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
 \end{titlepage}
 
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-TPC-DI is a data integration benchmark that measures the work of building
-and maintaining a dimensional warehouse for a retail brokerage. A benchmark
-run loads historical data, applies two daily updates and checks the published
-warehouse using validation, visibility and audit queries. The workload combines
-delimited files, fixed-width records and XML.
+We built a retail brokerage warehouse in MariaDB and used Python to
+coordinate a historical load and two daily updates. We evaluated the
+implementation on one MacBook at five scale factors from 3 to 20. Each
+warehouse passed all 258 final audit checks and our independent verification.
 
-This project implements TPC-DI v1.1.0 in MariaDB. Python coordinates source
-generation, bulk ingestion and SQL execution. The SQL reconstructs dimension
-histories and resolves transactions against the versions in effect when they
-occurred. Each daily update publishes its warehouse changes and completion
-checkpoint in a single transaction. Separate database sessions observe the
-warehouse during the updates. The report describes the workload, the
-implementation and the method for checking correctness and measuring throughput.
+At SF~20 the historical load processed 32.3 million source records in
+508 seconds. Both updates together took 184 seconds. Completing the entire
+run took 51 minutes, including almost 27 minutes for the final audit.
+Running independent loaders in parallel and starting the intermediate
+audit on a consistent snapshot shortened the time between checkpoints.
+At SF~10 the measured interval fell from 1,073 to 273 seconds on the same
+machine. The wall time fell from about 27 to 16 minutes.
+
+Provisional scores ranged from 929 to 2,189 records per second. We explain
+how the minimum scoring interval for updates affects this trend and where
+the generator's audit expectations differ from the written specification.
 
 \textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
 incremental loading, experimental evaluation.
 
-\chapter*{Abbreviations}
-\addcontentsline{toc}{chapter}{Abbreviations}
+
+\section*{Abbreviations}
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 Abbreviation & Meaning\\
@@ -81,13 +84,5 @@ TPC-DI & TPC Benchmark DI (Data Integration)\\
 \end{tabularx}
 
 \tableofcontents
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{List of Figures}
-\listoffigures
-\clearpage
-\phantomsection
-\addcontentsline{toc}{chapter}{List of Tables}
-\listoftables
 \clearpage
 \pagenumbering{arabic}

@@ -23,7 +23,7 @@ ROOT = Path(db.ROOT)
 RESULTS = ROOT / "results" / "phase13"
 SQL = Path(db.APPENDIX_DIR)
 LIMITS = [
-    "Audit data loaded early. Intermediate audit included in PCR 2–3.",
+    "Audit data loaded early. The Batch 2 snapshot audit overlaps Batch 3.",
     "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
     "DimTrade uses closing batch. Historical watch date boundaries remain inclusive.",
 ]

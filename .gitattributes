@@ -3,3 +3,6 @@
 *.sh text eol=lf
 /results/phase13/*/digen_report.txt -whitespace
 /results/phase13/*/resources.csv whitespace=cr-at-eol
+/results/baseline/** -text
+/results/baseline/*/digen_report.txt -whitespace
+/results/baseline/*/resources.csv whitespace=cr-at-eol

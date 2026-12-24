@@ -1,6 +1,5 @@
 """Phase 4 -- load the Audit table and the reference tables.
 
-Plan step 4. Report: report/phases/phase-04-reference-data.md
 Load SQL: sql/di/02_load_reference.sql
 
 The Audit table goes in first, deliberately: it is the generator's own record

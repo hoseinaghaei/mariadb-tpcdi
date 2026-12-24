@@ -1,27 +1,30 @@
 \chapter{Introduction}
 \section{Project overview}
 A brokerage warehouse must connect transactions with the customer, account and
-security information that applied when each transaction occurred. The operational
-systems supply these records at different grains and in different formats. Data
-integration turns these records into a common analytical representation and
-preserves the historical context needed to interpret them. An otherwise plausible
-trade total can therefore conceal a warehouse error if the trades point to the
-wrong versions of their dimensions.
+security information that applied when each transaction occurred. For example, a customer may move after placing a trade. A report that
+groups past trades by the customer's current address would then assign the
+trade to the wrong region, even though its value and the total number of
+trades are correct. Preserving that history is a central problem in this
+workload.
 
-TPC-DI tests the work required to build and maintain such a warehouse. It specifies
+TPC-DI (TPC Benchmark DI) tests the work required to build and maintain such a warehouse. It specifies
 a repeatable workload from prepared source extracts to a dimensional target,
 including the transformations and observations needed to judge the result
 \cite[Clauses 0--1]{tpcdi}. This coursework implements that workload with Python,
-SQL and MariaDB.
+SQL and MariaDB. We use the queries in Appendices~A, B and~C of the TPC-DI standard to audit the warehouse, validate each load and observe data visibility, respectively.
 
-\section{Project objectives}
-The project implements the historical load, both incremental updates and the
-checks that accompany them. The measurement method addresses three questions.
-How does input volume affect each load interval? How much does elapsed time
-vary between trials at the same scale? Which validation and audit checks does
-each completed warehouse satisfy? The TPC standard also specifies execution,
-system, disclosure and audit requirements for official results
-\cite[Clauses 5--9]{tpcdi}.
+\section{Objectives and experimental scope}
+We compare the historical load, both daily updates and the cost of checking
+the warehouse at scale factors 3, 5, 10, 15 and 20. We use SF~20 as our
+practical reference and report one observation per scale. We measure
+elapsed time both between database checkpoints and across the full run.
+The intermediate audit overlaps the second update. A separate final
+audit begins after the last checkpoint.
+
+Chapter~\ref{chap:results} examines how each component scales and how the
+audit checks apply. We report coursework measurements. Official TPC results
+require conformity with the execution, system, disclosure and audit rules
+in the standard.
 
 \chapter{Benchmark and Warehouse Design}
 \section{TPC-DI workload}
@@ -39,12 +42,13 @@ capture (CDC) provides operation flags, sequence numbers and row images. The
 prospect feed instead supplies a full snapshot on each day and requires comparison
 against the previous target state.
 
-Validation records counts at the end of initialization and each load. A separate
+The validation queries record row counts at initialization and after each load.
+A separate
 session periodically observes the warehouse during the updates. The automated
 audit compares observations with expectations from the generator and checks
 warehouse properties. The combined throughput metric uses source record counts,
 elapsed checkpoint intervals and a minimum denominator for each update
-\cite[Clauses 6--7]{tpcdi}. Chapter~\ref{chap:measurement} defines the calculation.
+\cite[Clauses 6--7]{tpcdi}. Section~\ref{sec:evaluation} specifies its calculation.
 
 \begin{table}[H]
 \centering\small

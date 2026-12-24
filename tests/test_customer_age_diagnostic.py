@@ -6,7 +6,7 @@ from contextlib import redirect_stderr
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
-from scripts.check_customer_age import compare_customer_rows, main, read_audit
+from scripts.diagnostics.check_customer_age import compare_customer_rows, main, read_audit
 
 
 def row(dob):

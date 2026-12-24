@@ -1,6 +1,5 @@
 """Phase 3 -- create the twenty Data Warehouse tables.
 
-Plan step 3. Report: report/phases/phase-03-schema.md
 Schema: sql/di/01_schema.sql, transcribed from Clause 3.2.
 """
 import os
@@ -177,8 +176,7 @@ def verify(scale, c: Checks):
     inner, _ = run_appendix(ctr, "tpcdi_audit.innerjoin")
     c.want(len(full) >= 120, f"{len(full)} tests returned")
     # The two differ only in how MariaDB's missing FULL OUTER JOIN is handled.
-    # Agreement on a loaded warehouse is what turns the equivalence argument
-    # in report/phases/phase-03-schema.md section 6.1 into evidence.
+    # Compare both variants on the loaded warehouse.
     c.want(full == inner,
            "full-join emulation and inner-join simplification agree")
     audit_summary(full)

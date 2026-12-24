@@ -22,8 +22,12 @@ class CourseworkTests(unittest.TestCase):
             self.skipTest("Custom archive does not include the full campaign")
         package.build(self.archive)
         with ZipFile(self.archive) as z:
-            self.assertIn("reportTPCDI/reportTPCDI.pdf", z.namelist())
-            self.assertIn("reportTPCDI/main.tex", z.namelist())
+            self.assertEqual([name for name in z.namelist() if name.endswith(".pdf")],
+                             ["report/report.pdf"])
+            self.assertEqual(z.read("README.md"), (package.ROOT / "README.md").read_bytes())
+            self.assertIn("docs/REPRODUCE.md", z.namelist())
+            self.assertIn("results/selected-runs.json", z.namelist())
+            self.assertIn("report/main.tex", z.namelist())
             self.assertFalse(any(name.startswith("tools/Tools/") or name.endswith(".log")
                                  for name in z.namelist()))
             z.extractall(self.root)
@@ -31,7 +35,8 @@ class CourseworkTests(unittest.TestCase):
             verify.check(final=True)
             self.assertIn("provisional 1691", output.getvalue())
             self.assertIn("provisional 1966", output.getvalue())
-            self.assertIn("Reproduced 4 measurements", output.getvalue())
+            self.assertIn("provisional 2189", output.getvalue())
+            self.assertIn("Reproduced 5 measurements", output.getvalue())
             (self.root / "README.md").write_text("changed")
             with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
                 verify.check()

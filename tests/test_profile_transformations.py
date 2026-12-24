@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from scripts.profile_transformations import market, trade, validate
+from scripts.diagnostics.profile_transformations import market, trade, validate
 
 
 class ProfileTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class ProfileTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv('TPCDI_PROFILE_CONTAINER'), 'requires an explicit MariaDB trial')
     def test_leap_year_ties_and_changed_security_key(self):
         from tpcdi.common import mariadb
-        from scripts.profile_transformations import statements
+        from scripts.diagnostics.profile_transformations import statements
         from tpcdi.phase11_incremental import grouped_market_sql
 
         # Temporary tables shadow the database tables for just this connection.

@@ -6,7 +6,7 @@ pure text handling with no database in sight, which makes it testable on its
 own.
 
 Everything here is derived from Table 2.2.8 and written up, with the offsets
-worked out, in report/file-to-table-mapping.md section 4.
+worked out, in docs/file-to-table-mapping.md section 4.
 
 Two things the layout does that a naive reader gets wrong:
 
@@ -172,7 +172,7 @@ def parse_stream(lines):
 
     Order is not preserved deliberately: the SCD-2 transform sorts by PTS in
     SQL rather than trusting the order records arrive in.  See
-    report/file-to-table-mapping.md section 5.5.
+    docs/file-to-table-mapping.md section 5.5.
     """
     out = {k: [] for k in LAYOUTS}
     counts = {k: 0 for k in LAYOUTS}
