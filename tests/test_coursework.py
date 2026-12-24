@@ -29,8 +29,8 @@ class CourseworkTests(unittest.TestCase):
             z.extractall(self.root)
         with patch.object(verify, "ROOT", self.root), redirect_stdout(StringIO()) as output:
             verify.check(final=True)
-            self.assertIn("invalid diagnostic 855", output.getvalue())
-            self.assertIn("invalid diagnostic 1040", output.getvalue())
+            self.assertIn("provisional 1691", output.getvalue())
+            self.assertIn("provisional 1966", output.getvalue())
             self.assertIn("Reproduced 4 measurements", output.getvalue())
             (self.root / "README.md").write_text("changed")
             with self.assertRaisesRegex(ValueError, "Checksum mismatch"):

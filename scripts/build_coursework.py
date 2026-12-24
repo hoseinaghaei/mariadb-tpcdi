@@ -6,10 +6,10 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 FINAL_RUNS = (
-    "sf3-20261223T114705Z-7fdd472e",
-    "sf5-20261223T112307Z-217dd844",
-    "sf10-20261222T213652Z-d30a91bd",
-    "sf15-20261222T224046Z-811eeff4",
+    "sf3-20261223T225938Z-373c806d",
+    "sf5-20261223T230229Z-acc52ee7",
+    "sf10-20261223T230804Z-3cd0505e",
+    "sf15-20261223T232342Z-1480e777",
 )
 CODE = ("benchmark_di.py", "verify_di.py", "measure_di.py", "pyproject.toml",
         "diagnose_di.py", "scripts/check_inputs.py", "scripts/check_customer_days.py",
@@ -25,6 +25,7 @@ CODE = ("benchmark_di.py", "verify_di.py", "measure_di.py", "pyproject.toml",
         "reportTPCDI/figures/scd.tex", "reportTPCDI/figures/historical.tex",
         "reportTPCDI/figures/incremental.tex", "reportTPCDI/figures/timeline.tex",
         "reportTPCDI/figures/elapsed.tex", "reportTPCDI/figures/audit-wall.tex",
+        "reportTPCDI/figures/scores.tex",
         "reportTPCDI/figures/ulb-seal.png",
         "reportTPCDI/references.bib", "reportTPCDI/build.sh", "reportTPCDI/reportTPCDI.pdf",
         "report/diagnostics/sf10-opt4-audit.md",

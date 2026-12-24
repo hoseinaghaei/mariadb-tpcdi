@@ -57,8 +57,9 @@ for progress. The CSV includes all attempts and requires a new filename.
 - `measurement.json` uses DIGen source counts and successive PCR timestamps.
   Total seconds span PCR 0 to 3. Scoring rounds each interval up to a tenth,
   uses at least 1,800 seconds per update and rejects updates over 3,600
-  seconds. The intermediate audit stays in the second update. Wall times
-  in the phase reports help explain costs. Visibility overlaps the updates.
+  seconds. The Batch 2 audit reads a snapshot beside Batch 3, outside the
+  PCR 2–3 interval. Wall times in the phase reports help explain costs.
+  Visibility overlaps the updates.
 - `metadata.json` describes the host, Docker, versions and sizes.
   Named runs also record samples in `resources.csv`.
 
@@ -81,7 +82,7 @@ when replay matches the saved result exactly.
 unset TPCDI_INTEGRATION TPCDI_LOADED_SCALE TPCDI_PHASE11_STAGED_SCALE TPCDI_DIAGNOSTIC_CONTAINER
 python3 -B -m unittest discover -s tests -v
 python3 -B measure_di.py --export comparison.csv
-python3 -B measure_di.py --replay results/phase13/sf3-20261223T114705Z-7fdd472e
+python3 -B measure_di.py --replay results/phase13/sf3-20261223T225938Z-373c806d
 ```
 
 Use any included directory name in place of the SF3 example.

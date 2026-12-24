@@ -159,11 +159,11 @@ Two ideas were tried and rejected:
 
 ## 5. Still open
 
-- The coursework PDF, `reportTPCDI/experiment-values.tex` and the submission
-  ZIP (`FINAL_RUNS` in `scripts/build_coursework.py`) still describe the
-  earlier Linux campaign.
+- The coursework PDF (commit `200e7e9`) and the submission ZIP
+  (`FINAL_RUNS` in `scripts/build_coursework.py`) report the SF 3–15
+  trials. SF=20, and the early-watch rule it needed, are not yet in the PDF.
 - The demographic check in the audit is quadratic: about 950 s per audit at
-  SF=15. It is outside the measured interval now, but it still sets the
+  SF=15, and 1,610–1,730 s at SF=20. It is outside the measured interval now, but it still sets the
   whole-run time.
 - Some steps got slower and were not investigated further:
   - At SF=15, DimTrade went from 54 to 136 s and the Phase 9 transform from

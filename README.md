@@ -11,8 +11,8 @@ standard library.
 ## Latest results, 24 December 2026
 
 All five scale factors (3, 5, 10, 15 and 20) now pass every Appendix A
-test, and all five measurements are valid (provisional). They were measured on Apple silicon:
-8 CPUs, 16 GiB RAM, with Docker given 8 CPUs and 11.7 GiB.
+test, and all five measurements are valid (provisional). They were measured
+on Apple silicon: 8 CPUs, 16 GiB RAM, with Docker given 8 CPUs and 11.7 GiB.
 
 | Scale | PCR 0–3 | Final audit | RPS | Interpretation |
 |---|---:|---:|---:|---|
@@ -53,30 +53,32 @@ explains every change. The step-by-step timings are in
   - The Batch 2 audit reads a consistent snapshot beside Batch 3, so it is
     no longer inside the measured interval.
 
-Replay any of them offline:
+The [coursework report](reportTPCDI/reportTPCDI.pdf) and the submission ZIP
+report the SF 3–15 trials. SF=20 appears only here and in the reports under
+`report/`.
 
-```bash
-python3 -B measure_di.py --replay results/phase13/sf10-20261223T230804Z-3cd0505e
-```
+### Reproduce the measurements offline
 
-The [coursework report](reportTPCDI/reportTPCDI.pdf) and the submission
-ZIP (`scripts/build_coursework.py`) still describe the earlier campaign
-below. They have not been updated to these results.
-
-## Earlier campaign, as in the coursework report
-
-From the repository root, run the following commands. Neither requires
-Docker, the licensed generator or access to the original warehouses.
+From the repository root, run the following commands. None of them
+requires Docker, the licensed generator or access to the original
+warehouses.
 
 ```bash
 python3 -B scripts/check_coursework.py --final
 python3 -B -m unittest discover -s tests -v
+python3 -B measure_di.py --replay results/phase13/sf20-20261224T010333Z-f89ed453
 ```
 
-The first command recalculates the four archived measurements and checks
-them against the saved JSON. In an extracted submission it also verifies
-the ZIP contents against `SHA256SUMS`. A successful replay confirms that the
-saved data reproduce the reported calculation. It does not certify a TPC result.
+The first command recalculates the four reported measurements, SF 3–15,
+and checks them against the saved JSON. In an extracted submission it also
+verifies the ZIP contents against `SHA256SUMS`. A successful replay
+confirms that the saved data reproduce the reported calculation. It does
+not certify a TPC result.
+
+## Earlier campaign
+
+These trials are kept for comparison. Each one still replays with
+`measure_di.py --replay`.
 
 | Scale | PCR 0–3 | Final audit | RPS | Interpretation |
 |---|---:|---:|---:|---|
