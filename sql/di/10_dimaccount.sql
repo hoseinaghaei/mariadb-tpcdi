@@ -21,6 +21,11 @@
 -- account event -- NEW explicitly, the other two through the cascade.  So
 -- the boundaries are in the event stream and the dating picks them up.
 
+-- The broker lookup below, and phase11_account.sql, match on the natural key.
+-- Without an index that is every account event against every broker: 74 s at
+-- SF=15, growing with SF^1.9.  Clause 7.2.3.2 allows auxiliary structures.
+CREATE INDEX IF NOT EXISTS ix_dimbroker_brokerid ON DimBroker (BrokerID);
+
 INSERT INTO DimAccount
     (SK_AccountID, AccountID, SK_BrokerID, SK_CustomerID, Status, AccountDesc,
      TaxStatus, IsCurrent, BatchID, EffectiveDate, EndDate)

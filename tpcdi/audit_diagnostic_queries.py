@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import partial
 
-from scripts.check_source_consistency import check_dob
+from scripts.diagnostics.check_source_consistency import check_dob
 
 
 @dataclass(frozen=True)

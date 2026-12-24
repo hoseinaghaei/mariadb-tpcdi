@@ -48,6 +48,35 @@ class OrchestrationTests(unittest.TestCase):
             self.assertEqual(report['status'], 'failed')
             self.assertFalse(list(Path(folder).glob('*.lock')))
 
+    def assertLoadOrder(self, calls, tail):
+        """Schema first, every loader once and after what it reads, then tail."""
+        loaders = calls[1:-len(tail)]
+        self.assertEqual(calls[0], 3)
+        self.assertEqual(calls[-len(tail):], tail)
+        self.assertEqual(sorted(loaders), [4, 5, 6, 7, 8, 9])
+        for number, needs in p10.DEPENDS.items():
+            for need in needs:
+                self.assertLess(loaders.index(need), loaders.index(number))
+
+    def test_no_new_phase_starts_after_a_failure(self):
+        with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
+            calls = []
+            stack.enter_context(patch.object(p10, 'RESULTS', Path(folder)))
+            stack.enter_context(patch.object(p10, 'volume_exists', return_value=True))
+            stack.enter_context(patch.object(p10.phase03_schema, 'run'))
+            for mod in p10.LOADERS:
+                def fake(*a, n=mod.NUMBER, **k):
+                    calls.append(n)
+                    if n == 6:
+                        raise Fail('bad finwire')
+                stack.enter_context(patch.object(mod, 'run', side_effect=fake))
+            publish = stack.enter_context(patch.object(p10, 'publish_checkpoint'))
+            with self.assertRaisesRegex(Fail, 'Phase 6: bad finwire'):
+                p10.run(3, force=True)
+            self.assertNotIn(8, calls)
+            self.assertNotIn(9, calls)
+            publish.assert_not_called()
+
     def test_order_and_audit_rejection(self):
         with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
             calls = []
@@ -65,7 +94,7 @@ class OrchestrationTests(unittest.TestCase):
             stack.enter_context(patch.object(p10, 'inspect', side_effect=reject))
             with self.assertRaisesRegex(Fail, 'audit rejected'):
                 p10.run(3, force=True)
-            self.assertEqual(calls, [3, 4, 5, 6, 7, 8, 9, 'PCR1', 'audit'])
+            self.assertLoadOrder(calls, ['PCR1', 'audit'])
             self.assertEqual(json.loads(next(Path(folder).glob('*.json')).read_text())['status'], 'failed')
 
     def test_combined_run_defers_historical_audit_after_checkpoint(self):
@@ -80,7 +109,7 @@ class OrchestrationTests(unittest.TestCase):
             stack.enter_context(patch.object(p10, 'publish_checkpoint', side_effect=lambda c: calls.append('PCR1')))
             inspect = stack.enter_context(patch.object(p10, 'inspect'))
             p10.run(3, force=True, defer_audit=True)
-            self.assertEqual(calls, [3, 4, 5, 6, 7, 8, 9, 'PCR1'])
+            self.assertLoadOrder(calls, ['PCR1'])
             inspect.assert_not_called()
             self.assertEqual(json.loads(next(Path(folder).glob('*.json')).read_text())['status'],
                              'historical_loaded_audit_deferred')

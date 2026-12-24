@@ -23,22 +23,20 @@ class CourseworkTests(unittest.TestCase):
         package.build(self.archive)
         with ZipFile(self.archive) as z:
             self.assertEqual([name for name in z.namelist() if name.endswith(".pdf")],
-                             ["reportTPCDI/reportTPCDI.pdf"])
+                             ["report/report.pdf"])
             self.assertEqual(z.read("README.md"), (package.ROOT / "README.md").read_bytes())
-            self.assertEqual({name for name in z.namelist() if name.startswith("report/")}, {
-                "report/REPRODUCE.md",
-                "report/diagnostics/final-campaign-cross-checks.md",
-                "report/diagnostics/sf10-opt4-audit.md",
-            })
-            self.assertIn("reportTPCDI/main.tex", z.namelist())
+            self.assertIn("docs/REPRODUCE.md", z.namelist())
+            self.assertIn("results/selected-runs.json", z.namelist())
+            self.assertIn("report/main.tex", z.namelist())
             self.assertFalse(any(name.startswith("tools/Tools/") or name.endswith(".log")
                                  for name in z.namelist()))
             z.extractall(self.root)
         with patch.object(verify, "ROOT", self.root), redirect_stdout(StringIO()) as output:
             verify.check(final=True)
-            self.assertIn("invalid diagnostic 855", output.getvalue())
-            self.assertIn("invalid diagnostic 1040", output.getvalue())
-            self.assertIn("Reproduced 4 measurements", output.getvalue())
+            self.assertIn("provisional 1691", output.getvalue())
+            self.assertIn("provisional 1966", output.getvalue())
+            self.assertIn("provisional 2189", output.getvalue())
+            self.assertIn("Reproduced 5 measurements", output.getvalue())
             (self.root / "README.md").write_text("changed")
             with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
                 verify.check()

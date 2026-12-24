@@ -1,0 +1,24 @@
+\chapter{Conclusion}
+The five MacBook trials completed all three batches and passed every
+applicable audit check. The largest trial loaded 32.3 million historical
+records and applied two updates of about 136,000 records each. Its
+provisional score was 2,189 records per second.
+
+Parallel execution changed where the system spent its time. At SF~10,
+the interval between the first and last checkpoints fell from 1,073 to
+273 seconds. The complete run fell from 1,613 to 935 seconds. Running the
+intermediate audit concurrently allowed the warehouse to reach its final
+state sooner, while the cost of verifying that state remained substantial.
+
+At SF~20, market history occupied most of the historical load, and the
+final audit alone took more than twice as long as all three checkpoint
+intervals combined. These measurements suggest different priorities
+depending on when the warehouse is needed. Faster market processing would
+help publish the historical data sooner. Faster audit queries would shorten
+the wait for a verified result.
+
+The scores rose with scale even as historical throughput declined. All
+updates used the same minimum scoring interval, so their larger source
+counts drove the increase. For estimating the time required to repeat a
+complete experiment, the wall times in Table~\ref{tab:elapsed} are the
+more informative measure.

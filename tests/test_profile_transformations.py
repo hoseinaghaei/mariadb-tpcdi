@@ -3,7 +3,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from scripts.profile_transformations import market, trade, validate
+from scripts.diagnostics.profile_transformations import market, trade, validate
 
 
 class ProfileTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class ProfileTests(unittest.TestCase):
         for counts, grouped in [('1\t10\t10', True), ('2\t10\t10', False),
                                 ('1\t10\t9', False), ('0\t0\t0', False)]:
             with self.subTest(counts=counts), patch.object(phase11, 'mariadb', return_value=counts):
-                steps = dict(phase11._prepare_sql_steps(2, '2017-07-07', ctr='trial'))
+                steps = dict(phase11._prepare_sql_steps(2, '2017-07-07', '2018-09-11', ctr='trial'))
                 self.assertEqual('JOIN (\n SELECT Symbol,' in steps['phase11_market.sql'], grouped)
                 self.assertEqual('OVER normal_window' in steps['phase11_market.sql'], not grouped)
 
@@ -49,7 +49,7 @@ class ProfileTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv('TPCDI_PROFILE_CONTAINER'), 'requires an explicit MariaDB trial')
     def test_leap_year_ties_and_changed_security_key(self):
         from tpcdi.common import mariadb
-        from scripts.profile_transformations import statements
+        from scripts.diagnostics.profile_transformations import statements
         from tpcdi.phase11_incremental import grouped_market_sql
 
         # Temporary tables shadow the database tables for just this connection.

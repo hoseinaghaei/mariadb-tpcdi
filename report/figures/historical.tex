@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+\node[box] (init) at (12,23) {Schema\\PCR 0};
+\node[box] (ref) at (37,23) {Lookups\\and Audit};
+\node[box] (b) at (65,39) {Brokers};
+\node[box] (f) at (65,7) {FINWIRE};
+\node[box] (c) at (94,39) {Customers\\and accounts};
+\node[box] (t) at (123,23) {Trades\\and facts};
+\node[box] (m) at (105,7) {Market history};
+\node[strong] (end) at (145,7) {Validation\\PCR 1};
+\draw[flow] (init)--(ref);
+\draw[flow] (ref)|-(b);
+\draw[flow] (ref)|-(f);
+\draw[flow] (b)--(c);
+\draw[flow] (c)-|(t);
+\draw[flow] (f)|-(t);
+\draw[flow] (f)--(m);
+\draw[flow] (t)-|(end);
+\draw[flow] (m)--(end);
+\end{tikzpicture}

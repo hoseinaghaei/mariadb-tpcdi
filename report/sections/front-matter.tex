@@ -1,0 +1,88 @@
+\begin{titlepage}
+\centering
+\setlength{\parskip}{0pt}
+\vspace*{6mm}
+\includegraphics[width=44mm]{figures/ulb-seal.png}\par
+\vspace{7mm}
+{\Large\bfseries\color{ulbblue} Université Libre de Bruxelles\par}
+\vspace{3mm}
+{\large INFO-H419 --- Data Warehouses\par}
+\vspace{6mm}
+{\large\covercaps\color{ulbblue} Part II Project Report\par}
+\vspace{6mm}
+{\color{ulbblue}\rule{47mm}{.7pt}\par}
+\vspace{10mm}
+{\Huge\bfseries TPC-DI Benchmarking with\\MariaDB\par}
+\vspace{6mm}
+{\Large\itshape Data Integration and Experimental Evaluation\par}
+\vspace{9mm}
+{\color{ulbblue}\rule{47mm}{.7pt}\par}
+\vspace{6mm}
+{\large\bfseries\color{ulbblue} Authors\par}
+\vspace{4mm}
+{\large
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}c@{\hspace{21mm}}c@{}}
+Hossein Aghaei Araei & Nafiz Nahid\\
+Aysha Hashmi & Riccardo Zamuner
+\end{tabular}\par}
+\vspace{7mm}
+{\large\bfseries\color{ulbblue} Supervisor\par}
+\vspace{3mm}
+{\large Esteban Zimanyi\par}
+\vspace{4mm}
+{\large Academic year 2026--2027\par}
+{\large 24 December 2026\par}
+\vspace{5mm}
+{\small\color{black!60} MariaDB 11.4.13 \enspace\textperiodcentered\enspace TPC-DI 1.1.0\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+We built a retail brokerage warehouse in MariaDB and used Python to
+coordinate a historical load and two daily updates. We evaluated the
+implementation on one MacBook at five scale factors from 3 to 20. Each
+warehouse passed all 258 final audit checks and our independent verification.
+
+At SF~20 the historical load processed 32.3 million source records in
+508 seconds. Both updates together took 184 seconds. Completing the entire
+run took 51 minutes, including almost 27 minutes for the final audit.
+Running independent loaders in parallel and starting the intermediate
+audit on a consistent snapshot shortened the time between checkpoints.
+At SF~10 the measured interval fell from 1,073 to 273 seconds on the same
+machine. The wall time fell from about 27 to 16 minutes.
+
+Provisional scores ranged from 929 to 2,189 records per second. We explain
+how the minimum scoring interval for updates affects this trend and where
+the generator's audit expectations differ from the written specification.
+
+\textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
+incremental loading, experimental evaluation.
+
+
+\section*{Abbreviations}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Abbreviation & Meaning\\
+\midrule
+CDC & Change data capture\\
+DDL & Data definition language\\
+DI & Data integration\\
+DIGen & TPC-DI data generator\\
+EPS & Earnings per share\\
+ETL & Extract, transform and load\\
+PCR & Phase complete record\\
+P/E & Price-to-earnings ratio\\
+RPS & Records per second\\
+SCD & Slowly changing dimension\\
+SF & Scale factor\\
+TPC & Transaction Processing Performance Council\\
+TPC-DI & TPC Benchmark DI (Data Integration)\\
+\bottomrule
+\end{tabularx}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}

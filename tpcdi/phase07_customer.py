@@ -1,6 +1,5 @@
 """Phase 7 -- CustomerMgmt.xml into DimCustomer and DimAccount.
 
-Plan step 7. Report: report/phases/phase-07-customer.md
 Parsing: tpcdi/customermgmt.py
 SQL: sql/di/06_customer_stage.sql, sql/di/07_customer_events.sql
 
@@ -104,7 +103,8 @@ def _step(ctr, letter, label, path, scale, batch_date):
     started = time.time()
     run_sql_text(ctr, read_sql(path, staging=f"{staging_dir(scale)}/Batch1",
                                batchdate=batch_date))
-    print(f"  done in {time.time() - started:.1f}s")
+    # Phase 10 runs this beside Phases 6 and 9, so the line names its step.
+    print(f"  step {letter} ({label}) done in {time.time() - started:.1f}s")
 
 
 def _parse_and_stage(ctr, scale):
@@ -180,7 +180,7 @@ def _derive_events(ctr):
     print(f"  {total} events ({derived} derived) in {time.time() - started:.1f}s")
     # While this is zero the statement fits in memory.  The moment it is not,
     # the single-statement approach needs revisiting -- see
-    # report/file-to-table-mapping.md section 5.
+    # docs/file-to-table-mapping.md section 5.
     print(f"  internal temp tables spilled to disk: {spilled}")
 
 

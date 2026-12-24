@@ -1,4 +1,4 @@
-"""Replay the four reported trials in a checkout or verify an extracted submission."""
+"""Replay the five reported trials in a checkout or verify an extracted submission."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.build_coursework import EVIDENCE, FINAL_RUNS, TRIAL_DETAILS
+from scripts.update_report import render
 from tpcdi.phase13_evidence import replay
 
 
@@ -34,7 +35,7 @@ def check(final=False):
         included = {Path(name).parent.name for name in names
                     if Path(name).match("results/phase13/sf*/measurement.json")}
         if final and included != set(FINAL_RUNS):
-            raise ValueError("Archive does not contain exactly the four reported trials")
+            raise ValueError("Archive does not contain exactly the five reported trials")
         runs = FINAL_RUNS if final else sorted(included)
     if not runs:
         raise ValueError("No trials found")
@@ -52,6 +53,10 @@ def check(final=False):
         if result.get("diagnostic_rps") is not None:
             score = f"diagnostic {result['diagnostic_rps']}"
         print(run, result["classification"], score)
+    if final:
+        values = (ROOT / "report/experiment-values.tex").read_text(encoding="utf8")
+        if values != render(ROOT):
+            raise ValueError("Stale report measurements. Run python3 scripts/update_report.py")
     if names is not None:
         print(f"Verified {len(names)} checksums.")
     print(f"Reproduced {len(runs)} measurements.")
@@ -59,5 +64,5 @@ def check(final=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--final", action="store_true", help="check the four reported trials")
+    parser.add_argument("--final", action="store_true", help="check the five reported trials")
     check(parser.parse_args().final)

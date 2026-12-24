@@ -1,0 +1,46 @@
+\section{Experimental methodology}
+\label{sec:evaluation}
+For each scale we selected one optimized trial with a fresh warehouse
+and verified DIGen input. Four earlier trials on the same host provide
+a baseline for the combined changes described in Section~\ref{sec:optimizations}.
+The experiments do not isolate the effect of individual changes.
+
+We record
+the implementation revision, software versions, source and warehouse sizes and
+sampled host and container resources. Phase~10 records elapsed time per
+historical loader. Phase~11 measures staging, transformations, validation,
+checkpoint publication, visibility and audit work. These wall-clock
+measurements help explain bottlenecks. Visibility runs concurrently, so its
+durations must not be added to the measured load intervals.
+
+Let $C_j$ be the recorded timestamp for PCR~$j$ and $R_j$ the source count
+for batch~$j$ from the original DIGen report. The calculator takes differences
+between consecutive timestamps and rounds elapsed seconds up to the nearest
+tenth, so $E_j=\lceil 10(C_j-C_{j-1})\rceil/10$ for $j=1,2,3$.
+We calculate throughput as specified in Clauses~7.5--7.6~\cite{tpcdi}.
+\begin{equation*}
+\begin{gathered}
+  T_H = \frac{R_1}{E_1},\qquad
+  T_1 = \frac{R_2}{\max(E_2,1800)},\qquad
+  T_2 = \frac{R_3}{\max(E_3,1800)},\\[4pt]
+  \mathrm{TPC\_DI\_RPS} = \left\lfloor\sqrt{T_H\min(T_1,T_2)}\right\rfloor.
+\end{gathered}
+\end{equation*}
+The slower update rate and historical throughput enter the geometric mean. The final
+score is truncated to an integer.
+For an update shorter than 1,800 seconds, a shorter runtime leaves the rate
+unchanged at a fixed source count. Either update exceeding 3,600 seconds
+disqualifies the run (Clause~7.2.2). Generation, work before PCR~0 and the
+final audit after PCR~3 lie outside the three intervals. In the final
+campaign, the Batch~2 audit uses a consistent snapshot and runs concurrently
+with Batch~3. Its elapsed duration therefore does not add to $E_3$, although
+it contributes to full runner wall time.
+
+We record execution, audit and verification outcomes separately. A measured run
+with complete passing evidence and valid timings receives a provisional score.
+If applicable audit mismatches are the only disqualifying issue, the runner
+classifies the measurement as invalid and retains a separate diagnostic score.
+Incomplete execution, missing coverage or invalid timings can leave the score
+unavailable. The coursework classification does not establish official
+TPC-DI compliance. Clause~7.2.6.7 requires every audit test to return
+\code{OK} for a valid benchmark run.

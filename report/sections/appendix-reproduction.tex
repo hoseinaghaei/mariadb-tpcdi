@@ -1,0 +1,51 @@
+\chapter*{Reproduction and Evidence Index}
+\addcontentsline{toc}{chapter}{Reproduction and Evidence Index}
+Check the five archived runs offline with the first command below.
+The second exports the measurements to a fresh CSV file.
+
+\begin{verbatim}
+python3 -B scripts/check_coursework.py --final
+python3 measure_di.py --export results/comparison.csv
+\end{verbatim}
+
+For a new experiment, follow \code{docs/REPRODUCE.md} to install the
+licensed generator and set up Docker. From the project root, run the
+following commands with a unique trial name.
+
+\begin{verbatim}
+python3 benchmark_di.py --scale 3 --phase 2 --keep
+python3 verify_di.py --scale 3 --phase 2
+python3 measure_di.py --scale 3 --trial submission1
+\end{verbatim}
+
+Replace \code{RUN-ID} with the printed identifier or an entry from
+Table~\ref{tab:ids}. The remaining commands run the tests and rebuild the
+PDF with XeLaTeX and latexmk.
+
+\begin{verbatim}
+python3 measure_di.py --replay results/phase13/RUN-ID
+python3 -B -m unittest discover -s tests -v
+bash report/build.sh
+\end{verbatim}
+
+The five selected trials are listed in \path{results/selected-runs.json}.
+The earlier MacBook trials used for timing comparisons are under
+\path{results/baseline/}. To regenerate the table values from the selected
+runs, execute \code{python3 scripts/update\_report.py} before rebuilding.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Scale & Folder under \code{results/phase13/}\\
+\midrule
+3 & \code{\trial{3}{id}}\\
+5 & \code{\trial{5}{id}}\\
+10 & \code{\trial{10}{id}}\\
+15 & \code{\trial{15}{id}}\\
+20 & \code{\trial{20}{id}}\\
+\bottomrule
+\end{tabularx}
+\caption{Run identifiers for the reported comparisons.}
+\label{tab:ids}
+\end{table}

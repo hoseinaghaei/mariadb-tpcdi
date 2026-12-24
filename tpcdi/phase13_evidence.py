@@ -23,7 +23,7 @@ ROOT = Path(db.ROOT)
 RESULTS = ROOT / "results" / "phase13"
 SQL = Path(db.APPENDIX_DIR)
 LIMITS = [
-    "Audit data loaded early. Intermediate audit included in PCR 2–3.",
+    "Audit data loaded early. The Batch 2 snapshot audit overlaps Batch 3.",
     "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
     "DimTrade uses closing batch. Historical watch date boundaries remain inclusive.",
 ]
@@ -136,7 +136,7 @@ def environment():
 def query(folder, ctr, key):
     p = subprocess.run(["docker", "exec", "-i", ctr, "mariadb", "-uroot",
                         "-p" + db.DB_PASSWORD, db.DB, "-N", "-B",
-                        "--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"],
+                        db.APPENDIX_INIT],
                        input=appendix_a() if key == "audit" else QUERIES[key], capture_output=True)
     (folder / f"{key}.tsv").write_bytes(p.stdout)
     return dict(exit_code=p.returncode, stderr=p.stderr.decode(errors="replace"))

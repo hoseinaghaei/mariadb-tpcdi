@@ -5,6 +5,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from .common import Fail
 from .phase09_market_history import RollingPrices, _query_command, _stream
 
+PLAN = "SET SESSION join_cache_level=2;\n"
+
 
 def evaluate_rows(lines):
     oracle = RollingPrices()
@@ -87,9 +89,12 @@ def verify(ctr):
       JOIN DimDate ld ON ld.SK_DateID=f.SK_FiftyTwoWeekLowDate
       ORDER BY s.Symbol,d.DateValue
     """
-    with _stream(_query_command(ctr, sql)) as rows:
+    # The server allows hashed join buffers (join_cache_level=4), which speed
+    # up the ETL's unindexed lookups but pick a slower plan for these joins:
+    # measured at SF=10, 546 s at level 4 and 183 s at level 2.
+    with _stream(_query_command(ctr, PLAN + sql)) as rows:
         checked, errors = evaluate_rows(rows)
-    with _stream(_query_command(ctr, RATIO_SQL)) as rows:
+    with _stream(_query_command(ctr, PLAN + RATIO_SQL)) as rows:
         ratios, wrong = evaluate_ratios(rows)
     if ratios != checked or wrong:
         raise Fail(f'P/E verification checked {ratios} of {checked} rows, {wrong} mismatches')

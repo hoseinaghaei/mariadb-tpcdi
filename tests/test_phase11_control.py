@@ -102,8 +102,10 @@ class IncrementalControlTests(unittest.TestCase):
                  patch.object(p11, 'mariadb', return_value='1'), \
                  patch.object(p11, 'Visibility', return_value=visibility), \
                  patch.object(p11, 'apply_batch', side_effect=[{}, {}]) as apply_batch, \
+                 patch.object(p11, 'SnapshotAudit'), \
                  patch.object(p11, '_audit',
-                              side_effect=[batch2, batch3]):
+                              side_effect=lambda ctr, c, batch, reader=None:
+                                  {2: batch2, 3: batch3}[batch]):
                 result = p11.run(3)
                 report = json.loads(next(Path(folder).glob('*.json')).read_text())
                 return result, report, apply_batch.call_count
@@ -117,6 +119,52 @@ class IncrementalControlTests(unittest.TestCase):
         success, success_report, _ = run_result(pass_report, pass_report)
         self.assertEqual(success['status'], 'pass')
         self.assertEqual(success_report['status'], 'pass')
+
+    def _snapshot_run(self, batch3_error=None):
+        events = []
+        report = {'status': 'PASS', 'total_checks': 1, 'passed_checks': 1,
+                  'failed_checks': 0, 'checks': []}
+        snapshot = MagicMock()
+        snapshot.abandon.side_effect = lambda: events.append('abandon')
+
+        def apply(ctr, scale, batch, visibility, counts):
+            events.append(f'batch{batch}')
+            if batch == 3 and batch3_error:
+                raise batch3_error
+            return {}
+
+        def audit(ctr, c, batch, reader=None):
+            events.append(f'audit{batch}')
+            return report
+
+        visibility = MagicMock()
+        visibility.timings = []
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(p11, 'RESULTS', Path(folder)), \
+             patch.object(p11, 'container', return_value='fixture'), \
+             patch.object(p11, 'container_running', return_value=True), \
+             patch.object(p11, '_run_lock', return_value=nullcontext()), \
+             patch.object(p11, '_checkpoint_state', return_value=['0\t1', '1\t1']), \
+             patch.object(p11, '_indexes'), \
+             patch.object(p11, 'mariadb', return_value='1'), \
+             patch.object(p11, 'Visibility', return_value=visibility), \
+             patch.object(p11, 'SnapshotAudit',
+                          side_effect=lambda ctr: events.append('snapshot') or snapshot), \
+             patch.object(p11, 'apply_batch', side_effect=apply), \
+             patch.object(p11, '_audit', side_effect=audit):
+            try:
+                p11.run(3)
+            except Fail:
+                pass
+        return events
+
+    def test_batch2_audit_snapshot_precedes_batch3(self):
+        self.assertEqual(self._snapshot_run(),
+                         ['batch2', 'snapshot', 'batch3', 'audit3', 'audit2'])
+
+    def test_batch2_audit_abandoned_when_batch3_fails(self):
+        events = self._snapshot_run(batch3_error=Fail('batch3 broke'))
+        self.assertEqual(events, ['batch2', 'snapshot', 'batch3', 'abandon'])
 
     def test_failed_execution_writes_failed_json_report(self):
         with tempfile.TemporaryDirectory() as folder, \

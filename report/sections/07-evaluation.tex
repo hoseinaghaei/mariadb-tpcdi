@@ -1,0 +1,259 @@
+\label{chap:results}
+\section{Experimental environment and scale selection}
+We ran one trial at a time on an Apple Silicon MacBook with eight logical
+processors and 16~GiB of RAM. Docker had access to eight CPUs and
+11.7~GiB of memory. The host ran macOS 27.2.1, Docker 29.8.1 and Python
+3.14.8. The containers ran DIGen 1.1.0 and MariaDB 11.4.13.
+
+We chose SF~20 as our practical reference. Its warehouse occupied
+12.84~GiB on disk, including staging tables, and a complete run took
+51 minutes. Both daily updates finished within two minutes. These results
+establish feasibility on this host. We did not search for an absolute
+capacity limit. SF~3 is DIGen's minimum. SF~5, 10 and 15 cover a quarter,
+half and three quarters of the reference scale.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+SF & Ratio & Historical rows & Batch 2 & Batch 3 & Source & Warehouse\\
+\midrule
+3 & 0.15 & \trial{3}{rows-h} & \trial{3}{rows-a} & \trial{3}{rows-b} & \trial{3}{source} & \trial{3}{warehouse}\\
+5 & 0.25 & \trial{5}{rows-h} & \trial{5}{rows-a} & \trial{5}{rows-b} & \trial{5}{source} & \trial{5}{warehouse}\\
+10 & 0.50 & \trial{10}{rows-h} & \trial{10}{rows-a} & \trial{10}{rows-b} & \trial{10}{source} & \trial{10}{warehouse}\\
+15 & 0.75 & \trial{15}{rows-h} & \trial{15}{rows-a} & \trial{15}{rows-b} & \trial{15}{source} & \trial{15}{warehouse}\\
+20 & 1.00 & \trial{20}{rows-h} & \trial{20}{rows-a} & \trial{20}{rows-b} & \trial{20}{source} & \trial{20}{warehouse}\\
+\bottomrule
+\end{tabular}
+\caption{DIGen input rows and storage in GiB. Ratios are relative to SF~20.}
+\label{tab:selected-scales}
+\end{table}
+
+All five trials used the same database configuration. The first four
+recorded revision \code{0378894} with local changes. SF~20 recorded
+\code{c358f1e} with the early-watch adjustment described in
+Section~\ref{sec:limitations}. The saved working-tree status documents
+which files differed from each revision. The comparison includes one
+optimized observation per scale, so it cannot quantify run-to-run variation.
+
+\FloatBarrier
+\section{ETL performance and scalability}
+We timed each loader independently. The longest operation at every scale was market history (Table~\ref{tab:historical-times}). At SF~20 it occupied 442 of the 508 seconds between PCR~0 and
+PCR~1. Trades and facts took another 353 seconds of processing, much of
+it concurrent with market history. Summing these durations would count
+the overlapping work twice.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+SF & Lookups & Brokers & FINWIRE & Customers & Trades & Market & PCR 0--1\\
+\midrule
+3 & \trial{3}{phase-4} & \trial{3}{phase-5} & \trial{3}{phase-6} & \trial{3}{phase-7} & \trial{3}{phase-8} & \trial{3}{phase-9} & \trial{3}{time-h}\\
+5 & \trial{5}{phase-4} & \trial{5}{phase-5} & \trial{5}{phase-6} & \trial{5}{phase-7} & \trial{5}{phase-8} & \trial{5}{phase-9} & \trial{5}{time-h}\\
+10 & \trial{10}{phase-4} & \trial{10}{phase-5} & \trial{10}{phase-6} & \trial{10}{phase-7} & \trial{10}{phase-8} & \trial{10}{phase-9} & \trial{10}{time-h}\\
+15 & \trial{15}{phase-4} & \trial{15}{phase-5} & \trial{15}{phase-6} & \trial{15}{phase-7} & \trial{15}{phase-8} & \trial{15}{phase-9} & \trial{15}{time-h}\\
+20 & \trial{20}{phase-4} & \trial{20}{phase-5} & \trial{20}{phase-6} & \trial{20}{phase-7} & \trial{20}{phase-8} & \trial{20}{phase-9} & \trial{20}{time-h}\\
+\bottomrule
+\end{tabular}
+\caption{Historical loader durations in seconds. Customers includes prospects and accounts. Trades includes the related fact tables.}
+\label{tab:historical-times}
+\end{table}
+
+From SF~15 to SF~20 the historical input grew by 34\%, while historical
+elapsed time grew by 44\%. The trade and fact loader grew by 62\% and
+market history by 41\%. Because the loaders share database resources, their
+individual elapsed times also reflect contention.
+
+\paragraph{Daily updates.}
+Staging, transformation SQL and validation have separate timers.
+Validation queries then count rows and check joins against the
+warehouse. At SF~20, Batch~3 spent 45.75 seconds on validation and
+34.16 seconds on transformation SQL. Market processing accounted for
+23.61 seconds of that SQL time.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+SF & Stage 2 & SQL 2 & Validate 2 & Stage 3 & SQL 3 & Validate 3\\
+\midrule
+3 & \trial{3}{stage-a} & \trial{3}{sql-a} & \trial{3}{validation-a} & \trial{3}{stage-b} & \trial{3}{sql-b} & \trial{3}{validation-b}\\
+5 & \trial{5}{stage-a} & \trial{5}{sql-a} & \trial{5}{validation-a} & \trial{5}{stage-b} & \trial{5}{sql-b} & \trial{5}{validation-b}\\
+10 & \trial{10}{stage-a} & \trial{10}{sql-a} & \trial{10}{validation-a} & \trial{10}{stage-b} & \trial{10}{sql-b} & \trial{10}{validation-b}\\
+15 & \trial{15}{stage-a} & \trial{15}{sql-a} & \trial{15}{validation-a} & \trial{15}{stage-b} & \trial{15}{sql-b} & \trial{15}{validation-b}\\
+20 & \trial{20}{stage-a} & \trial{20}{sql-a} & \trial{20}{validation-a} & \trial{20}{stage-b} & \trial{20}{sql-b} & \trial{20}{validation-b}\\
+\bottomrule
+\end{tabular}
+\caption{Incremental operations in seconds by batch. The timers exclude the Appendix A audits.}
+\label{tab:updates}
+\end{table}
+
+\paragraph{Comparison with the earlier configuration.}
+We compared the same input scales on the same MacBook before and after the
+combined changes in Section~\ref{sec:optimizations}. The earlier runs serialized loading and audits.
+At SF~10 the historical interval fell from 511 to 209 seconds and the
+second update interval from 504 to 31 seconds. The latter interval previously included the wait for the audit.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+SF & Earlier PCR & Final PCR & PCR speedup & Earlier wall & Final wall\\
+\midrule
+3 & 223 & 77 & $2.90\times$ & 314 & 169\\
+5 & 376 & 132 & $2.85\times$ & 543 & 334\\
+10 & 1,073 & 273 & $3.93\times$ & 1,613 & 935\\
+15 & 3,314 & 455 & --- & 4,460 & 1,861\\
+\bottomrule
+\end{tabular}
+\caption{Same-host timing comparison in seconds. PCR spans checkpoints 0 to 3.
+SF~20 was measured only in the final configuration.}
+\label{tab:baseline}
+\end{table}
+
+The earlier SF~10 run had an audit mismatch. The MacBook slept for
+1,319 seconds during the earlier SF~15 run, interrupting visibility checks.
+Both trials serve only as timing references. Excluding the reported sleep
+gives an estimated 1,995 seconds between checkpoints at SF~15 and
+3,141 seconds overall. Table~\ref{tab:baseline} retains the recorded values.
+
+\clearpage
+\section{Audit overhead}
+The runner measures wall time from input verification to the end of
+evidence collection. Generation occurs separately. The Batch~2 audit
+runs against a snapshot while the writer applies Batch~3. After PCR~3,
+the runner completes visibility processing, runs the final audit and
+collects the intermediate result. Independent checks follow.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+SF & PCR 0--3 & Snapshot to collection & Final audit & Wall time\\
+\midrule
+3 & \trial{3}{pcr} & \trial{3}{audit-a} & \trial{3}{audit-b} & \trial{3}{wall}\\
+5 & \trial{5}{pcr} & \trial{5}{audit-a} & \trial{5}{audit-b} & \trial{5}{wall}\\
+10 & \trial{10}{pcr} & \trial{10}{audit-a} & \trial{10}{audit-b} & \trial{10}{wall}\\
+15 & \trial{15}{pcr} & \trial{15}{audit-a} & \trial{15}{audit-b} & \trial{15}{wall}\\
+20 & \trial{20}{pcr} & \trial{20}{audit-a} & \trial{20}{audit-b} & \trial{20}{wall}\\
+\bottomrule
+\end{tabular}
+\caption{Overlapping elapsed intervals in seconds. The snapshot timer includes the wait until the runner collects the result.}
+\label{tab:audit-time}
+\end{table}
+
+\diagram[Audit and workload timings]{audit-wall}{Whole-run time, final audit
+and checkpoint interval, each measured independently.}{fig:audit-wall}
+
+At SF~20 the final audit alone took 1,611 seconds, or 53\% of wall time.
+The 1,727-second snapshot timer spans both the daily update and the final
+audit. It gives an upper bound on the intermediate query's duration.
+Adding the two timers would exceed the entire 3,066-second run.
+
+Between SF~15 and SF~20 the final audit grew by 70\%, compared with
+52\% for PCR~0--3. One plausible contributor is the demographic check,
+which compares concatenated customer and prospect fields. Both populations
+grow with scale. The archived runs time Appendix~A as a whole, so they
+cannot establish how much of this increase came from a particular check.
+
+\FloatBarrier
+\section{TPC-DI performance metric}
+The 1,800-second floor applied to every update. Larger input counts raised
+the slower update rate from 11.03 to 75.33 records/s, outweighing the drop
+in historical throughput from 78,275 to 63,612 records/s.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+SF & Historical & Update 1 & Update 2 & PCR 0--3 & Wall time\\
+\midrule
+3 & \trial{3}{time-h} & \trial{3}{time-a} & \trial{3}{time-b} & \trial{3}{pcr} & \trial{3}{wall}\\
+5 & \trial{5}{time-h} & \trial{5}{time-a} & \trial{5}{time-b} & \trial{5}{pcr} & \trial{5}{wall}\\
+10 & \trial{10}{time-h} & \trial{10}{time-a} & \trial{10}{time-b} & \trial{10}{pcr} & \trial{10}{wall}\\
+15 & \trial{15}{time-h} & \trial{15}{time-a} & \trial{15}{time-b} & \trial{15}{pcr} & \trial{15}{wall}\\
+20 & \trial{20}{time-h} & \trial{20}{time-a} & \trial{20}{time-b} & \trial{20}{pcr} & \trial{20}{wall}\\
+\bottomrule
+\end{tabular}
+\caption{Checkpoint intervals and complete execution times in seconds.}
+\label{tab:elapsed}
+\end{table}
+
+\diagram[Checkpoint intervals]{elapsed}{Time between consecutive checkpoints.}{fig:elapsed}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+SF & $T_H$ & $T_1$ & $T_2$ & Provisional score\\
+\midrule
+3 & \trial{3}{rate-h} & \trial{3}{rate-a} & \trial{3}{rate-b} & \trial{3}{rps}\\
+5 & \trial{5}{rate-h} & \trial{5}{rate-a} & \trial{5}{rate-b} & \trial{5}{rps}\\
+10 & \trial{10}{rate-h} & \trial{10}{rate-a} & \trial{10}{rate-b} & \trial{10}{rps}\\
+15 & \trial{15}{rate-h} & \trial{15}{rate-a} & \trial{15}{rate-b} & \trial{15}{rps}\\
+20 & \trial{20}{rate-h} & \trial{20}{rate-a} & \trial{20}{rate-b} & \trial{20}{rps}\\
+\bottomrule
+\end{tabular}
+\caption{Source records per second. The calculation uses unrounded ratios.}
+\label{tab:rates}
+\end{table}
+
+\diagram[Provisional scores]{scores}{Combined throughput by scale factor.}{fig:scores}
+
+\FloatBarrier
+\section{Correctness and limitations}
+\label{sec:correctness}
+Every selected trial recorded four PCRs, 24 validation messages per
+checkpoint and two Visibility~1 executions. The recorded visibility gaps
+satisfied the timing checks. Both audits returned all applicable tests,
+and the independent warehouse verifier succeeded at each scale.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+SF & Batch 2 passes & Final passes & Visibility 2 executions\\
+\midrule
+3 & \trial{3}{checks-a} & \trial{3}{checks-b} & \trial{3}{vis}\\
+5 & \trial{5}{checks-a} & \trial{5}{checks-b} & \trial{5}{vis}\\
+10 & \trial{10}{checks-a} & \trial{10}{checks-b} & \trial{10}{vis}\\
+15 & \trial{15}{checks-a} & \trial{15}{checks-b} & \trial{15}{vis}\\
+20 & \trial{20}{checks-a} & \trial{20}{checks-b} & \trial{20}{vis}\\
+\bottomrule
+\end{tabular}
+\caption{Successful checks out of 201 applicable intermediate checks and 258 final checks. Visibility counts refer to complete query executions.}
+\label{tab:audit-results}
+\end{table}
+
+\subsection{Interpreting the audit results}
+\label{sec:limitations}
+Several transformations require decisions about the relationship between
+source data, audit expectations and the written specification.
+
+\paragraph{Customer dates and names.}
+DIGen counts out-of-range dates using its own update day and a
+36,525-day century. For incremental alerts we reproduce that clock.
+Clause~4.6.4.5 uses the batch date and a calendar century, which can
+classify the same customer differently. The historical XML parser also
+retains source whitespace. At SF~10 three first names contained trailing
+spaces in both the XML and prospect files. Preserving them matters because
+Appendix~A concatenates the fields before comparing them. This choice
+also preserves padding in account names.
+
+\paragraph{Security history and watches.}
+At SF~20, 22 watches preceded their security's first FINWIRE record.
+An as-of join at the recorded placement time would discard them.
+We use the first available security date as the placement date and
+resolve the keys there. This keeps all 22 rows and satisfies the audit's
+date check, but changes their placement dates relative to Clause~4.5.12.3.
+Historical watch lookups also include both interval boundaries.
+
+\paragraph{Trade closure and measurement.}
+Closed trades carry the closing batch for the Appendix~A date check.
+Clause~4.6.7.2 assigns the first encounter batch. We load audit expectations
+during historical processing, earlier than Clause~7.2.6.2 prescribes.
+PCRs have whole-second resolution and offline visibility checks infer
+query starts from message timestamps. These decisions limit the claim
+we can make from the five passing audits. We report provisional coursework
+scores throughout.

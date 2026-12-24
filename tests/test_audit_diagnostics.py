@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from diagnose_di import main
+from tpcdi.common import APPENDIX_INIT
 from tpcdi import audit_diagnostics as diag
 from tpcdi.audit_diagnostic_queries import investigations
 
@@ -237,7 +238,7 @@ class IOTests(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertEqual(error, "SQL error 1146")
         self.assertTrue(run.call_args.kwargs["input"].startswith(b"START TRANSACTION READ ONLY;"))
-        self.assertIn("--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'", run.call_args.args[0])
+        self.assertIn(APPENDIX_INIT, run.call_args.args[0])
 
     def test_live_reuse_avoids_full_audit_query(self):
         evidence = fixture(2)

@@ -1,0 +1,77 @@
+\section{Validation, audit and data visibility}
+\label{sec:validation}
+\subsection{Recorded observations and benchmark checks}
+The \code{Audit} table stores expectations supplied by DIGen. \code{DImessages}
+stores observations from the implementation, including alerts, status messages,
+validation counts, visibility counts and PCRs. A business-rule alert can be expected and correct. For example, an
+invalid-tier test compares the number of such alerts with the source audit
+expectation. A process that silently discards alerts can populate every
+warehouse table and still fail the audit.
+
+Appendix~B records counts at initialization and each completed batch. The
+24 validation messages include base counts and joined counts. A join can
+reveal dimension references that disappear from results even if the fact
+table's total is correct. The PCR is a separate message marking the end of
+the checkpoint. Appendix~A checks generated expectations and cross-checks
+validation counts and visibility observations. Its output includes the test
+label, batch scope, status and diagnostic value. A successful SQL client
+exit confirms the query executed. An application must still inspect its rows,
+because a failed test is returned as data. The MariaDB adaptation removes the
+dummy table, changes the integer cast syntax, aliases derived tables and
+emulates full joins with a union of left and right joins. The session uses
+\code{PIPES\_AS\_CONCAT} for string concatenation. The repository retains both
+the shipped SQL and a separate inner-join variant for comparative verification.
+
+Appendix~C uses a database session independent of the ETL writer. A visibility
+query records what another client can observe while updates are in progress.
+Phase~11 uses read-committed isolation to read committed state and limit
+interference from the observation inserts. The initial Visibility~1 is
+followed by Visibility~2, with a 60-second wait after each execution. The
+final Visibility~1 runs at the beginning of the audit portion on a complete
+run. Clause~7.3 limits to five minutes the gaps from update start to first
+Visibility~1, from there to first Visibility~2, between successive
+Visibility~2 starts and from the last Visibility~2 to PCR~3.
+
+
+
+A visibility execution inserts a collection of messages. Visibility~1
+produces 22 messages and Visibility~2 produces 18. The evidence collector
+checks the complete source and message pattern at each timestamp
+before counting it as one execution. Partial groups or timestamp collisions
+can make an execution count indeterminate. The program also checks start
+gaps using a monotonic clock during the run, while replay uses the recorded
+database timestamps.
+
+\diagram[Checkpoint and audit sequence]{timeline}{Measured checkpoint sequence and audit placement in the implementation. Distances are schematic. Validation precedes each PCR. Visibility observations span both updates, and the intermediate audit runs alongside Batch~3.}{fig:timeline}
+
+\subsection{Independent verification and evidence}
+For a completed warehouse, the verifier checks the checkpoints, visibility,
+dimension histories, trade closures and incremental market values. These
+checks complement Appendix~A. For example, an incorrect rolling high can
+leave both the market row count and its dimension references intact.
+The verifier recomputes the high and its date from the price history.
+
+Phase~11 saves both audits, including the original final query output and
+client status. The measurement runner (Phase~13) checks coverage against
+the test and batch pairs derived from Appendices~A and~B. Missing, duplicate
+or unexpected pairs make the evidence incomplete. Table~\ref{tab:evidence}
+lists the files used for offline replay.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{36mm}YY@{}}
+\toprule
+Archived output & Observation & What the observation can establish\\
+\midrule
+\code{pcr.tsv} & Database completion timestamps by batch & A missing checkpoint rules out the full three-interval calculation\\
+\code{validation.tsv} & Batch and validation message labels & Comparison with Appendix B identifies incomplete checkpoint evidence\\
+\code{visibility.tsv} & Message types, labels and timestamps & Complete timestamp groups support an execution count and gap checks\\
+\code{phase11-report.json} & Original Batch~2 and final checks, with phase timings & Retains applicable mismatches and records where execution failed\\
+\code{audit.tsv}\newline\code{audit-client.json} & Original final audit rows and client outcome & Separates query failure from a successfully reported mismatch\\
+\code{expected.json}\newline\code{audit-status.json} & Expected test and batch pairs, coverage and origin & Establishes which checks were observed and when\\
+\code{metadata.json} & Run configuration and process outcomes & Identifies the environment and the independent verifier's exit status\\
+\bottomrule
+\end{tabularx}
+\caption{Evidence used to distinguish publication, visibility and audit outcomes.}
+\label{tab:evidence}
+\end{table}

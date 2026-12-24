@@ -20,7 +20,7 @@ tools/
 ```
 
 Docker builds the generator image with Java 8. No host Java installation
-is needed. Return to the [run instructions](../report/REPRODUCE.md).
+is needed. Return to the [run instructions](../docs/REPRODUCE.md).
 
 ## Reference SHA-256 digests
 

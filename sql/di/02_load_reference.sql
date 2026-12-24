@@ -76,6 +76,10 @@ LOAD DATA INFILE '__STAGING__/TradeType.txt'
   LINES TERMINATED BY '\r\n'
   (TT_ID, TT_NAME, TT_IS_SELL, TT_IS_MRKT);
 
+-- Phases 8, 9 and 11 look dates up by value.  Built here, while nothing else
+-- runs: Phases 5, 6 and 7 read DimDate side by side under Phase 10.
+CREATE INDEX IF NOT EXISTS ix_p9_dimdate_value ON DimDate(DateValue);
+
 -- END OF PIPELINE SQL
 -- Nothing below this line is executed.  Ad-hoc queries are welcome here;
 -- remember to qualify names with tpcdi_stage. or tpcdi. as appropriate.

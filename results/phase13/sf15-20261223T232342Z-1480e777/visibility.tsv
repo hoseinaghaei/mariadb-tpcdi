@@ -1,0 +1,80 @@
+Visibility_1	2026-12-23 23:30:00.000	DimAccount	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimBroker	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimCompany	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimCustomer	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimDate	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimSecurity	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimTime	Row count
+Visibility_1	2026-12-23 23:30:00.000	DimTrade	Row count
+Visibility_1	2026-12-23 23:30:00.000	FactCashBalances	Row count
+Visibility_1	2026-12-23 23:30:00.000	FactCashBalances	Row count joined
+Visibility_1	2026-12-23 23:30:00.000	FactHoldings	Row count
+Visibility_1	2026-12-23 23:30:00.000	FactHoldings	Row count joined
+Visibility_1	2026-12-23 23:30:00.000	FactMarketHistory	Row count
+Visibility_1	2026-12-23 23:30:00.000	FactMarketHistory	Row count joined
+Visibility_1	2026-12-23 23:30:00.000	FactWatches	Row count
+Visibility_1	2026-12-23 23:30:00.000	FactWatches	Row count joined
+Visibility_1	2026-12-23 23:30:00.000	Financial	Row count
+Visibility_1	2026-12-23 23:30:00.000	Industry	Row count
+Visibility_1	2026-12-23 23:30:00.000	Prospect	Row count
+Visibility_1	2026-12-23 23:30:00.000	StatusType	Row count
+Visibility_1	2026-12-23 23:30:00.000	TaxRate	Row count
+Visibility_1	2026-12-23 23:30:00.000	TradeType	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimAccount	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimBroker	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimCompany	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimCustomer	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimDate	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimSecurity	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimTime	Row count
+Visibility_2	2026-12-23 23:30:23.000	DimTrade	Row count
+Visibility_2	2026-12-23 23:30:23.000	FactCashBalances	Row count
+Visibility_2	2026-12-23 23:30:23.000	FactHoldings	Row count
+Visibility_2	2026-12-23 23:30:23.000	FactMarketHistory	Row count
+Visibility_2	2026-12-23 23:30:23.000	FactWatches	Row count
+Visibility_2	2026-12-23 23:30:23.000	Financial	Row count
+Visibility_2	2026-12-23 23:30:23.000	Industry	Row count
+Visibility_2	2026-12-23 23:30:23.000	Prospect	Row count
+Visibility_2	2026-12-23 23:30:23.000	StatusType	Row count
+Visibility_2	2026-12-23 23:30:23.000	TaxRate	Row count
+Visibility_2	2026-12-23 23:30:23.000	TradeType	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimAccount	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimBroker	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimCompany	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimCustomer	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimDate	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimSecurity	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimTime	Row count
+Visibility_2	2026-12-23 23:31:28.000	DimTrade	Row count
+Visibility_2	2026-12-23 23:31:28.000	FactCashBalances	Row count
+Visibility_2	2026-12-23 23:31:28.000	FactHoldings	Row count
+Visibility_2	2026-12-23 23:31:28.000	FactMarketHistory	Row count
+Visibility_2	2026-12-23 23:31:28.000	FactWatches	Row count
+Visibility_2	2026-12-23 23:31:28.000	Financial	Row count
+Visibility_2	2026-12-23 23:31:28.000	Industry	Row count
+Visibility_2	2026-12-23 23:31:28.000	Prospect	Row count
+Visibility_2	2026-12-23 23:31:28.000	StatusType	Row count
+Visibility_2	2026-12-23 23:31:28.000	TaxRate	Row count
+Visibility_2	2026-12-23 23:31:28.000	TradeType	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimAccount	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimBroker	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimCompany	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimCustomer	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimDate	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimSecurity	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimTime	Row count
+Visibility_1	2026-12-23 23:31:42.000	DimTrade	Row count
+Visibility_1	2026-12-23 23:31:42.000	FactCashBalances	Row count
+Visibility_1	2026-12-23 23:31:42.000	FactCashBalances	Row count joined
+Visibility_1	2026-12-23 23:31:42.000	FactHoldings	Row count
+Visibility_1	2026-12-23 23:31:42.000	FactHoldings	Row count joined
+Visibility_1	2026-12-23 23:31:42.000	FactMarketHistory	Row count
+Visibility_1	2026-12-23 23:31:42.000	FactMarketHistory	Row count joined
+Visibility_1	2026-12-23 23:31:42.000	FactWatches	Row count
+Visibility_1	2026-12-23 23:31:42.000	FactWatches	Row count joined
+Visibility_1	2026-12-23 23:31:42.000	Financial	Row count
+Visibility_1	2026-12-23 23:31:42.000	Industry	Row count
+Visibility_1	2026-12-23 23:31:42.000	Prospect	Row count
+Visibility_1	2026-12-23 23:31:42.000	StatusType	Row count
+Visibility_1	2026-12-23 23:31:42.000	TaxRate	Row count
+Visibility_1	2026-12-23 23:31:42.000	TradeType	Row count

@@ -1,6 +1,5 @@
 """Phase 9 -- FactMarketHistory. Clauses 2.2.2.6 and 4.5.11.
 
-Report: report/phases/phase-09-market-history.md.
 One bulk load, then SQL windows over bounded groups of complete securities.
 The verifier uses a separate streaming Python algorithm, not the SQL result
 as its own expected answer. All monetary arithmetic is exact.

@@ -1,6 +1,5 @@
 """Phase 5 -- DimBroker from HR.csv.
 
-Plan step 5. Report: report/phases/phase-05-dimbroker.md
 SQL: sql/di/03_dimbroker.sql
 
 The smallest real transformation in the benchmark: read a flat file, filter

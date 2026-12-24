@@ -5,7 +5,6 @@ tools/*
 !tools/MANIFEST.md
 !tools/appendices/
 !tools/appendices/**
-!tools/.gitkeep
 
 # Generated source data.  Large, and reproducible from DIGen at a given
 # scale factor, so it is never committed.
@@ -13,14 +12,19 @@ staging/
 *.dat
 digen_report.txt
 
-# Keep only the four reported trials. Other experiments stay local.
+# Track selected evidence explicitly. Local attempts stay private.
 /results/*
+!/results/selected-runs.json
+!/results/baseline/
+!/results/baseline/*/digen_report.txt
 !/results/phase13/
 /results/phase13/*
-!/results/phase13/sf3-20261223T114705Z-7fdd472e/
-!/results/phase13/sf5-20261223T112307Z-217dd844/
-!/results/phase13/sf10-20261222T213652Z-d30a91bd/
-!/results/phase13/sf15-20261222T224046Z-811eeff4/
+# 24 December 2026 campaign, after the audit fixes and the performance work
+!/results/phase13/sf3-20261223T225938Z-373c806d/
+!/results/phase13/sf5-20261223T230229Z-acc52ee7/
+!/results/phase13/sf10-20261223T230804Z-3cd0505e/
+!/results/phase13/sf15-20261223T232342Z-1480e777/
+!/results/phase13/sf20-20261224T010333Z-f89ed453/
 /results/phase13/*/*
 !/results/phase13/*/metadata.json
 !/results/phase13/*/expected.json
@@ -41,7 +45,6 @@ digen_report.txt
 /coursework*.zip
 /extracted/
 /report/build/
-/reportTPCDI/build/
 
 # Local
 .DS_Store
@@ -49,25 +52,6 @@ __pycache__/
 *.pyc
 .venv/
 
-# PyCharm: keep the shared run configurations, ignore the rest
-.idea/*
-!.idea/runConfigurations/
-
-# Ad-hoc query scratchpad, not part of the pipeline
+.idea/
 scratch/
-
-# Local copies from the report handoff. Use report/ for supporting notes
-# and reportTPCDI/ for the submission PDF, LaTeX sources and figures.
-/report/archive/
-/reportTPCDI/archive/
-/reportTPCDI/diagnostics/
-/reportTPCDI/phases/
-/reportTPCDI/tpcdi-report.pdf
-/reportTPCDI/FINAL-CHECKLIST.md
-/reportTPCDI/REPRODUCE.md
-/reportTPCDI/00-what-we-have-to-do.md
-/reportTPCDI/01-steps-and-validation.md
-/reportTPCDI/dimcustomer-rules.md
-/reportTPCDI/file-to-table-mapping.md
-/reportTPCDI/implementation-traceability.md
-/reportTPCDI/sf7-age-check.txt
+.local-archive-dec24/

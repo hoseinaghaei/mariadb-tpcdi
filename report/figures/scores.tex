@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1mm,y=.69mm]
+\foreach \x in {0,500,1000,1500,2000,2500}{
+ \draw[lightgray] ({.045*\x},1)--++(0,39);
+ \node[tag,below] at ({.045*\x},1){\x};
+}
+\foreach \y/\sf in {36/3,29/5,22/10,15/15,8/20}{
+ \node[tag,anchor=east] at (-2,\y){SF \sf};
+ \fill[teal] (0,\y-2) rectangle ({.045*\trial{\sf}{rps}},\y+2);
+ \node[tag,anchor=west] at ({.045*\trial{\sf}{rps}},\y){\trial{\sf}{rps}};
+}
+\node[tag] at (55,-8){Provisional records per second};
+\end{tikzpicture}

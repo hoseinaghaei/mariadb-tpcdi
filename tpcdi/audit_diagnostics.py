@@ -9,7 +9,7 @@ import re
 import subprocess
 import tempfile
 
-from .common import APPENDIX_DIR, DB, DB_PASSWORD
+from .common import APPENDIX_DIR, APPENDIX_INIT, APPENDIX_SQL_MODE, DB, DB_PASSWORD
 from .phase10_historical import FUTURE_GLOBAL
 from .phase13_evidence import QUERIES, definitions
 from .phase13_trial import targets
@@ -203,7 +203,7 @@ def live_sql(container, sql, timeout=180):
     # The server enforces read-only access for both the original query and probes.
     # Preserve the client's escaping so a literal tab never becomes a TSV delimiter.
     cmd = ["docker", "exec", "-i", container, "mariadb", "-uroot", f"-p{DB_PASSWORD}",
-           DB, "-N", "-B", "--init-command=SET SESSION sql_mode='PIPES_AS_CONCAT'"]
+           DB, "-N", "-B", APPENDIX_INIT]
     try:
         process = subprocess.run(cmd, input=("START TRANSACTION READ ONLY;\n" + sql.strip().rstrip(";")
                                              + ";\nROLLBACK;\n").encode(),
@@ -482,7 +482,7 @@ def write_report(output, evidence, report, queries, verbose=False):
     (folder / "audit.tsv").write_bytes(evidence.raw)
     (folder / "summary.md").write_text(markdown(report, verbose), encoding="utf-8")
     sql = ["-- Run on the matching warehouse. Review expensive joins before using them.",
-           "SET SESSION sql_mode='PIPES_AS_CONCAT';", "START TRANSACTION READ ONLY;"]
+           f"SET SESSION sql_mode='{APPENDIX_SQL_MODE}';", "START TRANSACTION READ ONLY;"]
     for title, statement in queries.items():
         sql += ["", "-- " + title, statement.strip().rstrip(";") + ";"]
     sql += ["", "ROLLBACK;", ""]

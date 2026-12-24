@@ -79,7 +79,13 @@ INSERT INTO DimCustomer SELECT * FROM p11_customer_new;
 INSERT INTO DImessages SELECT NOW(3),__BATCH__,'DimCustomer','Invalid customer tier','Alert',
  CONCAT('C_ID = ',C_ID,', C_TIER = ',C_TIER)
 FROM tpcdi_stage.p11_b__BATCH___customer WHERE C_TIER NOT IN ('1','2','3');
+-- Clause 4.6.4.5 measures age from the batch date in calendar years. The
+-- generated C_DOB_TO and C_DOB_TY, which the audit compares this alert count
+-- against, use DIGen's own clock instead: __DOBDATE__, about 430 days after
+-- BatchDate.txt, and a century of 36525 days. See customer_audit_day() in
+-- tpcdi/phase11_incremental.py and report/diagnostics/dob-audit-clock.md.
+-- Under the calendar rule, Batch2 at SF=10 and SF=15 is one alert short.
 INSERT INTO DImessages SELECT NOW(3),__BATCH__,'DimCustomer','DOB out of range','Alert',
  CONCAT('C_ID = ',C_ID,', C_DOB = ',C_DOB)
-FROM tpcdi_stage.p11_b__BATCH___customer WHERE CAST(C_DOB AS DATE)<DATE_SUB('__BATCHDATE__',INTERVAL 100 YEAR)
- OR CAST(C_DOB AS DATE)>'__BATCHDATE__';
+FROM tpcdi_stage.p11_b__BATCH___customer WHERE CAST(C_DOB AS DATE)<DATE_SUB('__DOBDATE__',INTERVAL 36525 DAY)
+ OR CAST(C_DOB AS DATE)>'__DOBDATE__';

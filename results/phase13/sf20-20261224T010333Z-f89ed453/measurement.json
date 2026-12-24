@@ -1,0 +1,189 @@
+{
+  "run_id": "sf20-20261224T010333Z-f89ed453",
+  "scale": 20,
+  "execution": "completed",
+  "classification": "provisional",
+  "audit": {
+    "origin": "original final audit",
+    "original_available": true,
+    "exit_code": 0,
+    "stderr": "",
+    "rows": 258,
+    "ok": 258,
+    "failed": 0,
+    "expected": 258,
+    "missing": [],
+    "unexpected": [],
+    "coverage": "complete",
+    "status": "verified",
+    "verification_failures": [],
+    "batch2": {
+      "status": "PASS",
+      "rows": 201,
+      "failures": [],
+      "coverage": "complete"
+    },
+    "batch3": {
+      "status": "PASS",
+      "rows": 258,
+      "failures": [],
+      "coverage": "complete"
+    },
+    "outcome": "pass"
+  },
+  "pcr": [
+    [
+      "0",
+      "2026-12-24 01:03:52.000"
+    ],
+    [
+      "1",
+      "2026-12-24 01:12:20.000"
+    ],
+    [
+      "2",
+      "2026-12-24 01:14:01.000"
+    ],
+    [
+      "3",
+      "2026-12-24 01:15:24.000"
+    ]
+  ],
+  "pcr_count": 4,
+  "validation": {
+    "0": 24,
+    "1": 24,
+    "2": 24,
+    "3": 24
+  },
+  "verify_exit": 0,
+  "limitations": [
+    "Audit data loaded early. Intermediate audit included in PCR 2\u20133.",
+    "CURRENT_TIMESTAMP may provide only whole seconds. Visibility starts inferred from messages.",
+    "DimTrade uses closing batch. Historical watch date boundaries remain inclusive."
+  ],
+  "errors": [],
+  "tpc_di_rps": 2189,
+  "timings": {
+    "batches": {
+      "batch2": {
+        "staging": {
+          "Account.txt": 0.1944363749353215,
+          "Customer.txt": 0.16276329196989536,
+          "Trade.txt": 0.21010149992071092,
+          "CashTransaction.txt": 0.18393454106990248,
+          "HoldingHistory.txt": 0.16290745802689344,
+          "WatchHistory.txt": 0.2505564590683207,
+          "DailyMarket.txt": 0.28216104104649276,
+          "Prospect.csv": 1.4710242500295863
+        },
+        "transformations": {
+          "phase11_prospect.sql": 3.0822683749720454,
+          "phase11_customer.sql": 0.24721391696948558,
+          "phase11_account.sql": 0.1686935410834849,
+          "phase11_trade.sql": 4.134899500058964,
+          "phase11_cash_holdings.sql": 2.1825033330824226,
+          "phase11_watches.sql": 2.23107666708529,
+          "phase11_market.sql": 26.85060120804701,
+          "11_prospect_iscustomer.sql": 0.7052743750391528
+        },
+        "validation_seconds": 38.5268434160389,
+        "pcr_seconds": 0.004038457991555333,
+        "total_seconds": 100.58050483302213,
+        "audit_seconds": 1726.8086920829955
+      },
+      "batch3": {
+        "staging": {
+          "Account.txt": 0.1902362919645384,
+          "Customer.txt": 0.15249929192941636,
+          "Trade.txt": 0.1923439169768244,
+          "CashTransaction.txt": 0.16195670794695616,
+          "HoldingHistory.txt": 0.16074699989985675,
+          "WatchHistory.txt": 0.21979295904748142,
+          "DailyMarket.txt": 0.25858616700861603,
+          "Prospect.csv": 1.387455916032195
+        },
+        "transformations": {
+          "phase11_prospect.sql": 3.227470083045773,
+          "phase11_customer.sql": 0.22394150006584823,
+          "phase11_account.sql": 0.11986020801123232,
+          "phase11_trade.sql": 2.8058718749089167,
+          "phase11_cash_holdings.sql": 1.8337592920288444,
+          "phase11_watches.sql": 1.7502990409266204,
+          "phase11_market.sql": 23.60877454211004,
+          "11_prospect_iscustomer.sql": 0.5887355840532109
+        },
+        "validation_seconds": 45.750270499964245,
+        "pcr_seconds": 0.006523542106151581,
+        "total_seconds": 82.98918254196178,
+        "audit_seconds": 1611.4785399580142
+      }
+    },
+    "visibility": [
+      {
+        "query": "tpcdi_visibility_1",
+        "started_at_monotonic": 745046.82204375,
+        "seconds": 40.88663750002161
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 745087.708748375,
+        "seconds": 21.115558375022374
+      },
+      {
+        "query": "tpcdi_visibility_2",
+        "started_at_monotonic": 745168.825708791,
+        "seconds": 14.380922416923568
+      },
+      {
+        "query": "tpcdi_visibility_1",
+        "started_at_monotonic": 745230.503462625,
+        "seconds": 32.22752279101405
+      }
+    ],
+    "total_phase11_seconds": 1827.6776396670612
+  },
+  "counts": {
+    "1": 32314854,
+    "2": 135595,
+    "3": 135594
+  },
+  "visibility": {
+    "visibility_1": {
+      "messages": 44,
+      "executions": 2
+    },
+    "visibility_2": {
+      "messages": 36,
+      "executions": 2
+    },
+    "recorded_timing_pass": true
+  },
+  "batches": [
+    {
+      "batch_id": 1,
+      "source_rows": 32314854,
+      "raw_elapsed_seconds": "508",
+      "elapsed_seconds": "508",
+      "throughput": "16157427/254",
+      "denominator_seconds": "508"
+    },
+    {
+      "batch_id": 2,
+      "source_rows": 135595,
+      "raw_elapsed_seconds": "101",
+      "elapsed_seconds": "101",
+      "throughput": "27119/360",
+      "denominator_seconds": "1800"
+    },
+    {
+      "batch_id": 3,
+      "source_rows": 135594,
+      "raw_elapsed_seconds": "83",
+      "elapsed_seconds": "83",
+      "throughput": "7533/100",
+      "denominator_seconds": "1800"
+    }
+  ],
+  "slower_incremental": "7533/100"
+}
