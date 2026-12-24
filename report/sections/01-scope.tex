@@ -1,11 +1,10 @@
 \chapter{Introduction}
 \section{Project overview}
 A brokerage warehouse must connect transactions with the customer, account and
-security information that applied when each transaction occurred. For example, a customer may move after placing a trade. A report that
-groups past trades by the customer's current address would then assign the
-trade to the wrong region, even though its value and the total number of
-trades are correct. Preserving that history is a central problem in this
-workload.
+security information that applied when each transaction occurred. Suppose a customer moves to another region after placing a trade.
+Grouping past trades by the customer's current address would assign the
+trade to the wrong region, even though the total value and number of
+trades would still be correct.
 
 TPC-DI (TPC Benchmark DI) tests the work required to build and maintain such a warehouse. It specifies
 a repeatable workload from prepared source extracts to a dimensional target,
@@ -21,10 +20,8 @@ elapsed time both between database checkpoints and across the full run.
 The intermediate audit overlaps the second update. A separate final
 audit begins after the last checkpoint.
 
-Chapter~\ref{chap:results} examines how each component scales and how the
-audit checks apply. We report coursework measurements. Official TPC results
-require conformity with the execution, system, disclosure and audit rules
-in the standard.
+We also compare four runs with an earlier configuration to see how
+parallel loading and concurrent auditing affected both measures of time.
 
 \chapter{Benchmark and Warehouse Design}
 \section{TPC-DI workload}
@@ -43,8 +40,7 @@ prospect feed instead supplies a full snapshot on each day and requires comparis
 against the previous target state.
 
 The validation queries record row counts at initialization and after each load.
-A separate
-session periodically observes the warehouse during the updates. The automated
+A separate session periodically observes the warehouse during the updates. The automated
 audit compares observations with expectations from the generator and checks
 warehouse properties. The combined throughput metric uses source record counts,
 elapsed checkpoint intervals and a minimum denominator for each update
