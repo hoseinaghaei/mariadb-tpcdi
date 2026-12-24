@@ -3,10 +3,10 @@
 \subsection{Recorded observations and benchmark checks}
 The \code{Audit} table stores expectations supplied by DIGen. \code{DImessages}
 stores observations from the implementation, including alerts, status messages,
-validation counts, visibility counts and PCRs. A business-rule alert can be expected and correct. For example, an
-invalid-tier test compares the number of such alerts with the source audit
-expectation. A process that silently discards alerts can populate every
-warehouse table and still fail the audit.
+validation counts, visibility counts and PCRs. For example, when a
+customer has an invalid tier, the loader records an alert. The audit compares
+the number of alerts with the expected count from DIGen. Dropping those
+alerts would fail the check even if the customer row count were correct.
 
 Appendix~B records counts at initialization and each completed batch. The
 24 validation messages include base counts and joined counts. A join can
@@ -24,11 +24,10 @@ the shipped SQL and a separate inner-join variant for comparative verification.
 
 Appendix~C uses a database session independent of the ETL writer. A visibility
 query records what another client can observe while updates are in progress.
-Phase~11 uses read-committed isolation to read committed state and limit
-interference from the observation inserts. The initial Visibility~1 is
-followed by Visibility~2, with a 60-second wait after each execution. The
-final Visibility~1 runs at the beginning of the audit portion on a complete
-run. Clause~7.3 limits to five minutes the gaps from update start to first
+The observer uses read-committed isolation. It runs Visibility~1 once,
+then starts Visibility~2 immediately. It waits 60 seconds between the end
+of one Visibility~2 query and the start of the next. After PCR~3 it runs
+Visibility~1 a second time before the final audit. Clause~7.3 limits to five minutes the gaps from update start to first
 Visibility~1, from there to first Visibility~2, between successive
 Visibility~2 starts and from the last Visibility~2 to PCR~3.
 

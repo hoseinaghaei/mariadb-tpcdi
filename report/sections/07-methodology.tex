@@ -1,17 +1,14 @@
 \section{Experimental methodology}
 \label{sec:evaluation}
-For each scale we selected one optimized trial with a fresh warehouse
-and verified DIGen input. Four earlier trials on the same host provide
-a baseline for the combined changes described in Section~\ref{sec:optimizations}.
-The experiments do not isolate the effect of individual changes.
+We used verified DIGen input and a fresh warehouse for each run. Four
+earlier runs on the same host provide a baseline for the combined changes
+in Section~\ref{sec:optimizations}. We changed several settings together,
+so the comparison cannot isolate the effect of any one change.
 
-We record
-the implementation revision, software versions, source and warehouse sizes and
-sampled host and container resources. Phase~10 records elapsed time per
-historical loader. Phase~11 measures staging, transformations, validation,
-checkpoint publication, visibility and audit work. These wall-clock
-measurements help explain bottlenecks. Visibility runs concurrently, so its
-durations must not be added to the measured load intervals.
+The runner records the software versions, revision, input and warehouse
+sizes and resource samples. It times each historical loader and each
+step of the daily updates. Visibility queries run concurrently with the
+updates, so their durations overlap the load intervals.
 
 Let $C_j$ be the recorded timestamp for PCR~$j$ and $R_j$ the source count
 for batch~$j$ from the original DIGen report. The calculator takes differences
@@ -28,13 +25,12 @@ We calculate throughput as specified in Clauses~7.5--7.6~\cite{tpcdi}.
 \end{equation*}
 The slower update rate and historical throughput enter the geometric mean. The final
 score is truncated to an integer.
-For an update shorter than 1,800 seconds, a shorter runtime leaves the rate
-unchanged at a fixed source count. Either update exceeding 3,600 seconds
+For updates lasting less than 1,800 seconds, the rate depends only on
+the number of input records. Either update exceeding 3,600 seconds
 disqualifies the run (Clause~7.2.2). Generation, work before PCR~0 and the
-final audit after PCR~3 lie outside the three intervals. In the final
-campaign, the Batch~2 audit uses a consistent snapshot and runs concurrently
-with Batch~3. Its elapsed duration therefore does not add to $E_3$, although
-it contributes to full runner wall time.
+final audit after PCR~3 lie outside the three intervals. The writer starts Batch~3 as soon as the
+Batch~2 audit session has taken its snapshot. The audit can still affect
+$E_3$ through competition for CPU, memory and disk access.
 
 We record execution, audit and verification outcomes separately. A measured run
 with complete passing evidence and valid timings receives a provisional score.

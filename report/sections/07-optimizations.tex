@@ -8,24 +8,20 @@ lookups before resolving individual trades. We use \code{STRAIGHT\_JOIN} to
 scan staged trades first. Each trade looks up its creation event, then uses
 the account identifier, security symbol and creation date to resolve the
 dimension versions. The close event and its date and time remain optional.
-The join predicates and output fields are unchanged. The optimization changes
-the order in which MariaDB accesses the rows.
+
 
 \paragraph{Buffer pool.}
-The final campaign uses a 4~GiB InnoDB buffer pool, a 1~GiB redo log and
-256~MiB temporary tables. The ETL repeatedly accesses data and index pages
-for dimensions and facts; a larger pool can reduce disk reads. These settings
-also reserve more memory for MariaDB and leave less for the host. Validation
-per batch fell from roughly 60 to 23 seconds at SF~15, and incremental market
-SQL fell from roughly 34 to 17 seconds.
+We set the InnoDB buffer pool to 4~GiB and the redo log to 1~GiB.
+The buffer pool lets successive joins reuse frequently accessed dimension
+and index pages. We also set a 256~MiB limit on individual in-memory
+temporary tables. Concurrent queries can each allocate temporary storage,
+so their combined memory use can exceed that limit.
 
 \paragraph{Hashed joins and lookup indexes.}
 MariaDB's \code{join\_cache\_level=4} enables hashed joins for large
-equality lookups. Together with an index on \code{DimBroker(BrokerID)},
-this reduced the SF~15 Phase~7 broker lookup from 186 seconds to about
-2.3 seconds. A larger \code{join\_buffer\_size} alone made no meaningful
-difference. Since the join setting can produce a worse plan for some
-queries, the independent market verifier explicitly uses level 2.
+equality lookups. We indexed \code{DimBroker(BrokerID)} to speed up broker
+lookups when assigning accounts. The independent market verifier uses
+level~2 because its queries performed better with that setting.
 
 Shared lookup indexes are built before their consuming phases run in
 parallel. This avoids metadata-lock waits when a phase reads a table while
@@ -34,14 +30,15 @@ another session builds an index on it.
 \paragraph{Parallel historical phases and fact loading.}
 After Phase~4, the scheduler starts Phases~5 and~6 in parallel.
 Phase~7 depends on Phase~5 and Phase~9 depends on Phase~6. Phase~8
-requires both Phases~6 and~7. Inside Phase~8, five source files load
-concurrently and transformation work runs in three dependency-safe chains.
+requires both Phases~6 and~7. Phase~8 loads five files concurrently. Cash balances and
+watches can be computed while trades load. Holdings must wait for the
+trade keys.
 At SF~15, the historical PCR interval fell from 847 to 353 seconds with the
 combined changes. Phase durations overlap and cannot be summed as total ETL
 time.
 
 \paragraph{Concurrent Batch~2 audit.}
-The Batch~2 audit now reads a consistent snapshot while Batch~3 runs. The
+The Batch~2 audit reads a consistent snapshot while Batch~3 runs. The
 runner takes the snapshot after PCR~2, starts the audit session, and then
 processes Batch~3. The final audit reads the committed Batch~3 state. Both
 audit sessions can be active at once.

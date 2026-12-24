@@ -1,11 +1,8 @@
 \section{System architecture}
 \label{sec:architecture}
-Figure~\ref{fig:architecture} shows the division between generated files, parsing,
-relational transformations and evidence collection. Docker hosts the generator
-and MariaDB in separate containers. The DIGen image uses the Temurin Java~8
-runtime. We build the image from the licensed TPC tools supplied by the
-operator. The host needs Python and a working
-Docker client and engine.
+Python coordinates two Docker containers (Figure~\ref{fig:architecture}).
+The first runs DIGen with Temurin Java~8 and the licensed TPC tools.
+The second runs MariaDB. The host needs Python and Docker.
 
 \diagram[System architecture]{architecture}{Data movement and orchestration. Solid arrows show data or evidence flow. Dashed arrows show control. The visibility client runs independently of the ETL writer.}{fig:architecture}
 

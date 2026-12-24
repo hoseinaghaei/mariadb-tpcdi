@@ -41,22 +41,22 @@ Aysha Hashmi & Riccardo Zamuner
 \hypersetup{pageanchor=true}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-We built a retail brokerage warehouse in MariaDB and used Python to
-coordinate a historical load and two daily updates. We evaluated the
-implementation on one MacBook at five scale factors from 3 to 20. Each
-warehouse passed all 258 final audit checks and our independent verification.
+We implemented the TPC-DI brokerage workload in MariaDB, using Python
+to coordinate a historical load and two daily updates. We ran the workload
+at scale factors 3, 5, 10, 15 and 20. All five runs passed the 258 final
+audit checks and our independent warehouse checks.
 
-At SF~20 the historical load processed 32.3 million source records in
-508 seconds. Both updates together took 184 seconds. Completing the entire
-run took 51 minutes, including almost 27 minutes for the final audit.
-Running independent loaders in parallel and starting the intermediate
-audit on a consistent snapshot shortened the time between checkpoints.
-At SF~10 the measured interval fell from 1,073 to 273 seconds on the same
-machine. The wall time fell from about 27 to 16 minutes.
+At scale factor 10, the time between the first and last checkpoints fell
+from 1,073 to 273 seconds after we tuned the database, ran independent
+loaders in parallel and allowed the intermediate audit to overlap the
+second update. The complete run fell from about 27 to 16 minutes.
 
-Provisional scores ranged from 929 to 2,189 records per second. We explain
-how the minimum scoring interval for updates affects this trend and where
-the generator's audit expectations differ from the written specification.
+At scale factor 20, loading 32.3 million historical records took 508 seconds
+and the two updates took a further 184 seconds. The final audit alone took
+almost 27 of the 51 minutes needed to complete the run. Provisional scores
+rose from 929 to 2,189 records per second across the five scales. Larger
+daily batches drove this increase because every update used the same
+30-minute minimum in the throughput calculation.
 
 \textbf{Keywords.} TPC-DI, MariaDB, data integration, dimensional modeling,
 incremental loading, experimental evaluation.

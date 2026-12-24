@@ -1,24 +1,22 @@
 \chapter{Conclusion}
-The five MacBook trials completed all three batches and passed every
-applicable audit check. The largest trial loaded 32.3 million historical
-records and applied two updates of about 136,000 records each. Its
-provisional score was 2,189 records per second.
+All five runs passed every applicable audit check. At SF~20 the warehouse
+processed 32.3 million historical records and two daily batches of roughly
+136,000 records each. The provisional score was 2,189 records per second.
 
-Parallel execution changed where the system spent its time. At SF~10,
-the interval between the first and last checkpoints fell from 1,073 to
-273 seconds. The complete run fell from 1,613 to 935 seconds. Running the
-intermediate audit concurrently allowed the warehouse to reach its final
-state sooner, while the cost of verifying that state remained substantial.
+At SF~10, the time between the first and last checkpoints fell by 75\%,
+from 1,073 to 273 seconds. Wall time fell by 42\%. The difference partly
+reflects when the audit ran. In the baseline, Batch~3 waited for the
+intermediate audit to finish. With a snapshot, the two could proceed
+together. The second update interval fell from 504 to 31 seconds, while
+the runner still had to collect both audit results before it could finish.
 
-At SF~20, market history occupied most of the historical load, and the
-final audit alone took more than twice as long as all three checkpoint
-intervals combined. These measurements suggest different priorities
-depending on when the warehouse is needed. Faster market processing would
-help publish the historical data sooner. Faster audit queries would shorten
-the wait for a verified result.
+At SF~20, market history took 442 of the 508 seconds needed for the
+historical load. The final audit took 1,611 seconds, more than twice the
+692 seconds between the first and last checkpoints. This explains how
+the warehouse could reach its final state in under 12 minutes while
+the verified result took 51 minutes.
 
-The scores rose with scale even as historical throughput declined. All
-updates used the same minimum scoring interval, so their larger source
-counts drove the increase. For estimating the time required to repeat a
-complete experiment, the wall times in Table~\ref{tab:elapsed} are the
-more informative measure.
+The combined score rose with scale even as historical throughput declined.
+All ten updates finished in under 30 minutes, so the scoring formula used
+the same denominator for each. The increase in the update rates therefore
+came entirely from the larger number of records in each batch.

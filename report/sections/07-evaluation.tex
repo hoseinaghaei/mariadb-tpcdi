@@ -1,15 +1,14 @@
 \label{chap:results}
 \section{Experimental environment and scale selection}
-We ran one trial at a time on an Apple Silicon MacBook with eight logical
+We ran one experiment at a time on an Apple Silicon system with eight logical
 processors and 16~GiB of RAM. Docker had access to eight CPUs and
 11.7~GiB of memory. The host ran macOS 27.2.1, Docker 29.8.1 and Python
 3.14.8. The containers ran DIGen 1.1.0 and MariaDB 11.4.13.
 
-We chose SF~20 as our practical reference. Its warehouse occupied
+We used SF~20, the largest workload we tested, as our reference. Its warehouse occupied
 12.84~GiB on disk, including staging tables, and a complete run took
-51 minutes. Both daily updates finished within two minutes. These results
-establish feasibility on this host. We did not search for an absolute
-capacity limit. SF~3 is DIGen's minimum. SF~5, 10 and 15 cover a quarter,
+51 minutes. Both daily updates finished within two minutes.
+SF~3 is DIGen's minimum. SF~5, 10 and 15 cover a quarter,
 half and three quarters of the reference scale.
 
 \begin{table}[htbp]
@@ -90,8 +89,9 @@ SF & Stage 2 & SQL 2 & Validate 2 & Stage 3 & SQL 3 & Validate 3\\
 \end{table}
 
 \paragraph{Comparison with the earlier configuration.}
-We compared the same input scales on the same MacBook before and after the
-combined changes in Section~\ref{sec:optimizations}. The earlier runs serialized loading and audits.
+The baseline and optimized runs used the same hardware and input scales.
+In the baseline configuration the historical loaders ran in sequence and
+Batch~3 waited for the intermediate audit to finish.
 At SF~10 the historical interval fell from 511 to 209 seconds and the
 second update interval from 504 to 31 seconds. The latter interval previously included the wait for the audit.
 
@@ -107,16 +107,16 @@ SF & Earlier PCR & Final PCR & PCR speedup & Earlier wall & Final wall\\
 15 & 3,314 & 455 & --- & 4,460 & 1,861\\
 \bottomrule
 \end{tabular}
-\caption{Same-host timing comparison in seconds. PCR spans checkpoints 0 to 3.
+\caption{Baseline and optimized times in seconds. PCR spans checkpoints 0 to 3.
 SF~20 was measured only in the final configuration.}
 \label{tab:baseline}
 \end{table}
 
-The earlier SF~10 run had an audit mismatch. The MacBook slept for
-1,319 seconds during the earlier SF~15 run, interrupting visibility checks.
-Both trials serve only as timing references. Excluding the reported sleep
-gives an estimated 1,995 seconds between checkpoints at SF~15 and
-3,141 seconds overall. Table~\ref{tab:baseline} retains the recorded values.
+An audit check failed in the SF~10 baseline. During the SF~15 baseline,
+the system entered sleep mode for 1,319 seconds, interrupting visibility
+checks. Table~\ref{tab:baseline} includes that interruption in both recorded
+times and omits the SF~15 speedup. We use these two runs only for timing
+comparisons.
 
 \clearpage
 \section{Audit overhead}
@@ -228,9 +228,6 @@ SF & Batch 2 passes & Final passes & Visibility 2 executions\\
 
 \subsection{Interpreting the audit results}
 \label{sec:limitations}
-Several transformations require decisions about the relationship between
-source data, audit expectations and the written specification.
-
 \paragraph{Customer dates and names.}
 DIGen counts out-of-range dates using its own update day and a
 36,525-day century. For incremental alerts we reproduce that clock.
@@ -254,6 +251,6 @@ Closed trades carry the closing batch for the Appendix~A date check.
 Clause~4.6.7.2 assigns the first encounter batch. We load audit expectations
 during historical processing, earlier than Clause~7.2.6.2 prescribes.
 PCRs have whole-second resolution and offline visibility checks infer
-query starts from message timestamps. These decisions limit the claim
-we can make from the five passing audits. We report provisional coursework
-scores throughout.
+query starts from message timestamps. We therefore treat the scores as provisional
+coursework results. Official TPC-DI compliance requires adherence to the
+execution and transformation rules as well as a passing audit.
